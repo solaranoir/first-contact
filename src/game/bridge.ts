@@ -7,11 +7,19 @@ export interface VirtualInputVector {
   y: number;
 }
 
+export type LandmarkTravelMode = 'direct' | 'guided';
+
+/** Navigation feedback for the HUD (GUG-001 §6). */
+export type NavigationUpdate =
+  | { readonly type: 'status'; readonly active: boolean; readonly guided: boolean; readonly targetName: string | null }
+  | { readonly type: 'notice'; readonly message: string };
+
 export interface GameBridgeCallbacks {
   onInteract: (interactable: MapInteractable) => void;
   onNearbyChange: (interactable: MapInteractable | null) => void;
   /** An automatic transition region was entered. The domain still authorizes the TRAVEL. */
   onAutomaticTransition?: (destination: Location) => void;
+  onNavigation?: (update: NavigationUpdate) => void;
 }
 
 export interface GameBridge {
@@ -19,12 +27,18 @@ export interface GameBridge {
   setVirtualInput: (vec: VirtualInputVector) => void;
   updateSettings: (settings: GameSettings) => void;
   triggerInteract: () => void;
-  walkToInteractable: (interactableId: string) => void;
+  /** Landmark directory: 'direct' places the player at a valid anchor; 'guided' walks there. */
+  travelToLandmark: (interactableId: string, mode: LandmarkTravelMode) => void;
+  /** Stops automated travel (explicit cancel control). */
+  cancelNavigation: () => void;
   destroy: () => void;
   getDiagnostics: () => {
     sceneTransitions: number;
     activeSubscriptions: number;
     worldDisplayObjects: number;
     geometryRevision: string;
+    player: { x: number; y: number };
+    camera: { scrollX: number; scrollY: number; zoom: number };
+    navigationPhase: string;
   };
 }

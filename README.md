@@ -64,7 +64,7 @@ npm run dev
 - [Game Design Summary & Walkthrough for Both Endings](./docs/GAME_DESIGN.md)
 - [Architecture Decision Records (ADRs 001–006)](./docs/ADRs/ADR-001-architecture-and-state-boundary.md)
 - [Content Authoring Guide](./docs/CONTENT_AUTHORING.md)
-- [World Content Authoring](./docs/world/WORLD_CONTENT_AUTHORING.md) · [Art Asset Integration](./docs/world/ART_ASSET_INTEGRATION.md) · [GUG-001 Geometry Contract](./docs/world/GUG-001-INTEGRATION.md)
+- [World Content Authoring](./docs/world/WORLD_CONTENT_AUTHORING.md) · [Art Asset Integration](./docs/world/ART_ASSET_INTEGRATION.md) · [GUG-001 Geometry Contract](./docs/world/GUG-001-INTEGRATION.md) · [Navigation (GUG-001)](./docs/world/NAVIGATION.md)
 - [Save Schema & Migration Guide](./docs/SAVE_SCHEMA_AND_MIGRATIONS.md)
 - [Accessibility Notes](./docs/ACCESSIBILITY.md)
 - [Visual Design Bible (GUG-035)](./docs/design-bible/README.md)

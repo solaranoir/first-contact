@@ -216,6 +216,27 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
             Reduced Motion (disables walking bob, pulsing beacons, and waterfall animation)
           </label>
 
+          <div className="field-group" style={{ maxWidth: 320 }}>
+            <label htmlFor="landmark-travel-select" className="field-label">
+              Landmark Directory Travel
+            </label>
+            <select
+              id="landmark-travel-select"
+              className="field-select"
+              value={settings.landmarkTravel}
+              onChange={(e) =>
+                onUpdateSettings({
+                  ...settings,
+                  landmarkTravel: e.target.value as GameSettings['landmarkTravel'],
+                })
+              }
+              data-testid="setting-landmark-travel"
+            >
+              <option value="direct">Direct (go straight to the landmark)</option>
+              <option value="guided">Guided walk (walk there on foot)</option>
+            </select>
+          </div>
+
           <div className="field-group" style={{ maxWidth: 260 }}>
             <label htmlFor="touch-mode-select" className="field-label">
               On-Screen Touch Directional Pad

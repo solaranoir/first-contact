@@ -25,7 +25,7 @@ import {
 } from '../persistence/settingsRepository.ts';
 import { soundAdapter } from '../audio/soundAdapter.ts';
 import { mountFrontierGame } from '../game/createGame.ts';
-import type { GameBridge, VirtualInputVector } from '../game/bridge.ts';
+import type { GameBridge, LandmarkTravelMode, NavigationUpdate, VirtualInputVector } from '../game/bridge.ts';
 import { GameHud } from '../ui/GameHud.tsx';
 import { TitleScreen } from '../ui/panels/TitleScreen.tsx';
 import { RadioPanel } from '../ui/panels/RadioPanel.tsx';
@@ -62,9 +62,7 @@ type ActiveModal =
 
 declare global {
   interface Window {
-    __GUG_DIAGNOSTICS__?: () => {
-      sceneTransitions: number;
-      activeSubscriptions: number;
+    __GUG_DIAGNOSTICS__?: () => ReturnType<GameBridge['getDiagnostics']> & {
       storeListeners: { stateListeners: number; eventListeners: number };
       location: Location;
       step: string;
@@ -82,11 +80,13 @@ export const App: React.FC = () => {
   const [titleSettingsOpen, setTitleSettingsOpen] = useState(false);
   const [nearby, setNearby] = useState<MapInteractable | null>(null);
   const [banner, setBanner] = useState<{ kind: 'info' | 'warning'; text: string } | null>(null);
+  const [guidedTravel, setGuidedTravel] = useState<{ targetName: string | null } | null>(null);
 
   const phaserHostRef = useRef<HTMLDivElement>(null);
   const bridgeRef = useRef<GameBridge | null>(null);
   const allowOverwriteNewerRef = useRef(false);
   const bannerTimerRef = useRef<number | null>(null);
+  const lastNoticeRef = useRef<{ text: string; at: number } | null>(null);
 
   const showBanner = useCallback((kind: 'info' | 'warning', text: string) => {
     setBanner({ kind, text });
@@ -98,6 +98,22 @@ export const App: React.FC = () => {
       bannerTimerRef.current = null;
     }, 6500);
   }, []);
+
+  // GUG-001 navigation feedback: non-blocking notices, never re-announcing the same failure back-to-back.
+  const handleNavigationUpdate = useCallback(
+    (update: NavigationUpdate) => {
+      if (update.type === 'status') {
+        setGuidedTravel(update.active && update.guided ? { targetName: update.targetName } : null);
+        return;
+      }
+      const now = Date.now();
+      const last = lastNoticeRef.current;
+      if (last && last.text === update.message && now - last.at < 4000) return;
+      lastNoticeRef.current = { text: update.message, at: now };
+      showBanner('info', update.message);
+    },
+    [showBanner],
+  );
 
   // Unlock Web Audio strictly after first user interaction (never autoplay)
   useEffect(() => {
@@ -282,6 +298,7 @@ export const App: React.FC = () => {
     const bridge = mountFrontierGame(phaserHostRef.current, settings, {
       onInteract: handleWorldInteract,
       onNearbyChange: setNearby,
+      onNavigation: handleNavigationUpdate,
       onAutomaticTransition: (destination) => {
         const res = dispatchWithFeedback({ type: 'TRAVEL', destination });
         if (!res.ok) showBanner('warning', res.reason);
@@ -305,10 +322,11 @@ export const App: React.FC = () => {
       bridge.destroy();
       bridgeRef.current = null;
       setNearby(null);
+      setGuidedTravel(null);
     };
     // Intentionally mount/unmount Phaser only on screen transition; settings update via bridge.updateSettings
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, handleWorldInteract, dispatchWithFeedback, showBanner]);
+  }, [screen, handleWorldInteract, dispatchWithFeedback, showBanner, handleNavigationUpdate]);
 
   // Freeze Phaser movement whenever any modal is open
   useEffect(() => {
@@ -453,6 +471,8 @@ export const App: React.FC = () => {
             onOpenDirectory={() => setModal({ type: 'directory' })}
             onOpenPause={() => setModal({ type: 'pause' })}
             onVirtualInput={handleVirtualInput}
+            guidedTravel={guidedTravel}
+            onCancelTravel={() => bridgeRef.current?.cancelNavigation()}
           />
 
           {modal?.type === 'radio' && (
@@ -581,9 +601,10 @@ export const App: React.FC = () => {
           {modal?.type === 'directory' && (
             <AreaDirectoryPanel
               state={state}
-              onSelectLandmark={(id) => {
+              travelMode={settings.landmarkTravel}
+              onSelectLandmark={(id, mode: LandmarkTravelMode) => {
                 setModal(null);
-                bridgeRef.current?.walkToInteractable(id);
+                bridgeRef.current?.travelToLandmark(id, mode);
               }}
               onClose={() => setModal(null)}
             />

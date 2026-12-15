@@ -17,6 +17,9 @@ interface GameHudProps {
   onOpenDirectory: () => void;
   onOpenPause: () => void;
   onVirtualInput: (vec: VirtualInputVector) => void;
+  /** Active guided landmark travel (GUG-001), or null. */
+  guidedTravel?: { targetName: string | null } | null;
+  onCancelTravel?: () => void;
 }
 
 export const GameHud: React.FC<GameHudProps> = ({
@@ -32,6 +35,8 @@ export const GameHud: React.FC<GameHudProps> = ({
   onOpenDirectory,
   onOpenPause,
   onVirtualInput,
+  guidedTravel = null,
+  onCancelTravel,
 }) => {
   const [isSmallViewport, setIsSmallViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 760 : false,
@@ -198,7 +203,28 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
         )}
 
-        {nearby && (
+        {guidedTravel && (
+          <div className="hud-interact-card" data-testid="hud-guided-travel">
+            <div>
+              <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-solar-bright)' }}>
+                GUIDED TRAVEL
+              </div>
+              <strong style={{ fontSize: '0.92rem' }}>
+                {guidedTravel.targetName ? `Walking to ${guidedTravel.targetName}` : 'Walking'}
+              </strong>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onCancelTravel}
+              data-testid="hud-cancel-travel-btn"
+            >
+              Stop
+            </button>
+          </div>
+        )}
+
+        {nearby && !guidedTravel && (
           <div className="hud-interact-card" data-testid="hud-interact-prompt">
             <div>
               <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-solar-bright)' }}>

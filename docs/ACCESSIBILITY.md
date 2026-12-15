@@ -30,3 +30,8 @@
 HTML `<canvas>` rendered by Phaser 3 does not natively expose individual sprites to the accessibility tree. To bridge this gap:
 - The HUD continuously announces the active location and current mission objective in an `aria-live="polite"` status region.
 - Pressing `L` (or activating the **Landmarks [L]** HUD button) opens the **Area Landmarks** modal with a full textual scene description, companion status, and direct accessible action buttons for every interactive object in the current scene.
+- **Landmark travel (GUG-001).** Each landmark row has a primary action and an alternative action.
+  - **Direct** (the default) places the player at the landmark without a walking sequence. This is the v1.0 accommodation, and players keep it unless they change the setting.
+  - **Guided walk** walks the player there on a planned route around obstacles. The HUD shows "Walking to …" in text with a keyboard-reachable **Stop** button, and any movement key also cancels.
+  - The default lives in Settings → *Landmark Directory Travel* and persists across sessions.
+- **Navigation feedback.** Unreachable or blocked destinations produce a short, polite, non-blocking notice, such as "No clear route to that location.". An identical notice isn't repeated within 4 s. In-world markers use shape as well as colour (a compass star for accepted, a "×" for rejected), and with Reduced Motion they don't animate. See [world/NAVIGATION.md](world/NAVIGATION.md).
