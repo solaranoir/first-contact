@@ -41,6 +41,13 @@
   border: 2px solid var(--color-midnight);
 }
 
+/* Focus on light surfaces: midnight ring keeps WCAG 2.2 1.4.11 non-text contrast >= 3:1
+   (gold #E6B86E measures 1.59:1 on cream). The dark warning banner keeps the gold ring. */
+.parchment-surface :focus-visible,
+.hud-toast-banner:not(.warning) :focus-visible {
+  outline: var(--focus-ring-on-light);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
