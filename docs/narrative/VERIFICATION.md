@@ -1,0 +1,10 @@
+# GUG-091 verification and agent handoff
+1. Inspect current content, reducer, schemas, puzzle evaluators, world rules, ending UI, save and accessibility tests; record commit SHA and reconcile discrepancies with bible. Do not silently change runtime to fit proposed lore.
+2. Record the seven owner approvals dated 2026-12-15 from the v1.1 approval record. Do not request approval again for these decisions. Keep remaining proposals pending and unresolved mysteries open.
+3. Commit LORE-BIBLE.md and canon-register.json under docs/narrative/. Add a continuity review checklist to content authoring docs. No production feature implementation required.
+4. Validate register JSON, unique IDs, six territories, seven chart cards, three playable locations, stable branch values, all references and status values. Compare against actual registry; document differences.
+5. Run npm ci, npm run lint, npm run typecheck, npm run test, npm run build, npm run test:e2e (verify scripts first). Record actual results and blockers.
+6. Manual or automated regression: new game with custom names; tune, collect, survey, companion clue, power, relay B, decode, both choices in separate saves, return and upgrade; reload each branch; confirm equal rewards, distinct journal and antenna text, postgame exploration, keyboard landmark route, text equivalents and reduced motion. Verify no premature spoilers. Use existing test fixtures where possible.
+7. PR evidence: source-to-canon mapping, approved decisions, validation results, both ending evidence, accessibility evidence, any migration approval. Do not mark complete if tests unavailable without explicit reviewer acceptance.
+
+Review checklist: Is the claim established, approved, approved candidate, proposed or unresolved? Is it branch-safe? Does the character know it? Does it preserve dates and geography? Does it use dynamic profile names? Is essential information accessible? Does it alter persisted IDs or prerequisites? Has a mystery resolution been approved?

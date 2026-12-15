@@ -1,0 +1,160 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  BADGES,
+  DISCOVERY_BY_ID,
+  MAPS,
+  MISSION_ID,
+  MISSION_STEPS,
+  TERRITORIES,
+  getStarChartDialogue,
+} from '../content/index.ts';
+import {
+  CANONICAL_RECORDING_FRAGMENTS,
+  DecisionSchema,
+  MissionStepSchema,
+  createInitialState,
+} from '../domain/index.ts';
+
+// GUG-091: keeps docs/narrative/canon-register.json in step with the runtime content
+// registry. The runtime is authoritative for implemented progression (Lore Bible,
+// "Authority and scope"). If this test fails, reconcile the register or record a decision.
+
+interface Fact {
+  id: string;
+  status: string;
+  dependsOn?: string[];
+  unresolved?: string[];
+  year?: number;
+  yearsBeforeMission?: number;
+  names?: string[];
+  branch?: string;
+}
+interface Register {
+  version: string;
+  statuses: string[];
+  territories: { id: string; cards: string[]; locations: string[]; status: string; cultureStatus: string }[];
+  mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
+  facts: Fact[];
+  characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
+  mysteries: { id: string; status: string }[];
+  approvedDecisions: string[];
+  pendingDecisions: string[];
+}
+
+const register = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'docs/narrative/canon-register.json'), 'utf8'),
+) as Register;
+
+const factById = new Map(register.facts.map((f) => [f.id, f]));
+
+function unique(ids: readonly string[]): boolean {
+  return new Set(ids).size === ids.length;
+}
+
+describe('canon register structure', () => {
+  it('uses unique identifiers in every collection', () => {
+    expect(unique(register.territories.map((t) => t.id))).toBe(true);
+    expect(unique(register.facts.map((f) => f.id))).toBe(true);
+    expect(unique(register.characters.map((c) => c.id))).toBe(true);
+    expect(unique(register.mysteries.map((m) => m.id))).toBe(true);
+  });
+
+  it('uses only declared status values', () => {
+    const allowed = new Set(register.statuses);
+    const used = [
+      ...register.territories.flatMap((t) => [t.status, t.cultureStatus]),
+      ...register.facts.map((f) => f.status),
+      ...register.characters.map((c) => c.status),
+      ...register.mysteries.map((m) => m.status),
+    ];
+    expect(used.filter((s) => !allowed.has(s))).toEqual([]);
+  });
+
+  it('resolves every fact and mystery reference', () => {
+    const mysteryIds = new Set(register.mysteries.map((m) => m.id));
+    for (const fact of register.facts) {
+      for (const dep of fact.dependsOn ?? []) expect(factById.has(dep), `${fact.id} -> ${dep}`).toBe(true);
+      for (const m of fact.unresolved ?? []) expect(mysteryIds.has(m), `${fact.id} -> ${m}`).toBe(true);
+    }
+  });
+
+  it('keeps all six mysteries open and candidate characters unimplemented', () => {
+    expect(register.mysteries.map((m) => m.id)).toEqual(['M-01', 'M-02', 'M-03', 'M-04', 'M-05', 'M-06']);
+    expect(register.mysteries.every((m) => m.status === 'mystery')).toBe(true);
+    const candidates = register.characters.filter((c) => c.status === 'approved-candidate');
+    expect(candidates.map((c) => c.id).sort()).toEqual(['inez-vale', 'kit-rook', 'mara-venn']);
+    expect(candidates.every((c) => c.implementationApproved === false)).toBe(true);
+  });
+
+  it('records exactly the seven approved decisions', () => {
+    expect(register.approvedDecisions).toHaveLength(7);
+    expect(unique(register.approvedDecisions)).toBe(true);
+    expect(register.approvedDecisions.filter((d) => register.pendingDecisions.includes(d))).toEqual([]);
+  });
+
+  it('derives the Redshift date from the established interval and approved setting year', () => {
+    const silence = factById.get('redshift-silence')?.yearsBeforeMission;
+    const missionYear = factById.get('mission-year')?.year;
+    expect(factById.get('redshift-year')?.year).toBe((missionYear ?? NaN) - (silence ?? NaN));
+  });
+});
+
+describe('canon register matches the runtime registry', () => {
+  it('has six territories, seven chart cards and three playable locations', () => {
+    expect(register.territories).toHaveLength(6);
+    const cards = register.territories.flatMap((t) => t.cards);
+    expect(cards.sort()).toEqual(TERRITORIES.map((t) => t.id).sort());
+
+    const playable = register.territories.flatMap((t) => t.locations);
+    expect(playable.sort()).toEqual(Object.keys(MAPS).sort());
+    for (const territory of register.territories) {
+      for (const cardId of territory.cards) {
+        const card = TERRITORIES.find((t) => t.id === cardId);
+        if (card?.playableLocation) expect(territory.locations).toContain(card.playableLocation);
+      }
+    }
+  });
+
+  it('matches mission id, step order, branches and badges', () => {
+    expect(register.mission.id).toBe(MISSION_ID);
+    expect(register.mission.steps).toEqual(MissionStepSchema.options);
+    expect(register.mission.steps).toEqual(MISSION_STEPS.map((s) => s.step));
+    expect(register.mission.branches).toEqual(DecisionSchema.options);
+    expect(register.mission.badges.sort()).toEqual(BADGES.map((b) => b.id).sort());
+  });
+
+  it('matches default profile names', () => {
+    const state = createInitialState();
+    const byId = new Map(register.characters.map((c) => [c.id, c]));
+    expect(byId.get('player')?.defaultName).toBe(state.playerName);
+    expect(byId.get('companion')?.defaultName).toBe(state.dogName);
+  });
+
+  it('keeps settlement indicators in the reconnect branch only', () => {
+    const names = factById.get('settlement-indicators')?.names ?? [];
+    expect(names).toHaveLength(3);
+    const reconnect = DISCOVERY_BY_ID['ending-reconnect']?.detail ?? '';
+    const isolate = `${DISCOVERY_BY_ID['ending-isolate']?.summary} ${DISCOVERY_BY_ID['ending-isolate']?.detail}`;
+    for (const name of names) {
+      expect(reconnect).toContain(name);
+      expect(isolate).not.toContain(name);
+    }
+  });
+
+  it('preserves the three recording fragments verbatim', () => {
+    expect(CANONICAL_RECORDING_FRAGMENTS.map((f) => f.text)).toEqual([
+      'Meridian control, this is Redshift Observatory.',
+      'The signal is not coming from our transmitter.',
+      'Something beyond the line is answering.',
+    ]);
+  });
+
+  it('reveals "It listened." only after decoding', () => {
+    const before = getStarChartDialogue({ ...createInitialState(), recordingDecoded: false });
+    const after = getStarChartDialogue({ ...createInitialState(), recordingDecoded: true });
+    expect(before.lines.join(' ')).not.toContain('It listened');
+    expect(after.lines.join(' ')).toContain('It listened');
+  });
+});
