@@ -66,5 +66,6 @@ npm run dev
 - [Content Authoring Guide](./docs/CONTENT_AUTHORING.md)
 - [Save Schema & Migration Guide](./docs/SAVE_SCHEMA_AND_MIGRATIONS.md)
 - [Accessibility Notes](./docs/ACCESSIBILITY.md)
+- [Lore Bible & Canon Register (GUG-091)](./docs/narrative/README.md)
 - [Asset & License Manifest](./public/assets/manifest.json)
 - [Test & Acceptance Report](./docs/TEST_REPORT.md)
