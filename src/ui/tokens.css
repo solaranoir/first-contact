@@ -36,6 +36,8 @@
   --shadow-panel: 0 18px 42px rgba(7, 14, 18, 0.55);
   --border-analog: 2px solid var(--color-orbit);
   --focus-ring: 3px solid var(--color-solar-bright);
+  /* Gold ring is <3:1 on cream/stardust surfaces; use midnight there (design bible D-1). */
+  --focus-ring-on-light: 3px solid var(--color-midnight);
 }
 
 *,
