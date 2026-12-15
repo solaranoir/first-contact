@@ -38,4 +38,19 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['src/world/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['react', 'react-*'], message: 'World model must not import React (GUG-010).' },
+            { group: ['phaser', 'phaser/*'], message: 'World model must stay Phaser-free so navigation can consume it (GUG-010).' },
+            { group: ['**/ui/*', '**/game/*', '**/app/*', '**/audio/*', '**/content/*'], message: 'World model is a pure contract layer; content and rendering depend on it, not the reverse.' },
+          ],
+        },
+      ],
+    },
+  },
 );

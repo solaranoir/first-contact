@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "status": "dev-fixture",
+  "purpose": "GUG-010 artwork-replacement demonstration (?worldPreview=geometry-kit, development builds only)",
+  "assets": [
+    {
+      "assetId": "kit.workshop-basic",
+      "version": "0.1.0",
+      "file": "src/game/debug/fixtures/workshop-basic.png",
+      "sourceFile": "Giddy-Up-Galaxy-Complete-Geometry-Kit.zip:assets/workshop-basic.png",
+      "provenance": {
+        "creatorOrTool": "GUG-010 geometry kit (generated concept / fixture art)",
+        "date": "2026-12-15",
+        "licenseOrUsageRights": "Project-internal fixture; not approved for production (design bible \u00a711)"
+      },
+      "sourceSize": {
+        "width": 1536,
+        "height": 1024
+      },
+      "runtimeSize": {
+        "width": 480,
+        "height": 320
+      },
+      "worldDisplaySize": {
+        "width": 264,
+        "height": 176
+      },
+      "registration": {
+        "x": 0.5,
+        "y": 0.94,
+        "note": "ground-contact row"
+      },
+      "renderLayer": "world-object",
+      "geometryRef": "ranch-workshop \u203a colliders[ranch-workshop-body] (unchanged)",
+      "variantGroup": "workshop",
+      "status": "draft",
+      "reviewers": [],
+      "evidence": [
+        "src/tests/worldContracts.test.ts \u203a artwork replacement demonstration"
+      ],
+      "exceptions": []
+    },
+    {
+      "assetId": "kit.ironwood-shadow",
+      "version": "0.1.0",
+      "file": "src/game/debug/fixtures/ironwood-shadow.png",
+      "sourceFile": "Giddy-Up-Galaxy-Complete-Geometry-Kit.zip:assets/ironwood-shadow.png",
+      "provenance": {
+        "creatorOrTool": "GUG-010 geometry kit (generated concept / fixture art)",
+        "date": "2026-12-15",
+        "licenseOrUsageRights": "Project-internal fixture; not approved for production (design bible \u00a711)"
+      },
+      "sourceSize": {
+        "width": 640,
+        "height": 580
+      },
+      "runtimeSize": {
+        "width": 384,
+        "height": 348
+      },
+      "worldDisplaySize": {
+        "width": 192,
+        "height": 174
+      },
+      "registration": {
+        "x": 0.5,
+        "y": 0.8793,
+        "note": "shared registration (320,510) on 640x580 canvas"
+      },
+      "renderLayer": "ground-detail",
+      "geometryRef": "preview-ironwood \u203a colliders[trunk]",
+      "variantGroup": "ironwood",
+      "status": "draft",
+      "reviewers": [],
+      "evidence": [
+        "src/tests/worldContracts.test.ts \u203a artwork replacement demonstration"
+      ],
+      "exceptions": []
+    },
+    {
+      "assetId": "kit.ironwood-trunk",
+      "version": "0.1.0",
+      "file": "src/game/debug/fixtures/ironwood-trunk.png",
+      "sourceFile": "Giddy-Up-Galaxy-Complete-Geometry-Kit.zip:assets/ironwood-trunk.png",
+      "provenance": {
+        "creatorOrTool": "GUG-010 geometry kit (generated concept / fixture art)",
+        "date": "2026-12-15",
+        "licenseOrUsageRights": "Project-internal fixture; not approved for production (design bible \u00a711)"
+      },
+      "sourceSize": {
+        "width": 640,
+        "height": 580
+      },
+      "runtimeSize": {
+        "width": 384,
+        "height": 348
+      },
+      "worldDisplaySize": {
+        "width": 192,
+        "height": 174
+      },
+      "registration": {
+        "x": 0.5,
+        "y": 0.8793,
+        "note": "shared registration (320,510) on 640x580 canvas"
+      },
+      "renderLayer": "world-object",
+      "geometryRef": "preview-ironwood \u203a colliders[trunk]",
+      "variantGroup": "ironwood",
+      "status": "draft",
+      "reviewers": [],
+      "evidence": [
+        "src/tests/worldContracts.test.ts \u203a artwork replacement demonstration"
+      ],
+      "exceptions": []
+    },
+    {
+      "assetId": "kit.ironwood-canopy",
+      "version": "0.1.0",
+      "file": "src/game/debug/fixtures/ironwood-canopy.png",
+      "sourceFile": "Giddy-Up-Galaxy-Complete-Geometry-Kit.zip:assets/ironwood-canopy.png",
+      "provenance": {
+        "creatorOrTool": "GUG-010 geometry kit (generated concept / fixture art)",
+        "date": "2026-12-15",
+        "licenseOrUsageRights": "Project-internal fixture; not approved for production (design bible \u00a711)"
+      },
+      "sourceSize": {
+        "width": 640,
+        "height": 580
+      },
+      "runtimeSize": {
+        "width": 384,
+        "height": 348
+      },
+      "worldDisplaySize": {
+        "width": 192,
+        "height": 174
+      },
+      "registration": {
+        "x": 0.5,
+        "y": 0.8793,
+        "note": "shared registration (320,510) on 640x580 canvas"
+      },
+      "renderLayer": "foreground",
+      "geometryRef": "preview-ironwood \u203a occlusion[canopy] (no collision)",
+      "variantGroup": "ironwood",
+      "status": "draft",
+      "reviewers": [],
+      "evidence": [
+        "src/tests/worldContracts.test.ts \u203a artwork replacement demonstration"
+      ],
+      "exceptions": []
+    }
+  ]
+}

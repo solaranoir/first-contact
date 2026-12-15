@@ -239,7 +239,7 @@ export const App: React.FC = () => {
           break;
         case 'observatory-gate':
           if (snap.cableFound) {
-            const res = dispatchWithFeedback({ type: 'TRAVEL', destination: 'observatory' });
+            const res = dispatchWithFeedback({ type: 'TRAVEL', destination: interactable.targetLocation ?? 'observatory' });
             if (!res.ok) showBanner('warning', res.reason);
           } else {
             showBanner(
@@ -282,6 +282,10 @@ export const App: React.FC = () => {
     const bridge = mountFrontierGame(phaserHostRef.current, settings, {
       onInteract: handleWorldInteract,
       onNearbyChange: setNearby,
+      onAutomaticTransition: (destination) => {
+        const res = dispatchWithFeedback({ type: 'TRAVEL', destination });
+        if (!res.ok) showBanner('warning', res.reason);
+      },
     });
     bridgeRef.current = bridge;
 
@@ -304,7 +308,7 @@ export const App: React.FC = () => {
     };
     // Intentionally mount/unmount Phaser only on screen transition; settings update via bridge.updateSettings
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, handleWorldInteract]);
+  }, [screen, handleWorldInteract, dispatchWithFeedback, showBanner]);
 
   // Freeze Phaser movement whenever any modal is open
   useEffect(() => {

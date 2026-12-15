@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { LOCATION_GEOMETRY, TILE_SIZE } from '../domain/index.ts';
+import { MAPS, WORLD_MAPS, validateContentRegistry } from '../content/index.ts';
+import { findNearestInteractable, isPositionWalkable, resolveMovement, stepCompanionFollow } from '../game/collision.ts';
+
+// GUG-010 migration proof. The golden fixture was captured from the v1.0 implementation
+// (commit 41a4823) before migration. It must never be regenerated from new code.
+interface GoldenMap {
+  step: number;
+  width: number;
+  height: number;
+  walkable: string;
+  nearestStep: number;
+  nearest: string[];
+  path: number[];
+}
+const golden = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'src/tests/fixtures/v1-geometry-golden.json'), 'utf8'),
+) as { maps: Record<string, GoldenMap> };
+
+describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour preserved on %s', (loc) => {
+  const g = golden.maps[loc]!;
+  const map = MAPS[loc];
+
+  it('keeps identical map bounds', () => {
+    expect([map.cols * TILE_SIZE, map.rows * TILE_SIZE]).toEqual([g.width, g.height]);
+    expect([map.geometry.bounds.width, map.geometry.bounds.height]).toEqual([g.width, g.height]);
+  });
+
+  it('keeps identical walkability on an 8px grid', () => {
+    let bits = '';
+    for (let y = 0; y <= g.height; y += g.step) {
+      for (let x = 0; x <= g.width; x += g.step) bits += isPositionWalkable(x, y, map.geometry) ? '1' : '0';
+    }
+    expect(bits.length).toBe(g.walkable.length);
+    const mismatches: string[] = [];
+    const cols = g.width / g.step + 1;
+    for (let i = 0; i < bits.length && mismatches.length < 10; i++) {
+      if (bits[i] !== g.walkable[i]) mismatches.push(`(${(i % cols) * g.step}, ${Math.floor(i / cols) * g.step})`);
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it('selects the identical nearest interactable on a 16px grid', () => {
+    const nearest: string[] = [];
+    for (let y = 0; y <= g.height; y += g.nearestStep) {
+      for (let x = 0; x <= g.width; x += g.nearestStep) nearest.push(findNearestInteractable({ x, y }, map.interactables)?.id ?? '');
+    }
+    expect(nearest).toEqual(g.nearest);
+  });
+
+  it('reproduces an identical 4,000-step player and companion walk', () => {
+    let p = { ...map.spawn };
+    let dog = { x: p.x - 28, y: p.y + 18 };
+    const path: number[] = [];
+    let seed = 12345;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < 4000; i++) {
+      const a = rnd() * Math.PI * 2;
+      const s = 1 + rnd() * 6;
+      p = resolveMovement(p, Math.cos(a) * s, Math.sin(a) * s, map.geometry);
+      dog = stepCompanionFollow(dog, p, map.geometry, 1 / 60);
+      if (i % 20 === 0) path.push(Math.round(p.x * 100), Math.round(p.y * 100), Math.round(dog.x * 100), Math.round(dog.y * 100));
+    }
+    expect(path).toEqual(g.path);
+  });
+});
+
+describe('migrated content', () => {
+  it('passes structural and semantic validation with no diagnostics', () => {
+    expect(validateContentRegistry().errors).toEqual([]);
+  });
+
+  it('keeps every v1.0 interaction ID', () => {
+    const ids = Object.values(MAPS).flatMap((m) => m.interactables.map((i) => i.id)).sort();
+    expect(ids).toEqual(
+      [
+        'ranch-radio', 'ranch-locker', 'ranch-wayfarer', 'ranch-workshop', 'ranch-greenhouse', 'ranch-antenna',
+        'canyon-wayfarer', 'survey-post-north', 'survey-post-ridge', 'survey-post-basin', 'canyon-buried-cable',
+        'canyon-observatory-gate', 'observatory-salvage-crate', 'observatory-power', 'observatory-relay',
+        'observatory-console', 'observatory-chart', 'observatory-exit',
+      ].sort(),
+    );
+  });
+
+  it('derives v1.0 targetLocation values from transitions', () => {
+    const targets = Object.fromEntries(
+      Object.values(MAPS).flatMap((m) => m.interactables.filter((i) => i.targetLocation).map((i) => [i.id, i.targetLocation])),
+    );
+    expect(targets).toEqual({ 'canyon-observatory-gate': 'observatory', 'observatory-exit': 'canyon' });
+  });
+
+  it('takes bounds and default spawn from the domain (no duplicate definitions)', () => {
+    for (const loc of ['ranch', 'canyon', 'observatory'] as const) {
+      const def = WORLD_MAPS[loc];
+      expect(def.bounds).toEqual({ width: LOCATION_GEOMETRY[loc].widthPx, height: LOCATION_GEOMETRY[loc].heightPx });
+      expect(def.spawns.find((s) => s.purpose === 'default')?.position).toEqual(LOCATION_GEOMETRY[loc].spawn);
+    }
+  });
+});

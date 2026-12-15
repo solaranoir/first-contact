@@ -1,4 +1,5 @@
 import type { MapInteractable } from '../content/index.ts';
+import type { Location } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 
 export interface VirtualInputVector {
@@ -9,6 +10,8 @@ export interface VirtualInputVector {
 export interface GameBridgeCallbacks {
   onInteract: (interactable: MapInteractable) => void;
   onNearbyChange: (interactable: MapInteractable | null) => void;
+  /** An automatic transition region was entered. The domain still authorizes the TRAVEL. */
+  onAutomaticTransition?: (destination: Location) => void;
 }
 
 export interface GameBridge {
@@ -18,5 +21,10 @@ export interface GameBridge {
   triggerInteract: () => void;
   walkToInteractable: (interactableId: string) => void;
   destroy: () => void;
-  getDiagnostics: () => { sceneTransitions: number; activeSubscriptions: number };
+  getDiagnostics: () => {
+    sceneTransitions: number;
+    activeSubscriptions: number;
+    worldDisplayObjects: number;
+    geometryRevision: string;
+  };
 }

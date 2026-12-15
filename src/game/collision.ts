@@ -1,106 +1,41 @@
-import type { MapDefinition, MapInteractable, RectCollider } from '../content/index.ts';
-import { TILE_SIZE, type Position } from '../domain/index.ts';
-
-export const PLAYER_HALF_W = 11;
-export const PLAYER_HALF_H = 10;
-export const INTERACTION_RANGE_PX = 48;
-
-export function aabbIntersectsRect(
-  cx: number,
-  cy: number,
-  halfW: number,
-  halfH: number,
-  rect: RectCollider,
-): boolean {
-  return (
-    cx + halfW > rect.x &&
-    cx - halfW < rect.x + rect.width &&
-    cy + halfH > rect.y &&
-    cy - halfH < rect.y + rect.height
-  );
-}
-
-export function isPositionWalkable(x: number, y: number, map: MapDefinition): boolean {
-  const maxW = map.cols * TILE_SIZE;
-  const maxH = map.rows * TILE_SIZE;
-  if (x - PLAYER_HALF_W < 0 || x + PLAYER_HALF_W > maxW || y - PLAYER_HALF_H < 0 || y + PLAYER_HALF_H > maxH) {
-    return false;
-  }
-  for (const rect of map.colliders) {
-    if (aabbIntersectsRect(x, y, PLAYER_HALF_W, PLAYER_HALF_H, rect)) {
-      return false;
-    }
-  }
-  return true;
-}
+import type { Position } from '../domain/index.ts';
+import {
+  DEFAULT_ACTIVATION_RANGE,
+  PLAYER_FOOTPRINT,
+  findNearestInteractable as findNearestWorldInteractable,
+  isPositionClear,
+  resolveMovement as resolveWorldMovement,
+  type WorldGeometry,
+} from '../world/index.ts';
 
 /**
- * Axis-separated AABB sliding movement so the player glides smoothly along walls
- * and can never tunnel through or escape map bounds.
+ * Movement and interaction helpers for the scene. Since GUG-010 these are thin adapters over
+ * the authoritative, Phaser-free world geometry in src/world/. No collision rules live here.
  */
-export function resolveMovement(
-  current: Position,
-  dx: number,
-  dy: number,
-  map: MapDefinition,
-): Position {
-  let nextX = current.x;
-  let nextY = current.y;
+export const PLAYER_HALF_W = PLAYER_FOOTPRINT.width / 2;
+export const PLAYER_HALF_H = PLAYER_FOOTPRINT.height / 2;
+export const INTERACTION_RANGE_PX = DEFAULT_ACTIVATION_RANGE;
 
-  if (dx !== 0) {
-    const candidateX = current.x + dx;
-    if (isPositionWalkable(candidateX, nextY, map)) {
-      nextX = candidateX;
-    }
-  }
-
-  if (dy !== 0) {
-    const candidateY = current.y + dy;
-    if (isPositionWalkable(nextX, candidateY, map)) {
-      nextY = candidateY;
-    }
-  }
-
-  return { x: nextX, y: nextY };
+export function isPositionWalkable(x: number, y: number, geometry: WorldGeometry): boolean {
+  return isPositionClear(geometry, { x, y }, PLAYER_FOOTPRINT);
 }
 
-/**
- * Selects the nearest interactable within INTERACTION_RANGE_PX (48 logical pixels)
- * using either the object's anchor or approach point, with deterministic ID tie-break.
- */
-export function findNearestInteractable(
-  playerPos: Position,
-  interactables: readonly MapInteractable[],
-  rangePx: number = INTERACTION_RANGE_PX,
-): MapInteractable | null {
-  let best: MapInteractable | null = null;
-  let bestDistSq = rangePx * rangePx;
-
-  for (const obj of interactables) {
-    const dAnchorSq = (playerPos.x - obj.x) ** 2 + (playerPos.y - obj.y) ** 2;
-    const dApproachSq =
-      (playerPos.x - obj.approachX) ** 2 + (playerPos.y - obj.approachY) ** 2;
-    const distSq = Math.min(dAnchorSq, dApproachSq);
-
-    if (distSq <= bestDistSq) {
-      if (best === null || distSq < bestDistSq || (distSq === bestDistSq && obj.id < best.id)) {
-        best = obj;
-        bestDistSq = distSq;
-      }
-    }
-  }
-
-  return best;
+/** Axis-separated AABB sliding: glides along walls, can't tunnel or leave the map. */
+export function resolveMovement(current: Position, dx: number, dy: number, geometry: WorldGeometry): Position {
+  return resolveWorldMovement(geometry, current, dx, dy, PLAYER_FOOTPRINT);
 }
 
+/** Nearest interactable within its activation range, with deterministic ID tie-break. */
+export { findNearestWorldInteractable as findNearestInteractable };
+
 /**
- * Obstacle-aware companion following logic. Dog never collides with the player,
- * stays at a comfortable offset, and safely catches up if far away.
+ * Companion following (unchanged v1.0 behaviour; GUG-011 owns real companion navigation).
+ * The dog never collides with the player, keeps a comfortable offset and catches up if far away.
  */
 export function stepCompanionFollow(
   dogPos: Position,
   playerPos: Position,
-  map: MapDefinition,
+  geometry: WorldGeometry,
   dtSeconds: number,
 ): Position {
   const desiredX = playerPos.x - 28;
@@ -109,9 +44,8 @@ export function stepCompanionFollow(
   const dy = desiredY - dogPos.y;
   const dist = Math.hypot(dx, dy);
 
-  // Safe catch-up teleport if dog somehow falls far outside camera range
   if (dist > 340) {
-    if (isPositionWalkable(desiredX, desiredY, map)) {
+    if (isPositionWalkable(desiredX, desiredY, geometry)) {
       return { x: desiredX, y: desiredY };
     }
     return { x: playerPos.x, y: playerPos.y };
@@ -126,12 +60,11 @@ export function stepCompanionFollow(
   const ux = (dx / dist) * step;
   const uy = (dy / dist) * step;
 
-  const moved = resolveMovement(dogPos, ux, uy, map);
-  // If stuck against a corner while trying to follow, gently nudge toward player directly
+  const moved = resolveMovement(dogPos, ux, uy, geometry);
   if (Math.hypot(moved.x - dogPos.x, moved.y - dogPos.y) < 0.2 && dist > 64) {
     const directDx = ((playerPos.x - dogPos.x) / dist) * step;
     const directDy = ((playerPos.y - dogPos.y) / dist) * step;
-    return resolveMovement(dogPos, directDx, directDy, map);
+    return resolveMovement(dogPos, directDx, directDy, geometry);
   }
   return moved;
 }

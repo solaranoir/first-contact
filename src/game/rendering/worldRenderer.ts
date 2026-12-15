@@ -1,0 +1,230 @@
+import Phaser from 'phaser';
+import { ASSET_REGISTRY, type AssetDefinition } from '../../content/index.ts';
+import { TILE_SIZE, type GameState } from '../../domain/index.ts';
+import {
+  LAYER_BASE,
+  buildRenderPlan,
+  occluderTargetOpacity,
+  readWorldState,
+  stateRefKey,
+  type MapInteractable,
+  type MarkerRenderItem,
+  type OccluderRenderItem,
+  type RenderItem,
+  type StateRef,
+  type WorldMapDefinition,
+  type WorldRect,
+} from '../../world/index.ts';
+import { PAINTERS, paintTerrain, type PaintContext } from './placeholders.ts';
+
+const MARKER_GLYPH: Partial<Record<MapInteractable['kind'], number>> = {
+  'survey-post': 0xd6a050,
+  'power-junction': 0xad5035,
+  'relay-rack': 0x56777e,
+  'buried-cable': 0xd6a050,
+};
+
+interface LiveItem {
+  item: RenderItem;
+  objects: Phaser.GameObjects.GameObject[];
+  signature: string;
+}
+
+const warnedAssets = new Set<string>();
+
+/**
+ * Phaser adapter for a WorldMapDefinition (GUG-010 §3.4). It consumes the pure render plan and
+ * never feeds back into geometry, interaction or progression.
+ */
+export class WorldRenderer {
+  readonly plan: readonly RenderItem[];
+  private readonly live: LiveItem[] = [];
+  private readonly rings = new Map<string, Phaser.GameObjects.Arc>();
+  private terrain: Phaser.GameObjects.Graphics | null = null;
+  private readonly extraRegistry: ReadonlyMap<string, AssetDefinition>;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly map: WorldMapDefinition,
+    interactables: readonly MapInteractable[],
+    extraAssets: ReadonlyMap<string, AssetDefinition> = new Map(),
+    /** Image loads are in flight (dev preview): draw fallbacks without warning; a rebuild follows. */
+    private readonly imagesPending = false,
+  ) {
+    this.plan = buildRenderPlan(map, interactables);
+    this.extraRegistry = extraAssets;
+  }
+
+  build(state: GameState): void {
+    this.terrain = paintTerrain(this.scene, this.map.terrain, this.map.bounds.width, this.map.bounds.height, TILE_SIZE).setDepth(
+      LAYER_BASE.terrain,
+    );
+    for (const item of this.plan) {
+      const signature = this.signature(item, state);
+      this.live.push({ item, signature, objects: this.instantiate(item, state) });
+    }
+  }
+
+  /** Repaints only the items whose bound state changed. Never touches geometry. */
+  sync(state: GameState): void {
+    for (const entry of this.live) {
+      if (!('bindings' in entry.item) || entry.item.bindings.length === 0) continue;
+      const signature = this.signature(entry.item, state);
+      if (signature === entry.signature) continue;
+      for (const obj of entry.objects) obj.destroy();
+      if (entry.item.kind === 'marker') this.rings.delete(entry.item.interactable.id);
+      entry.objects = this.instantiate(entry.item, state);
+      entry.signature = signature;
+    }
+  }
+
+  /** Interaction beacon rings, for the pulse animation. */
+  get markerRings(): ReadonlyMap<string, Phaser.GameObjects.Arc> {
+    return this.rings;
+  }
+
+  /** Fades occluders the actor is behind. Instant under reduced motion, eased otherwise. */
+  updateOcclusion(actorBox: WorldRect, reducedMotion: boolean, dtSeconds: number): void {
+    for (const entry of this.live) {
+      if (entry.item.kind !== 'occluder' || entry.item.behavior !== 'fade-when-actor-behind') continue;
+      const target = occluderTargetOpacity(entry.item, actorBox);
+      for (const obj of entry.objects) {
+        const alphaObj = obj as unknown as Phaser.GameObjects.Components.Alpha;
+        alphaObj.setAlpha(reducedMotion ? target : Phaser.Math.Linear(alphaObj.alpha, target, Math.min(1, dtSeconds * 10)));
+      }
+    }
+  }
+
+  /** Number of live display objects (for cleanup diagnostics). */
+  get displayObjectCount(): number {
+    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0);
+  }
+
+  destroy(): void {
+    for (const entry of this.live) for (const obj of entry.objects) obj.destroy();
+    this.live.length = 0;
+    this.rings.clear();
+    this.terrain?.destroy();
+    this.terrain = null;
+  }
+
+  private stateFor(bindings: readonly StateRef[], state: GameState): Record<string, boolean | string> {
+    const out: Record<string, boolean | string> = {};
+    for (const b of bindings) out[b.key] = readWorldState(state, b);
+    return out;
+  }
+
+  private signature(item: RenderItem, state: GameState): string {
+    if (!('bindings' in item)) return '';
+    return item.bindings.map((b) => `${stateRefKey(b)}=${String(readWorldState(state, b))}`).join('|');
+  }
+
+  private resolveAsset(assetId: string): AssetDefinition | undefined {
+    return ASSET_REGISTRY.get(assetId) ?? this.extraRegistry.get(assetId);
+  }
+
+  private paintAsset(assetId: string, rect: WorldRect, ctx: PaintContext): Phaser.GameObjects.GameObject {
+    const asset = this.resolveAsset(assetId);
+    if (asset?.kind === 'image') {
+      if (this.scene.textures.exists(asset.id)) {
+        return this.scene.add.image(rect.x, rect.y, asset.id).setOrigin(0, 0).setDisplaySize(rect.width, rect.height);
+      }
+      this.warnOnce(assetId, `image not loaded; drawing fallback "${asset.fallbackAssetId}"`);
+      return this.paintAsset(asset.fallbackAssetId, rect, ctx);
+    }
+    if (asset?.kind === 'procedural') return PAINTERS[asset.painter](this.scene, rect, ctx);
+    this.warnOnce(assetId, 'unknown asset id; drawing missing-asset placeholder');
+    return PAINTERS['debug-missing'](this.scene, rect, ctx);
+  }
+
+  private warnOnce(assetId: string, message: string): void {
+    if (!import.meta.env.DEV || this.imagesPending || warnedAssets.has(assetId)) return;
+    warnedAssets.add(assetId);
+    console.warn(`[world] map "${this.map.id}" asset "${assetId}": ${message}`);
+  }
+
+  private instantiate(item: RenderItem, state: GameState): Phaser.GameObjects.GameObject[] {
+    const ctx: PaintContext = {
+      palette: this.map.terrain.palette,
+      state: 'bindings' in item ? this.stateFor(item.bindings, state) : {},
+    };
+    switch (item.kind) {
+      case 'visual': {
+        const obj = this.paintAsset(item.assetId, item.rect, ctx) as Phaser.GameObjects.Image;
+        obj.setDepth(item.depth).setAlpha(item.opacity);
+        if (item.flipX && 'setFlipX' in obj) obj.setFlipX(true);
+        return [obj];
+      }
+      case 'occluder':
+        return this.instantiateOccluder(item, ctx);
+      case 'label':
+        return [
+          this.scene.add
+            .text(item.at.x, item.at.y, item.text.toUpperCase(), {
+              fontFamily: 'Arvo, Georgia, serif',
+              fontSize: '12px',
+              fontStyle: 'bold',
+              color: '#EADCC3',
+              stroke: '#192A32',
+              strokeThickness: 3,
+            })
+            .setOrigin(0.5)
+            .setDepth(item.depth),
+        ];
+      case 'marker':
+        return this.instantiateMarker(item, ctx);
+    }
+  }
+
+  private instantiateOccluder(item: OccluderRenderItem, ctx: PaintContext): Phaser.GameObjects.GameObject[] {
+    if (!item.assetId || !item.rect) return [];
+    const obj = this.paintAsset(item.assetId, item.rect, ctx) as Phaser.GameObjects.Image;
+    return [obj.setDepth(item.depth)];
+  }
+
+  /** Generic interaction marker: pedestal, kind glyph, beacon ring, state light and name label. */
+  private instantiateMarker(item: MarkerRenderItem, ctx: PaintContext): Phaser.GameObjects.GameObject[] {
+    const obj = item.interactable;
+    const depth = item.depth;
+    const g = this.scene.add.graphics().setDepth(depth);
+    g.fillStyle(0x192a32, 0.9);
+    g.fillRoundedRect(obj.x - 16, obj.y - 16, 32, 32, 7);
+    g.lineStyle(2, 0xeadcc3, 0.85);
+    g.strokeRoundedRect(obj.x - 16, obj.y - 16, 32, 32, 7);
+    g.fillStyle(MARKER_GLYPH[obj.kind] ?? 0x929f87, 1);
+    g.fillCircle(obj.x, obj.y, 7);
+
+    // v1.0 styles: survey posts show sampled (sage) / pending (gold); other markers a plain gold beacon.
+    const tracksSurvey = 'survey-post-sampled' in ctx.state;
+    const sampled = ctx.state['survey-post-sampled'] === true;
+    const ringColor = sampled ? 0x929f87 : 0xd6a050;
+    const ring = this.scene.add
+      .circle(obj.x, obj.y, 20, ringColor, tracksSurvey ? (sampled ? 0.22 : 0.18) : 0.16)
+      .setStrokeStyle(2, ringColor, tracksSurvey ? 0.9 : 0.8)
+      .setDepth(depth - 0.01);
+    this.rings.set(obj.id, ring);
+
+    const objects: Phaser.GameObjects.GameObject[] = [g, ring];
+    if ('power-restored' in ctx.state) {
+      objects.push(
+        this.scene.add
+          .circle(obj.x + 12, obj.y - 12, 5, ctx.state['power-restored'] === true ? 0x929f87 : 0xad5035)
+          .setDepth(depth + 0.01),
+      );
+    }
+    objects.push(
+      this.scene.add
+        .text(obj.x, obj.y + 24, obj.name, {
+          fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: '#EADCC3',
+          backgroundColor: 'rgba(25, 42, 50, 0.78)',
+          padding: { x: 5, y: 2 },
+        })
+        .setOrigin(0.5, 0)
+        .setDepth(depth + 0.02),
+    );
+    return objects;
+  }
+}
