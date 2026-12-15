@@ -1,0 +1,287 @@
+{
+  "version": "1.1",
+  "approval": "seven-decisions-approved",
+  "statuses": [
+    "established",
+    "concept",
+    "proposed",
+    "mystery",
+    "approved",
+    "approved-candidate"
+  ],
+  "territories": [
+    {
+      "id": "standing-wave",
+      "cards": [
+        "standing-wave"
+      ],
+      "locations": [
+        "ranch"
+      ],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "belonging"
+    },
+    {
+      "id": "redshift-badlands",
+      "cards": [
+        "redshift-badlands",
+        "redshift-observatory"
+      ],
+      "locations": [
+        "canyon",
+        "observatory"
+      ],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "discovery"
+    },
+    {
+      "id": "copper-meridian",
+      "cards": [
+        "copper-meridian"
+      ],
+      "locations": [],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "interdependence"
+    },
+    {
+      "id": "verdant-reach",
+      "cards": [
+        "verdant-reach"
+      ],
+      "locations": [],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "stewardship"
+    },
+    {
+      "id": "the-drift",
+      "cards": [
+        "the-drift"
+      ],
+      "locations": [],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "freedom"
+    },
+    {
+      "id": "silent-expanse",
+      "cards": [
+        "silent-expanse"
+      ],
+      "locations": [],
+      "status": "established",
+      "source": "src/content/mission.ts",
+      "cultureStatus": "approved",
+      "theme": "the unknown"
+    }
+  ],
+  "mission": {
+    "id": "last-broadcast",
+    "steps": [
+      "arrival",
+      "tune",
+      "prepare",
+      "depart",
+      "survey",
+      "companion",
+      "power",
+      "relay",
+      "decode",
+      "decide",
+      "return",
+      "complete"
+    ],
+    "branches": [
+      "reconnect",
+      "isolate"
+    ],
+    "badges": [
+      "signal-wrangler",
+      "frontier-engineer"
+    ],
+    "source": "src/domain/schemas.ts; src/content/mission.ts"
+  },
+  "facts": [
+    {
+      "id": "redshift-silence",
+      "status": "established",
+      "yearsBeforeMission": 43,
+      "source": "src/content/dialogue.ts"
+    },
+    {
+      "id": "mission-year",
+      "status": "approved",
+      "year": 2287,
+      "source": "Giddy-Up-Galaxy-Development-Brief.md"
+    },
+    {
+      "id": "redshift-year",
+      "status": "approved",
+      "year": 2244,
+      "dependsOn": [
+        "redshift-silence",
+        "mission-year"
+      ]
+    },
+    {
+      "id": "settlement-indicators",
+      "status": "established",
+      "branch": "reconnect",
+      "names": [
+        "Copper Meridian",
+        "Dry Creek",
+        "Solitude"
+      ],
+      "source": "src/content/mission.ts"
+    },
+    {
+      "id": "meridian-compact",
+      "status": "approved",
+      "startYear": 2180,
+      "endYear": 2210
+    },
+    {
+      "id": "historical-chronology",
+      "status": "approved",
+      "eras": [
+        {
+          "name": "Age of Departures",
+          "before": 2180
+        },
+        {
+          "name": "Meridian Compact",
+          "start": 2180,
+          "end": 2210
+        },
+        {
+          "name": "Connected Frontier",
+          "start": 2210,
+          "end": 2244
+        },
+        {
+          "name": "Long Unraveling",
+          "start": 2244,
+          "end": 2277
+        }
+      ],
+      "indicatorOutageApproxYear": 2277
+    },
+    {
+      "id": "branch-parity",
+      "status": "approved",
+      "branches": [
+        "reconnect",
+        "isolate"
+      ]
+    },
+    {
+      "id": "technological-boundaries",
+      "status": "approved",
+      "unresolved": [
+        "M-06"
+      ]
+    },
+    {
+      "id": "central-mystery",
+      "status": "approved",
+      "unresolved": [
+        "M-01"
+      ],
+      "intentionsUndetermined": true
+    }
+  ],
+  "characters": [
+    {
+      "id": "player",
+      "status": "established",
+      "defaultName": "Juno",
+      "renameable": true
+    },
+    {
+      "id": "companion",
+      "status": "established",
+      "defaultName": "Scout",
+      "renameable": true
+    },
+    {
+      "id": "redshift-speaker",
+      "status": "established",
+      "name": null
+    },
+    {
+      "id": "mara-venn",
+      "status": "approved-candidate",
+      "implementationApproved": false
+    },
+    {
+      "id": "inez-vale",
+      "status": "approved-candidate",
+      "implementationApproved": false
+    },
+    {
+      "id": "kit-rook",
+      "status": "approved-candidate",
+      "implementationApproved": false
+    }
+  ],
+  "mysteries": [
+    {
+      "id": "M-01",
+      "status": "mystery",
+      "question": "Source of response"
+    },
+    {
+      "id": "M-02",
+      "status": "mystery",
+      "question": "Reason for silence"
+    },
+    {
+      "id": "M-03",
+      "status": "mystery",
+      "question": "Crew fate"
+    },
+    {
+      "id": "M-04",
+      "status": "mystery",
+      "question": "Indicator outage"
+    },
+    {
+      "id": "M-05",
+      "status": "mystery",
+      "question": "Meaning of It listened"
+    },
+    {
+      "id": "M-06",
+      "status": "mystery",
+      "question": "Interstellar transport mechanism"
+    }
+  ],
+  "approvalDate": "2026-12-15",
+  "approvedDecisions": [
+    "meridian-compact",
+    "historical-chronology",
+    "territorial-cultures",
+    "recurring-character-candidates",
+    "branch-parity",
+    "technological-boundaries",
+    "central-mystery"
+  ],
+  "pendingDecisions": [
+    "detailed-institutions",
+    "future-quest-plots",
+    "revelation-order",
+    "npc-biographies-and-visuals",
+    "sage",
+    "additional-technology-rules",
+    "settlement-locations",
+    "mystery-resolutions"
+  ]
+}

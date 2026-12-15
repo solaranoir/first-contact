@@ -16,3 +16,19 @@ All game content lives under `src/content/` and is strictly validated at test an
 - **Discoveries / Badges / Mission Beats:** Add to `src/content/mission.ts`.
 - **Dialogue:** Add state-driven functions to `src/content/dialogue.ts`.
 - **Maps & Interactables:** Edit the map files in `src/content/maps/` (world objects with separate visuals, colliders, depth and interactions), then run `npm run test` to confirm `validateContentRegistry()` reports zero errors. To replace artwork without changing gameplay, follow [Art Asset Integration](world/ART_ASSET_INTEGRATION.md).
+
+## Narrative continuity review (GUG-091)
+All narrative content must conform to the approved [Lore Bible](./narrative/LORE-BIBLE.md) and its machine-readable [canon register](./narrative/canon-register.json). `src/tests/canonRegister.test.ts` fails if the register and the runtime registry drift apart. `src/tests/branchContinuity.test.ts` guards branch parity, spoiler timing and dynamic names.
+
+Before merging any new dialogue, discovery, journal entry, item text or quest, answer each question in the PR:
+
+- [ ] **Status:** Is every claim established, approved, approved candidate, proposed or an open mystery? Proposed material isn't promoted to canon by being implemented.
+- [ ] **Branch safety:** Is it correct for both `reconnect` and `isolate`? Is it gated on state predicates (`decision`, `upgradeInstalled`, `recordingDecoded`) rather than guessed mission order? It makes no branch-specific claim before the decision, and doesn't describe the upgrade before it's installed.
+- [ ] **Knowledge holder:** Does the speaking character plausibly know this?
+- [ ] **Dates and geography:** Does it match the chronology (2287 setting, 2244 Redshift Incident, c. 2277 indicator outage)? It doesn't infer distances or travel times from chart coordinates.
+- [ ] **Dynamic names:** Does it use `playerName` and `dogName` rather than "Juno" or "Scout"? It doesn't fix the player's surname, age, ancestry or pronouns.
+- [ ] **Accessibility:** Does essential information have a text equivalent? It isn't conveyed only by colour or audio, and doesn't depend on precise pointer input.
+- [ ] **Persistence:** Does it change persisted IDs, prerequisites or saves? If so, attach an approved migration.
+- [ ] **Mysteries:** Does it confirm or resolve M-01–M-06? If so, attach the coordinator's approval. Keep hypotheses attributed to characters.
+
+New dates, named characters, geography, technology rules and mystery resolutions need coordinator approval. Record the change, rationale, affected IDs, save impact, test evidence and approver in the canon register.

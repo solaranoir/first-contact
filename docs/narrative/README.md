@@ -1,0 +1,15 @@
+# Giddy Up Galaxy narrative canon (GUG-091)
+
+| File | Purpose |
+|---|---|
+| [LORE-BIBLE.md](./LORE-BIBLE.md) | Lore Bible v1.1: territories, Meridian Line history, characters, the First Contact continuity lock, branch continuity, technology, mysteries, writing rules and governance. Kept verbatim as delivered. |
+| [canon-register.json](./canon-register.json) | Machine-readable canon: territories, mission, facts, characters, mysteries, approved and pending decisions. Validated by `src/tests/canonRegister.test.ts`. |
+| [SOURCE-RECONCILIATION.md](./SOURCE-RECONCILIATION.md) | Source-to-canon mapping against the live repository, plus documented discrepancies. |
+| [VERIFICATION.md](./VERIFICATION.md) | The integration and verification handoff that accompanied the bible, kept for the record. |
+
+## Approval status
+On **2026-12-15** the owner approved seven decisions: Meridian Compact origin, historical chronology, territorial cultures, recurring-character candidates (Mara Venn, Inez Vale, Kit Rook; candidates only), branch parity, technological boundaries and the central mystery. Don't request approval for these again. Everything listed under "Remaining pending" in the bible stays unapproved, and mysteries M-01–M-06 stay open.
+
+The bible authorizes no gameplay, save or UI changes. The runtime content registry is authoritative for implemented progression.
+
+New narrative work must pass the [continuity review checklist](../CONTENT_AUTHORING.md#narrative-continuity-review-gug-091).
