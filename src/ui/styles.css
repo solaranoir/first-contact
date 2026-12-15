@@ -133,33 +133,33 @@
 }
 
 .status-chip.ok {
-  background: rgba(146, 159, 135, 0.22);
-  color: #d9e6cf;
-  border-color: var(--color-sage);
+  background: var(--status-ok-bg);
+  color: var(--status-ok-text);
+  border-color: var(--status-ok-border);
 }
 
 .status-chip.ok-light {
-  background: #dce6d5;
-  color: #192a32;
-  border-color: var(--color-sage-deep);
+  background: var(--status-ok-light-bg);
+  color: var(--color-midnight);
+  border-color: var(--status-ok-light-border);
 }
 
 .status-chip.warn {
-  background: rgba(214, 160, 80, 0.22);
-  color: #f6d59b;
-  border-color: var(--color-solar);
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  border-color: var(--status-warn-border);
 }
 
 .status-chip.fault {
-  background: rgba(173, 80, 53, 0.28);
-  color: #ffd7cb;
-  border-color: #e48a6f;
+  background: var(--status-fault-bg);
+  color: var(--status-fault-text);
+  border-color: var(--status-fault-border);
 }
 
 .status-chip.neutral {
-  background: rgba(86, 119, 126, 0.24);
-  color: #e4eef0;
-  border-color: var(--color-orbit);
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+  border-color: var(--status-neutral-border);
 }
 
 /* Title Screen */
@@ -354,9 +354,9 @@
 }
 
 .hud-toast-banner.warning {
-  background: #3d1d17;
-  color: #ffece6;
-  border-color: #e48a6f;
+  background: var(--status-fault-surface);
+  color: var(--status-fault-surface-text);
+  border-color: var(--status-fault-border);
 }
 
 .hud-bottom {
@@ -585,7 +585,7 @@ input[type='checkbox'] {
 }
 
 .circuit-node.faulted {
-  border-color: #e48a6f;
+  border-color: var(--status-fault-border);
 }
 
 /* Tabs */
@@ -684,21 +684,21 @@ input[type='checkbox'] {
 }
 
 .feedback-note.error {
-  border-color: #e48a6f;
-  background: rgba(173, 80, 53, 0.25);
-  color: #ffe2d8;
+  border-color: var(--status-fault-border);
+  background: var(--feedback-error-bg);
+  color: var(--feedback-error-text);
 }
 
 .feedback-note.success {
-  border-color: var(--color-sage);
-  background: rgba(146, 159, 135, 0.22);
-  color: #e2eed9;
+  border-color: var(--status-ok-border);
+  background: var(--feedback-success-bg);
+  color: var(--feedback-success-text);
 }
 
 .feedback-note.hint {
-  border-color: var(--color-solar);
-  background: rgba(214, 160, 80, 0.18);
-  color: #f8e4be;
+  border-color: var(--status-warn-border);
+  background: var(--feedback-hint-bg);
+  color: var(--feedback-hint-text);
 }
 
 /* Sector Map SVG container */

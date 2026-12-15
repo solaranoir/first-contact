@@ -38,6 +38,33 @@
   --focus-ring: 3px solid var(--color-solar-bright);
   /* Gold ring is <3:1 on cream/stardust surfaces; use midnight there (design bible D-1). */
   --focus-ring-on-light: 3px solid var(--color-midnight);
+
+  /* Status semantics (design bible deviation D-2, approved as existing variants).
+     Values are unchanged from v1.0; status is never conveyed by colour alone. */
+  --status-ok-text: #d9e6cf;
+  --status-ok-bg: rgba(146, 159, 135, 0.22);
+  --status-ok-border: var(--color-sage);
+  --status-ok-light-bg: #dce6d5;
+  --status-ok-light-border: var(--color-sage-deep);
+  --status-warn-text: #f6d59b;
+  --status-warn-bg: rgba(214, 160, 80, 0.22);
+  --status-warn-border: var(--color-solar);
+  --status-fault-text: #ffd7cb;
+  --status-fault-bg: rgba(173, 80, 53, 0.28);
+  --status-fault-border: #e48a6f;
+  --status-fault-surface: #3d1d17;
+  --status-fault-surface-text: #ffece6;
+  --status-neutral-text: #e4eef0;
+  --status-neutral-bg: rgba(86, 119, 126, 0.24);
+  --status-neutral-border: var(--color-orbit);
+
+  /* Feedback notes */
+  --feedback-error-text: #ffe2d8;
+  --feedback-error-bg: rgba(173, 80, 53, 0.25);
+  --feedback-success-text: #e2eed9;
+  --feedback-success-bg: rgba(146, 159, 135, 0.22);
+  --feedback-hint-text: #f8e4be;
+  --feedback-hint-bg: rgba(214, 160, 80, 0.18);
 }
 
 *,
