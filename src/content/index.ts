@@ -1,38 +1,26 @@
-import {
-  COLLECT_SOURCES,
-  LOCATION_GEOMETRY,
-  SURVEY_POST_IDS,
-  TILE_SIZE,
-  type Location,
-} from '../domain/index.ts';
+import { COLLECT_SOURCES, SURVEY_POST_IDS } from '../domain/index.ts';
+import { formatDiagnostic, validateWorldMap, validateWorldSet } from '../world/index.ts';
 import {
   BadgeDefinitionSchema,
   DiscoveryDefinitionSchema,
   ItemDefinitionSchema,
-  MapDefinitionSchema,
   MissionStepGuideSchema,
   SurveyPostContentSchema,
   TerritoryCardSchema,
-  type RectCollider,
 } from './schemas.ts';
+import { ASSET_REGISTRY, assetValidationView } from './assets/assetRegistry.ts';
 import { ITEMS } from './items.ts';
 import { BADGES, DISCOVERIES, MISSION_STEPS, SURVEY_POSTS, TERRITORIES } from './mission.ts';
-import { MAPS } from './maps.ts';
+import { MAPS, WORLD_MAPS, WORLD_MAP_INPUTS } from './maps/index.ts';
 
 export * from './schemas.ts';
 export * from './items.ts';
 export * from './mission.ts';
 export * from './dialogue.ts';
-export * from './maps.ts';
-
-function pointIntersectsRect(x: number, y: number, rect: RectCollider, pad = 0): boolean {
-  return (
-    x >= rect.x - pad &&
-    x <= rect.x + rect.width + pad &&
-    y >= rect.y - pad &&
-    y <= rect.y + rect.height + pad
-  );
-}
+export * from './maps/index.ts';
+export * from './assets/assetRegistry.ts';
+export * from './dev/geometryKitPreview.ts';
+export type { InteractableKind, MapInteractable } from '../world/index.ts';
 
 export interface ContentValidationReport {
   valid: boolean;
@@ -132,62 +120,22 @@ export function validateContentRegistry(): ContentValidationReport {
     territoryIds.add(territory.id);
   }
 
-  // 7. Validate maps, bounds, colliders, spawn walkability, interactables & exits
-  const allInteractableIds = new Set<string>();
-  const locations: Location[] = ['ranch', 'canyon', 'observatory'];
+  // 7. Validate world maps: structure, geometry, anchors, spawns, transitions, assets (GUG-010)
+  const assets = assetValidationView(ASSET_REGISTRY);
+  for (const input of Object.values(WORLD_MAP_INPUTS)) {
+    const { diagnostics } = validateWorldMap(input, { assets, maps: WORLD_MAPS });
+    errors.push(...diagnostics.map(formatDiagnostic));
+  }
+  errors.push(...validateWorldSet(Object.values(WORLD_MAPS)).map(formatDiagnostic));
 
-  for (const loc of locations) {
-    const map = MAPS[loc];
-    const parsed = MapDefinitionSchema.safeParse(map);
-    if (!parsed.success) {
-      errors.push(`Invalid map ${loc}: ${parsed.error.message}`);
-      continue;
-    }
-
-    const geo = LOCATION_GEOMETRY[loc];
-    if (map.cols !== geo.cols || map.rows !== geo.rows) {
-      errors.push(`Map ${loc} dimensions (${map.cols}x${map.rows}) do not match domain geometry (${geo.cols}x${geo.rows})`);
-    }
-    if (map.spawn.x !== geo.spawn.x || map.spawn.y !== geo.spawn.y) {
-      errors.push(`Map ${loc} spawn does not match domain geometry spawn`);
-    }
-
-    const widthPx = map.cols * TILE_SIZE;
-    const heightPx = map.rows * TILE_SIZE;
-
-    for (const collider of map.colliders) {
-      if (pointIntersectsRect(map.spawn.x, map.spawn.y, collider, 10)) {
-        errors.push(`Map ${loc} spawn collides with ${collider.id}`);
-      }
-    }
-
+  // 8. Domain alignment of interaction references
+  for (const map of Object.values(MAPS)) {
     for (const obj of map.interactables) {
-      if (allInteractableIds.has(obj.id)) {
-        errors.push(`Duplicate interactable ID: ${obj.id}`);
-      }
-      allInteractableIds.add(obj.id);
-
-      if (obj.x < 0 || obj.x > widthPx || obj.y < 0 || obj.y > heightPx) {
-        errors.push(`Interactable ${obj.id} out of map bounds`);
-      }
-      if (obj.approachX < 0 || obj.approachX > widthPx || obj.approachY < 0 || obj.approachY > heightPx) {
-        errors.push(`Interactable ${obj.id} approach point out of bounds`);
-      }
-
-      for (const collider of map.colliders) {
-        if (pointIntersectsRect(obj.approachX, obj.approachY, collider, 8)) {
-          errors.push(`Interactable ${obj.id} approach point collides with ${collider.id}`);
-        }
-      }
-
       if (obj.sourceId && !COLLECT_SOURCES[obj.sourceId]) {
-        errors.push(`Interactable ${obj.id} references unknown sourceId ${obj.sourceId}`);
+        errors.push(`map "${map.id}" › object "${obj.objectId}" › interaction (${obj.id}): unknown sourceId ${obj.sourceId}`);
       }
       if (obj.postId && !surveyIds.has(obj.postId)) {
-        errors.push(`Interactable ${obj.id} references unknown postId ${obj.postId}`);
-      }
-      if (obj.targetLocation && !MAPS[obj.targetLocation]) {
-        errors.push(`Interactable ${obj.id} references invalid targetLocation ${obj.targetLocation}`);
+        errors.push(`map "${map.id}" › object "${obj.objectId}" › interaction (${obj.id}): unknown postId ${obj.postId}`);
       }
     }
   }

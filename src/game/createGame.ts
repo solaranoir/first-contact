@@ -15,6 +15,8 @@ export function mountFrontierGame(
     virtualInput: { x: 0, y: 0 },
     sceneTransitions: 0,
     activeSubscriptions: 0,
+    worldDisplayObjects: 0,
+    geometryRevision: '',
   };
 
   const game = new Phaser.Game({
@@ -68,6 +70,8 @@ export function mountFrontierGame(
       return {
         sceneTransitions: runtime.sceneTransitions,
         activeSubscriptions: runtime.activeSubscriptions,
+        worldDisplayObjects: runtime.worldDisplayObjects,
+        geometryRevision: runtime.geometryRevision,
       };
     },
   };

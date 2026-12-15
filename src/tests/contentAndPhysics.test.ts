@@ -49,15 +49,15 @@ describe('Map collision, interaction range, and dog companion rules (A02, A06)',
   it('prevents player from escaping bounds or clipping into walls across all three maps', () => {
     for (const loc of ['ranch', 'canyon', 'observatory'] as const) {
       const map = MAPS[loc];
-      expect(isPositionWalkable(map.spawn.x, map.spawn.y, map)).toBe(true);
+      expect(isPositionWalkable(map.spawn.x, map.spawn.y, map.geometry)).toBe(true);
 
       // Push hard north for 100 steps -> must never escape wall
       let pos = { ...map.spawn };
       for (let i = 0; i < 100; i++) {
-        pos = resolveMovement(pos, 0, -24, map);
+        pos = resolveMovement(pos, 0, -24, map.geometry);
       }
       expect(pos.y).toBeGreaterThanOrEqual(64);
-      expect(isPositionWalkable(pos.x, pos.y, map)).toBe(true);
+      expect(isPositionWalkable(pos.x, pos.y, map.geometry)).toBe(true);
     }
   });
 
@@ -96,7 +96,7 @@ describe('Map collision, interaction range, and dog companion rules (A02, A06)',
     const map = MAPS.ranch;
     const playerPos = { x: 608, y: 544 };
     const farDog = { x: 100, y: 100 };
-    const caughtUp = stepCompanionFollow(farDog, playerPos, map, 0.016);
+    const caughtUp = stepCompanionFollow(farDog, playerPos, map.geometry, 0.016);
     expect(Math.hypot(caughtUp.x - playerPos.x, caughtUp.y - playerPos.y)).toBeLessThan(60);
   });
 });
