@@ -102,7 +102,7 @@ export const SurveyPanel: React.FC<SurveyPanelProps> = ({
           <g>
             <circle cx={455} cy={42} r="14" fill="rgba(214,160,80,0.28)" stroke="#D6A050" strokeWidth="2" />
             <circle cx={455} cy={42} r="5" fill="#D6A050" />
-            <text x={455} y={70} textAnchor="middle" fill="#F6D59B" fontSize="11" fontWeight="bold">
+            <text x={455} y={70} textAnchor="middle" style={{ fill: 'var(--status-warn-text)' }} fontSize="11" fontWeight="bold">
               SOURCE LOCATED: NE RIDGE
             </text>
           </g>
