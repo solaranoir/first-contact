@@ -67,7 +67,7 @@ npm run dev
 - [World Content Authoring](./docs/world/WORLD_CONTENT_AUTHORING.md) · [Art Asset Integration](./docs/world/ART_ASSET_INTEGRATION.md) · [GUG-001 Geometry Contract](./docs/world/GUG-001-INTEGRATION.md)
 - [Save Schema & Migration Guide](./docs/SAVE_SCHEMA_AND_MIGRATIONS.md)
 - [Accessibility Notes](./docs/ACCESSIBILITY.md)
-- [Visual Design Bible (GUG-035, proposed)](./docs/design-bible/README.md)
+- [Visual Design Bible (GUG-035)](./docs/design-bible/README.md)
 - [Lore Bible & Canon Register (GUG-091)](./docs/narrative/README.md)
 - [Asset & License Manifest](./public/assets/manifest.json)
 - [Test & Acceptance Report](./docs/TEST_REPORT.md)
