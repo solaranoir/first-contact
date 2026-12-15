@@ -58,8 +58,11 @@ export function mountFrontierGame(
     triggerInteract() {
       getScene()?.triggerInteract();
     },
-    walkToInteractable(interactableId: string) {
-      getScene()?.walkToInteractable(interactableId);
+    travelToLandmark(interactableId, mode) {
+      getScene()?.travelToLandmark(interactableId, mode);
+    },
+    cancelNavigation() {
+      getScene()?.cancelNavigation();
     },
     destroy() {
       const scene = getScene();
@@ -72,6 +75,11 @@ export function mountFrontierGame(
         activeSubscriptions: runtime.activeSubscriptions,
         worldDisplayObjects: runtime.worldDisplayObjects,
         geometryRevision: runtime.geometryRevision,
+        ...(getScene()?.navigationDiagnostics() ?? {
+          player: { x: 0, y: 0 },
+          camera: { scrollX: 0, scrollY: 0, zoom: 1 },
+          navigationPhase: 'idle',
+        }),
       };
     },
   };

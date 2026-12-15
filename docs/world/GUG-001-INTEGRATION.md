@@ -1,5 +1,7 @@
 # GUG-001 Integration Contract: World Geometry for Navigation
 
+> Implemented: see [NAVIGATION.md](NAVIGATION.md) for the navigation subsystem built on this contract.
+
 GUG-001 (pathfinding and accessible navigation) must consume authoritative geometry from `src/world/` and nothing else. It must not depend on render data, Phaser objects or asset sizes.
 
 ## Entry point

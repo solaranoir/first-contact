@@ -1,20 +1,25 @@
 import React from 'react';
 import { MAPS } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
+import type { LandmarkTravelMode } from '../../game/bridge.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface AreaDirectoryPanelProps {
   state: GameState;
-  onSelectLandmark: (interactableId: string) => void;
+  /** The player's saved preference; the other mode stays one click away on every row. */
+  travelMode: LandmarkTravelMode;
+  onSelectLandmark: (interactableId: string, mode: LandmarkTravelMode) => void;
   onClose: () => void;
 }
 
 export const AreaDirectoryPanel: React.FC<AreaDirectoryPanelProps> = ({
   state,
+  travelMode,
   onSelectLandmark,
   onClose,
 }) => {
   const map = MAPS[state.location];
+  const altMode: LandmarkTravelMode = travelMode === 'direct' ? 'guided' : 'direct';
 
   return (
     <ModalFrame
@@ -34,6 +39,12 @@ export const AreaDirectoryPanel: React.FC<AreaDirectoryPanelProps> = ({
         <p style={{ margin: '0.45rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted-on-dark)' }}>
           Companion: {state.dogName} is traveling safely beside {state.playerName}.
         </p>
+        <p style={{ margin: '0.45rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted-on-dark)' }} data-testid="landmark-travel-mode">
+          {travelMode === 'direct'
+            ? 'Landmark travel: Direct. Choosing a landmark takes you straight there. Use “Walk there” to travel on foot.'
+            : 'Landmark travel: Guided walk. Choosing a landmark walks you there; any movement key stops the walk. Use “Go directly” to skip the walk.'}{' '}
+          Change the default in Settings.
+        </p>
       </div>
 
       <div className="card-list" role="list" aria-label="Interactive objects in current scene">
@@ -45,14 +56,25 @@ export const AreaDirectoryPanel: React.FC<AreaDirectoryPanelProps> = ({
                 {obj.description}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn btn-solar btn-sm"
-              onClick={() => onSelectLandmark(obj.id)}
-              data-testid={`landmark-go-${obj.id}`}
-            >
-              {obj.actionLabel}
-            </button>
+            <div className="landmark-actions">
+              <button
+                type="button"
+                className="btn btn-solar btn-sm"
+                onClick={() => onSelectLandmark(obj.id, travelMode)}
+                data-testid={`landmark-go-${obj.id}`}
+              >
+                {obj.actionLabel}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onSelectLandmark(obj.id, altMode)}
+                aria-label={`${altMode === 'guided' ? 'Walk to' : 'Go directly to'} ${obj.name}`}
+                data-testid={`landmark-${altMode}-${obj.id}`}
+              >
+                {altMode === 'guided' ? 'Walk there' : 'Go directly'}
+              </button>
+            </div>
           </div>
         ))}
       </div>

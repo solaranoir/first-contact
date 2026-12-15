@@ -19,6 +19,11 @@ export const GameSettingsSchema = z.object({
   sfxVolume: z.number().min(0).max(1).default(0.7),
   reducedMotion: z.boolean().default(false),
   touchControls: z.enum(['auto', 'always', 'off']).default('auto'),
+  /**
+   * GUG-001 landmark travel. 'direct' (default, unchanged v1.0 behaviour) places the player at the
+   * landmark without walking: an accessibility accommodation. 'guided' walks there on a planned route.
+   */
+  landmarkTravel: z.enum(['direct', 'guided']).default('direct'),
   keyBindings: KeyBindingsSchema.default({
     moveUp: 'KeyW',
     moveDown: 'KeyS',

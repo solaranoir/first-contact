@@ -10,21 +10,31 @@ import {
 import { gameStore, type GameState, type Location, type Position } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import {
+  NavigationController,
   PLAYER_FOOTPRINT,
   PROMPT_DEPTH,
   WorldMapDefinitionSchema,
   actorDepth,
   automaticTransitionsAt,
+  createNavigationService,
+  findNearestInteractable as findInteractableInRange,
   geometryStateSignature,
+  isPositionClear,
   resolveInteractables,
   resolveWorldGeometry,
   selectApproachAnchor,
   stepAutomaticTransitions,
+  type NavigationEvent,
+  type NavigationIntent,
+  type NavigationPoint,
+  type NavigationResult,
   type WorldGeometry,
   type WorldMapDefinition,
 } from '../world/index.ts';
 import { findNearestInteractable, resolveMovement, stepCompanionFollow } from './collision.ts';
-import type { GameBridgeCallbacks, VirtualInputVector } from './bridge.ts';
+import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from './bridge.ts';
+import { NavigationMarker } from './navigation/navigationMarker.ts';
+import { NAVIGATION_MESSAGES, failureMessage } from './navigation/navigationMessages.ts';
 import { WorldRenderer } from './rendering/worldRenderer.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { ensurePlayerTexture, ensureSharedSprites } from './sprites.ts';
@@ -41,6 +51,10 @@ export interface FrontierSceneRuntime {
   /** Current authoritative geometry revision (diagnostics). */
   geometryRevision: string;
 }
+
+const PLAYER_SPEED = 190;
+/** Pointer radius (world px) around an interaction focus that counts as selecting the object. */
+const POINTER_SELECT_RADIUS = 36;
 
 /** Player sprite is 40x48 with origin (0.5, 0.78): its on-screen box relative to the ground point. */
 const PLAYER_SPRITE_BOX = { left: -20, top: -48 * 0.78, width: 40, height: 48 };
@@ -70,7 +84,10 @@ export class FrontierScene extends Phaser.Scene {
 
   private playerPos: Position = { x: 608, y: 544 };
   private dogPos: Position = { x: 580, y: 562 };
-  private moveTarget: { x: number; y: number; autoInteractId?: string } | null = null;
+  /** GUG-001: pathfinding service (grid cached per geometry revision) and route follower. */
+  private readonly navigation = createNavigationService(PLAYER_FOOTPRINT);
+  private readonly navController = new NavigationController();
+  private navMarker: NavigationMarker | null = null;
   private nearby: MapInteractable | null = null;
   private transitionsInside = new Set<string>();
   private hasAutomaticTransitions = false;
@@ -104,7 +121,9 @@ export class FrontierScene extends Phaser.Scene {
     // Arriving inside an automatic transition region never fires it (edge-triggered).
     this.transitionsInside = automaticTransitionsAt(this.world, this.playerPos, PLAYER_FOOTPRINT);
     this.hasAutomaticTransitions = this.world.transitions.some((t) => t.activationMode === 'automatic');
-    this.moveTarget = null;
+    // Routes never survive a scene change or save restore: navigation always starts idle.
+    this.navController.reset();
+    this.navMarker = null;
     this.nearby = null;
     this.worldRenderer = null;
     this.overlay = null;
@@ -165,19 +184,21 @@ export class FrontierScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.playerSprite, true, 0.14, 0.14);
     this.cameras.main.setBackgroundColor(this.world.terrain.palette.cliff);
 
-    // Click-to-move: clicking a landmark walks to its nearest approach anchor, then interacts.
+    this.navMarker = new NavigationMarker(this);
+    // Build the navigation grid during scene start (hidden by the transition), not on the first click.
+    this.navigation.gridFor(this.geometry);
+    this.emitNavigationStatus();
+
+    // GUG-001 click-to-move: selecting an object walks to its cheapest reachable approach anchor and
+    // interacts on arrival; selecting ground walks a planned route around obstacles.
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (this.runtime.paused) return;
-      const worldX = pointer.worldX;
-      const worldY = pointer.worldY;
-      for (const obj of this.interactables) {
-        if (Math.hypot(worldX - obj.x, worldY - obj.y) <= 36) {
-          const anchor = selectApproachAnchor(obj, this.playerPos);
-          this.moveTarget = { x: anchor.x, y: anchor.y, autoInteractId: obj.id };
-          return;
-        }
-      }
-      this.moveTarget = { x: worldX, y: worldY };
+      const point = { x: pointer.worldX, y: pointer.worldY };
+      const selected = this.interactables.find(
+        (obj) => Math.hypot(point.x - obj.x, point.y - obj.y) <= POINTER_SELECT_RADIUS,
+      );
+      if (selected) this.navigateToInteractable(selected, false);
+      else this.navigateToPoint(point);
     });
 
     this.boundKeyDown = (event: KeyboardEvent) => {
@@ -263,6 +284,10 @@ export class FrontierScene extends Phaser.Scene {
     this.runtime.worldDisplayObjects = 0;
     this.overlay?.destroy();
     this.overlay = null;
+    this.navController.reset();
+    this.navMarker?.destroy();
+    this.navMarker = null;
+    this.navigation.dispose();
     this.keysDown.clear();
   }
 
@@ -272,20 +297,166 @@ export class FrontierScene extends Phaser.Scene {
     this.runtime.callbacks.onInteract(this.nearby);
   }
 
-  /** Direct-access landmark travel: jump to the interaction's nearest valid approach anchor. */
-  public walkToInteractable(interactableId: string): void {
+  /** Landmark directory entry point. Both modes honour collision geometry; neither teleports on failure. */
+  public travelToLandmark(interactableId: string, mode: LandmarkTravelMode): void {
     const obj = this.interactables.find((i) => i.id === interactableId);
-    if (!obj) return;
-    const anchor = selectApproachAnchor(obj, this.playerPos);
+    if (!obj) {
+      this.notify(NAVIGATION_MESSAGES.landmark);
+      return;
+    }
+    if (mode === 'guided') this.navigateToInteractable(obj, true);
+    else this.placeAtInteractable(obj);
+  }
+
+  /**
+   * Direct-access landmark travel (accessibility accommodation, unchanged v1.0 behaviour): places the
+   * player at the nearest *clear* approach anchor without a walking sequence, then interacts.
+   */
+  private placeAtInteractable(obj: MapInteractable): void {
+    const clearAnchors = obj.anchors.filter((a) => isPositionClear(this.geometry, a, PLAYER_FOOTPRINT));
+    if (clearAnchors.length === 0) {
+      this.notify(NAVIGATION_MESSAGES.landmark);
+      return;
+    }
+    const anchor = selectApproachAnchor({ ...obj, anchors: clearAnchors }, this.playerPos);
+    this.stopNavigation();
     this.playerPos = { x: anchor.x, y: anchor.y };
     this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y).setDepth(actorDepth(this.playerPos.y));
     this.dogPos = { x: anchor.x - 26, y: anchor.y + 14 };
     this.dogSprite.setPosition(this.dogPos.x, this.dogPos.y).setDepth(actorDepth(this.dogPos.y));
-    this.moveTarget = null;
     this.transitionsInside = automaticTransitionsAt(this.world, this.playerPos, PLAYER_FOOTPRINT);
     this.commitCheckpoint();
     this.updateNearbyInteractable();
     this.runtime.callbacks.onInteract(obj);
+  }
+
+  /** Explicit cancel control (HUD "Stop"). */
+  public cancelNavigation(): void {
+    this.handleNavigationEvents(this.navController.cancel('explicit'));
+  }
+
+  public navigationDiagnostics() {
+    const cam = this.cameras?.main;
+    return {
+      player: { x: this.playerPos.x, y: this.playerPos.y },
+      camera: { scrollX: cam?.scrollX ?? 0, scrollY: cam?.scrollY ?? 0, zoom: cam?.zoom ?? 1 },
+      navigationPhase: this.navController.phase,
+    };
+  }
+
+  private navigateToPoint(point: NavigationPoint): void {
+    const intent: NavigationIntent = { kind: 'ground', guided: false };
+    const result = this.navigation.findPath(this.geometry, {
+      origin: this.playerPos,
+      destination: point,
+      allowNearbyDestination: true,
+    });
+    this.beginRoute(result, intent, point);
+  }
+
+  private navigateToInteractable(obj: MapInteractable, guided: boolean): void {
+    const intent: NavigationIntent = { kind: 'interaction', interactionId: obj.id, guided };
+    const result = this.navigation.findInteractionPath(this.geometry, this.playerPos, obj.anchors);
+    this.beginRoute(result, intent, { x: obj.x, y: obj.y });
+  }
+
+  private beginRoute(result: NavigationResult, intent: NavigationIntent, requested: NavigationPoint): void {
+    const events = this.navController.start(result, intent);
+    if (result.status === 'success') {
+      if (result.waypoints.length === 0) {
+        // Already standing at the destination.
+        this.navController.reset();
+        this.navMarker?.clearRoute();
+        this.emitNavigationStatus();
+        this.handleArrival(intent);
+        return;
+      }
+      this.navMarker?.showDestination(result.destination);
+      this.redrawTrail();
+    } else {
+      this.navMarker?.showRejected(requested);
+    }
+    this.handleNavigationEvents(events.filter((e) => e.type !== 'cancelled' || e.reason !== 'replaced'));
+    this.emitNavigationStatus();
+  }
+
+  private replanRoute = (from: NavigationPoint, intent: NavigationIntent): NavigationResult => {
+    if (intent.kind === 'interaction') {
+      const obj = this.interactables.find((i) => i.id === intent.interactionId);
+      if (!obj) return { status: 'failure', reason: 'interaction-unavailable' };
+      return this.navigation.findInteractionPath(this.geometry, from, obj.anchors);
+    }
+    const destination = this.navController.destination;
+    if (!destination) return { status: 'failure', reason: 'unreachable' };
+    return this.navigation.findPath(this.geometry, { origin: from, destination, allowNearbyDestination: false });
+  };
+
+  private handleNavigationEvents(events: readonly NavigationEvent[]): void {
+    for (const event of events) {
+      switch (event.type) {
+        case 'arrived':
+          this.navMarker?.clearRoute();
+          this.handleArrival(event.intent);
+          break;
+        case 'cancelled':
+          this.navMarker?.clearRoute();
+          if (event.intent.guided && event.reason !== 'replaced') {
+            this.notify(NAVIGATION_MESSAGES.guidedCancelled);
+          }
+          break;
+        case 'failed':
+          if (this.navController.destination === null) this.navMarker?.clearRoute();
+          this.notify(failureMessage(event.reason, event.intent));
+          break;
+        case 'replanned':
+          this.redrawTrail();
+          break;
+      }
+    }
+    if (events.some((e) => e.type !== 'replanned')) this.emitNavigationStatus();
+  }
+
+  /** Interactions run only on arrival, and only if the target is still in range (never on selection). */
+  private handleArrival(intent: NavigationIntent): void {
+    this.updateNearbyInteractable();
+    if (intent.kind !== 'interaction') return;
+    const obj = this.interactables.find((i) => i.id === intent.interactionId);
+    if (!obj || !findInteractableInRange(this.playerPos, [obj])) {
+      this.notify(NAVIGATION_MESSAGES.landmark);
+      return;
+    }
+    this.commitCheckpoint();
+    this.runtime.callbacks.onInteract(obj);
+  }
+
+  private stopNavigation(): void {
+    if (this.navController.phase !== 'idle') {
+      this.navController.reset();
+      this.navMarker?.clearRoute();
+      this.emitNavigationStatus();
+    }
+  }
+
+  private redrawTrail(): void {
+    if (this.navController.active && this.navController.intent?.guided) {
+      this.navMarker?.drawTrail(this.playerPos, this.navController.remaining);
+    }
+  }
+
+  private emitNavigationStatus(): void {
+    const intent = this.navController.intent;
+    const active = this.navController.active;
+    const target = active && intent?.kind === 'interaction' ? this.interactables.find((i) => i.id === intent.interactionId) : undefined;
+    this.runtime.callbacks.onNavigation?.({
+      type: 'status',
+      active,
+      guided: active && (intent?.guided ?? false),
+      targetName: target?.name ?? null,
+    });
+  }
+
+  private notify(message: string): void {
+    this.runtime.callbacks.onNavigation?.({ type: 'notice', message });
   }
 
   public commitCheckpoint(): void {
@@ -295,9 +466,9 @@ export class FrontierScene extends Phaser.Scene {
     }
   }
 
+  /** Clears held input (pause, blur). An active route is suspended while paused, not discarded. */
   public clearKeys(): void {
     this.keysDown.clear();
-    this.moveTarget = null;
   }
 
   private syncVisualState(state: GameState): void {
@@ -362,6 +533,8 @@ export class FrontierScene extends Phaser.Scene {
       for (const ring of rings.values()) ring.setScale(pulseScale);
     }
 
+    this.navMarker?.update(deltaMs, reducedMotion);
+
     if (this.runtime.paused) {
       return;
     }
@@ -374,40 +547,28 @@ export class FrontierScene extends Phaser.Scene {
     if (this.keysDown.has(kb.moveUp) || this.keysDown.has('ArrowUp')) vy -= 1;
     if (this.keysDown.has(kb.moveDown) || this.keysDown.has('ArrowDown')) vy += 1;
 
-    const speed = 190;
     let moved = false;
 
     if (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
-      this.moveTarget = null;
+      // Manual input always wins and cancels automated travel.
+      if (this.navController.active) this.handleNavigationEvents(this.navController.cancel('manual-input'));
       const len = Math.hypot(vx, vy);
-      const next = resolveMovement(this.playerPos, (vx / len) * speed * dt, (vy / len) * speed * dt, this.geometry);
+      const next = resolveMovement(this.playerPos, (vx / len) * PLAYER_SPEED * dt, (vy / len) * PLAYER_SPEED * dt, this.geometry);
       moved = next.x !== this.playerPos.x || next.y !== this.playerPos.y;
       this.playerPos = next;
-    } else if (this.moveTarget) {
-      const dx = this.moveTarget.x - this.playerPos.x;
-      const dy = this.moveTarget.y - this.playerPos.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist <= 6) {
-        const autoId = this.moveTarget.autoInteractId;
-        this.moveTarget = null;
-        this.updateNearbyInteractable();
-        if (autoId) {
-          const targetObj = this.interactables.find((i) => i.id === autoId);
-          if (targetObj) {
-            this.commitCheckpoint();
-            this.runtime.callbacks.onInteract(targetObj);
-          }
-        }
-      } else {
-        const step = Math.min(dist, speed * dt);
-        const next = resolveMovement(this.playerPos, (dx / dist) * step, (dy / dist) * step, this.geometry);
-        if (Math.hypot(next.x - this.playerPos.x, next.y - this.playerPos.y) < 0.25) {
-          this.moveTarget = null;
-        } else {
-          this.playerPos = next;
-          moved = true;
-        }
-      }
+    } else if (this.navController.active) {
+      // Route following uses the same collision-checked movement as manual input.
+      const step = this.navController.step(
+        this.playerPos,
+        PLAYER_SPEED * dt,
+        dt * 1000,
+        (from, dx, dy) => resolveMovement(from, dx, dy, this.geometry),
+        this.replanRoute,
+      );
+      this.playerPos = step.position;
+      moved = step.moved;
+      if (this.navController.active) this.redrawTrail();
+      this.handleNavigationEvents(step.events);
     }
 
     let bobY = 0;
