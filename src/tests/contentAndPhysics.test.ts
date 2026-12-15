@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MAPS,
+  getAntennaDialogue,
+  getBuriedCableDialogue,
+  getGreenhouseDialogue,
+  getRanchRadioIntroDialogue,
+  getStarChartDialogue,
+  validateContentRegistry,
+} from '../content/index.ts';
+import { createInitialState } from '../domain/index.ts';
+import {
+  INTERACTION_RANGE_PX,
+  findNearestInteractable,
+  isPositionWalkable,
+  resolveMovement,
+  stepCompanionFollow,
+} from '../game/collision.ts';
+
+describe('Content registry cross-reference validation', () => {
+  it('validates all items, badges, discoveries, mission steps, survey posts, territories, and maps with zero errors', () => {
+    const report = validateContentRegistry();
+    expect(report.errors).toEqual([]);
+    expect(report.valid).toBe(true);
+  });
+
+  it('produces canonical authored dialogue across narrative states', () => {
+    const base = createInitialState({ playerName: 'Juno', dogName: 'Scout' });
+    expect(getRanchRadioIntroDialogue(base).lines[0]).toContain('Forty-three years out of service.');
+    expect(getGreenhouseDialogue(base).lines.length).toBeGreaterThan(0);
+    expect(getGreenhouseDialogue({ ...base, upgradeInstalled: true }).lines[1]).toContain('Scout');
+    expect(getAntennaDialogue(base).lines[0]).toContain('Redshift Rust');
+    expect(getAntennaDialogue({ ...base, pennant: 'sage', upgradeInstalled: true, decision: 'reconnect' }).lines[1]).toContain('Three revived');
+    expect(getAntennaDialogue({ ...base, pennant: 'gold', upgradeInstalled: true, decision: 'isolate' }).lines[1]).toContain('passive mode');
+    expect(getBuriedCableDialogue(base).id).toBe('buried-cable-early');
+    expect(
+      getBuriedCableDialogue({
+        ...base,
+        surveyPosts: ['survey-post-north', 'survey-post-ridge', 'survey-post-basin'],
+      }).id,
+    ).toBe('buried-cable-investigate');
+    expect(getBuriedCableDialogue({ ...base, cableFound: true }).id).toBe('buried-cable-found');
+    expect(getStarChartDialogue(base).lines[1]).toContain('forty-three years ago');
+    expect(getStarChartDialogue({ ...base, recordingDecoded: true }).lines[1]).toContain('It listened.');
+  });
+});
+
+describe('Map collision, interaction range, and dog companion rules (A02, A06)', () => {
+  it('prevents player from escaping bounds or clipping into walls across all three maps', () => {
+    for (const loc of ['ranch', 'canyon', 'observatory'] as const) {
+      const map = MAPS[loc];
+      expect(isPositionWalkable(map.spawn.x, map.spawn.y, map)).toBe(true);
+
+      // Push hard north for 100 steps -> must never escape wall
+      let pos = { ...map.spawn };
+      for (let i = 0; i < 100; i++) {
+        pos = resolveMovement(pos, 0, -24, map);
+      }
+      expect(pos.y).toBeGreaterThanOrEqual(64);
+      expect(isPositionWalkable(pos.x, pos.y, map)).toBe(true);
+    }
+  });
+
+  it('selects nearest interactable within 48px with deterministic ID tie-break', () => {
+    const objs = [
+      {
+        id: 'zeta-post',
+        kind: 'survey-post' as const,
+        name: 'Zeta',
+        actionLabel: 'Use Zeta',
+        x: 120,
+        y: 100,
+        approachX: 120,
+        approachY: 100,
+        description: 'Z',
+      },
+      {
+        id: 'alpha-post',
+        kind: 'survey-post' as const,
+        name: 'Alpha',
+        actionLabel: 'Use Alpha',
+        x: 80,
+        y: 100,
+        approachX: 80,
+        approachY: 100,
+        description: 'A',
+      },
+    ];
+    // Equidistant at (100, 100): distance 20px <= 48px -> 'alpha-post' wins lexicographically
+    expect(findNearestInteractable({ x: 100, y: 100 }, objs)?.id).toBe('alpha-post');
+    // Beyond 48px -> null
+    expect(findNearestInteractable({ x: 100, y: 100 + INTERACTION_RANGE_PX + 10 }, objs)).toBeNull();
+  });
+
+  it('moves Scout toward player and safely teleports catch-up when far away without blocking', () => {
+    const map = MAPS.ranch;
+    const playerPos = { x: 608, y: 544 };
+    const farDog = { x: 100, y: 100 };
+    const caughtUp = stepCompanionFollow(farDog, playerPos, map, 0.016);
+    expect(Math.hypot(caughtUp.x - playerPos.x, caughtUp.y - playerPos.y)).toBeLessThan(60);
+  });
+});

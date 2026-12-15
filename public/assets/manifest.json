@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "project": "Giddy Up Galaxy — First Contact",
+  "artDirection": "Cosmic Frontier Modernism",
+  "assets": [
+    {
+      "id": "favicon",
+      "path": "public/assets/favicon.svg",
+      "type": "image/svg+xml",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Created for Giddy Up Galaxy: First Contact"
+    },
+    {
+      "id": "poster-frontier",
+      "path": "public/assets/poster-frontier.svg",
+      "type": "image/svg+xml",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Created for Giddy Up Galaxy: First Contact"
+    },
+    {
+      "id": "badge-signal-wrangler",
+      "path": "public/assets/badge-signal-wrangler.svg",
+      "type": "image/svg+xml",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Created for Giddy Up Galaxy: First Contact"
+    },
+    {
+      "id": "badge-frontier-engineer",
+      "path": "public/assets/badge-frontier-engineer.svg",
+      "type": "image/svg+xml",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Created for Giddy Up Galaxy: First Contact"
+    },
+    {
+      "id": "procedural-pixel-sprites",
+      "path": "src/game/sprites.ts",
+      "type": "procedural-canvas-textures",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Original 32-48px silhouettes for player cowgirl (hat, star badge, red bandana, utility backpack), Brittany spaniel Scout, landmarks, props, and interactive markers"
+    },
+    {
+      "id": "synthesized-audio",
+      "path": "src/audio/soundAdapter.ts",
+      "type": "web-audio-synthesizer",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "Original Web Audio Cosmic Americana ambient pad and analog radio/engineering sound effects"
+    },
+    {
+      "id": "font-arvo",
+      "path": "node_modules/@fontsource/arvo",
+      "type": "font/woff2",
+      "origin": "bundled-npm-package",
+      "status": "final",
+      "license": "SIL Open Font License 1.1",
+      "attribution": "Anton Koovit (Arvo) via Fontsource"
+    },
+    {
+      "id": "font-ibm-plex-sans",
+      "path": "node_modules/@fontsource/ibm-plex-sans",
+      "type": "font/woff2",
+      "origin": "bundled-npm-package",
+      "status": "final",
+      "license": "SIL Open Font License 1.1",
+      "attribution": "IBM Corp. (IBM Plex Sans) via Fontsource"
+    },
+    {
+      "id": "font-ibm-plex-mono",
+      "path": "node_modules/@fontsource/ibm-plex-mono",
+      "type": "font/woff2",
+      "origin": "bundled-npm-package",
+      "status": "final",
+      "license": "SIL Open Font License 1.1",
+      "attribution": "IBM Corp. (IBM Plex Mono) via Fontsource"
+    }
+  ]
+}

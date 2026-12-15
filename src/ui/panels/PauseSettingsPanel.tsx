@@ -1,0 +1,318 @@
+import React, { useEffect, useState } from 'react';
+import type { GameState } from '../../domain/index.ts';
+import type { GameSettings, KeyBindings } from '../../persistence/settingsRepository.ts';
+import { ModalFrame } from '../ModalFrame.tsx';
+
+interface PauseSettingsPanelProps {
+  inGame: boolean;
+  state: GameState;
+  settings: GameSettings;
+  onUpdateSettings: (next: GameSettings) => void;
+  onManualSave?: () => { ok: boolean; text: string };
+  onExportSave?: () => string;
+  onImportSave?: (raw: string) => { ok: boolean; text: string };
+  onUpdateNames?: (playerName: string, dogName: string) => void;
+  onReturnToTitle?: () => void;
+  onClose: () => void;
+}
+
+const KEY_LABELS: Record<keyof KeyBindings, string> = {
+  moveUp: 'Move Up',
+  moveDown: 'Move Down',
+  moveLeft: 'Move Left',
+  moveRight: 'Move Right',
+  interact: 'Interact',
+};
+
+export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
+  inGame,
+  state,
+  settings,
+  onUpdateSettings,
+  onManualSave,
+  onExportSave,
+  onImportSave,
+  onUpdateNames,
+  onReturnToTitle,
+  onClose,
+}) => {
+  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [importText, setImportText] = useState('');
+  const [showImport, setShowImport] = useState(false);
+  const [listeningKey, setListeningKey] = useState<keyof KeyBindings | null>(null);
+  const [playerName, setPlayerName] = useState(state.playerName);
+  const [dogName, setDogName] = useState(state.dogName);
+
+  useEffect(() => {
+    if (!listeningKey) return;
+    const handler = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === 'Escape') {
+        setListeningKey(null);
+        return;
+      }
+      onUpdateSettings({
+        ...settings,
+        keyBindings: {
+          ...settings.keyBindings,
+          [listeningKey]: e.code,
+        },
+      });
+      setListeningKey(null);
+      setFeedback({ kind: 'success', text: `Bound ${KEY_LABELS[listeningKey]} to ${e.code}.` });
+    };
+    window.addEventListener('keydown', handler, true);
+    return () => window.removeEventListener('keydown', handler, true);
+  }, [listeningKey, onUpdateSettings, settings]);
+
+  const handleSaveNow = () => {
+    if (!onManualSave) return;
+    const res = onManualSave();
+    setFeedback({ kind: res.ok ? 'success' : 'error', text: res.text });
+  };
+
+  const handleDownloadJson = () => {
+    if (!onExportSave) return;
+    const json = onExportSave();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `giddy-up-galaxy-save-${state.step}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setFeedback({ kind: 'success', text: 'Exported save JSON file.' });
+  };
+
+  const handleImportSubmit = () => {
+    if (!onImportSave) return;
+    const res = onImportSave(importText);
+    setFeedback({ kind: res.ok ? 'success' : 'error', text: res.text });
+    if (res.ok) {
+      setShowImport(false);
+      setImportText('');
+    }
+  };
+
+  return (
+    <ModalFrame
+      title={inGame ? 'Pause & Settings' : 'Settings & Accessibility'}
+      subtitle="Audio · Controls · Reduced Motion · Local Saves"
+      onClose={onClose}
+      closeLabel={inGame ? 'Resume' : 'Close'}
+      testId="pause-settings-panel"
+      footer={
+        <>
+          {inGame && onReturnToTitle && (
+            <button type="button" className="btn btn-secondary" onClick={onReturnToTitle}>
+              Title Screen
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" onClick={onClose}>
+            {inGame ? 'Resume Adventure' : 'Done'}
+          </button>
+        </>
+      }
+    >
+      {inGame && (
+        <div className="instrument-box">
+          <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+            Frontier Log &amp; Saves
+          </h3>
+          <div className="step-controls-row">
+            <button type="button" className="btn btn-solar btn-sm" onClick={handleSaveNow} data-testid="manual-save-btn">
+              Save Progress Now
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleDownloadJson}>
+              Export Save JSON
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setShowImport((v) => !v)}
+            >
+              {showImport ? 'Cancel Import' : 'Import Save JSON'}
+            </button>
+          </div>
+          {showImport && (
+            <div style={{ marginTop: '0.65rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <label htmlFor="import-json-area" className="field-label">
+                Paste exported Giddy Up Galaxy save JSON:
+              </label>
+              <textarea
+                id="import-json-area"
+                rows={4}
+                className="field-input"
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+              />
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleImportSubmit}>
+                Validate &amp; Load JSON
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="instrument-box">
+        <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+          Audio &amp; Accessibility
+        </h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={settings.muted}
+              onChange={(e) => onUpdateSettings({ ...settings, muted: e.target.checked })}
+              data-testid="setting-mute"
+            />
+            Mute all synthesized music &amp; sound effects
+          </label>
+
+          <div className="customizer-grid">
+            <div className="field-group">
+              <label htmlFor="music-vol-slider" className="field-label">
+                Ambient Music Volume ({Math.round(settings.musicVolume * 100)}%)
+              </label>
+              <input
+                id="music-vol-slider"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.musicVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, musicVolume: Number(e.target.value) })
+                }
+              />
+            </div>
+
+            <div className="field-group">
+              <label htmlFor="sfx-vol-slider" className="field-label">
+                Analog Effects Volume ({Math.round(settings.sfxVolume * 100)}%)
+              </label>
+              <input
+                id="sfx-vol-slider"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.sfxVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, sfxVolume: Number(e.target.value) })
+                }
+              />
+            </div>
+          </div>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={settings.reducedMotion}
+              onChange={(e) => onUpdateSettings({ ...settings, reducedMotion: e.target.checked })}
+              data-testid="setting-reduced-motion"
+            />
+            Reduced Motion (disables walking bob, pulsing beacons, and waterfall animation)
+          </label>
+
+          <div className="field-group" style={{ maxWidth: 260 }}>
+            <label htmlFor="touch-mode-select" className="field-label">
+              On-Screen Touch Directional Pad
+            </label>
+            <select
+              id="touch-mode-select"
+              className="field-select"
+              value={settings.touchControls}
+              onChange={(e) =>
+                onUpdateSettings({
+                  ...settings,
+                  touchControls: e.target.value as GameSettings['touchControls'],
+                })
+              }
+            >
+              <option value="auto">Auto (Small / Touch Screens)</option>
+              <option value="always">Always Visible</option>
+              <option value="off">Hidden</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="instrument-box">
+        <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+          Remappable Controls
+        </h3>
+        <div className="step-controls-row">
+          {(Object.keys(KEY_LABELS) as (keyof KeyBindings)[]).map((action) => (
+            <button
+              key={action}
+              type="button"
+              className={listeningKey === action ? 'btn btn-solar btn-sm' : 'btn btn-secondary btn-sm'}
+              onClick={() => setListeningKey(action)}
+            >
+              {KEY_LABELS[action]}:{' '}
+              <strong>
+                {listeningKey === action ? 'Press any key…' : settings.keyBindings[action]}
+              </strong>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {inGame && onUpdateNames && (
+        <div className="instrument-box">
+          <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+            Rename Cowgirl &amp; Companion
+          </h3>
+          <div className="customizer-grid">
+            <div className="field-group">
+              <label htmlFor="pause-player-name" className="field-label">
+                Player Name
+              </label>
+              <input
+                id="pause-player-name"
+                className="field-input"
+                maxLength={32}
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+              />
+            </div>
+            <div className="field-group">
+              <label htmlFor="pause-dog-name" className="field-label">
+                Dog Name
+              </label>
+              <input
+                id="pause-dog-name"
+                className="field-input"
+                maxLength={24}
+                value={dogName}
+                onChange={(e) => setDogName(e.target.value)}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ marginTop: '0.6rem' }}
+            onClick={() => {
+              onUpdateNames(playerName.trim() || state.playerName, dogName.trim() || state.dogName);
+              setFeedback({ kind: 'success', text: 'Updated frontier roster names.' });
+            }}
+          >
+            Update Names
+          </button>
+        </div>
+      )}
+
+      {feedback && (
+        <div
+          className={`feedback-note ${feedback.kind === 'error' ? 'error' : 'success'}`}
+          role="status"
+        >
+          {feedback.text}
+        </div>
+      )}
+    </ModalFrame>
+  );
+};

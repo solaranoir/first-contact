@@ -1,0 +1,74 @@
+import Phaser from 'phaser';
+import type { GameSettings } from '../persistence/settingsRepository.ts';
+import type { GameBridge, GameBridgeCallbacks, VirtualInputVector } from './bridge.ts';
+import { FrontierScene, type FrontierSceneRuntime } from './FrontierScene.ts';
+
+export function mountFrontierGame(
+  parent: HTMLElement,
+  initialSettings: GameSettings,
+  callbacks: GameBridgeCallbacks,
+): GameBridge {
+  const runtime: FrontierSceneRuntime = {
+    callbacks,
+    settings: initialSettings,
+    paused: false,
+    virtualInput: { x: 0, y: 0 },
+    sceneTransitions: 0,
+    activeSubscriptions: 0,
+  };
+
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent,
+    width: Math.max(320, parent.clientWidth || 960),
+    height: Math.max(240, parent.clientHeight || 600),
+    backgroundColor: '#192A32',
+    antialias: true,
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
+    scene: [],
+  });
+
+  game.scene.add('FrontierScene', FrontierScene, true, { runtime });
+
+  const getScene = (): FrontierScene | null => {
+    const s = game.scene.getScene('FrontierScene');
+    return s instanceof FrontierScene ? s : null;
+  };
+
+  return {
+    setPaused(paused: boolean) {
+      runtime.paused = paused;
+      if (paused) {
+        const scene = getScene();
+        scene?.clearKeys();
+        scene?.commitCheckpoint();
+      }
+    },
+    setVirtualInput(vec: VirtualInputVector) {
+      runtime.virtualInput = vec;
+    },
+    updateSettings(settings: GameSettings) {
+      runtime.settings = settings;
+    },
+    triggerInteract() {
+      getScene()?.triggerInteract();
+    },
+    walkToInteractable(interactableId: string) {
+      getScene()?.walkToInteractable(interactableId);
+    },
+    destroy() {
+      const scene = getScene();
+      scene?.commitCheckpoint();
+      game.destroy(true);
+    },
+    getDiagnostics() {
+      return {
+        sceneTransitions: runtime.sceneTransitions,
+        activeSubscriptions: runtime.activeSubscriptions,
+      };
+    },
+  };
+}

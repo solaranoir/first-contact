@@ -1,0 +1,84 @@
+import { z } from 'zod';
+import type { StorageLike } from './saveRepository.ts';
+
+export const SETTINGS_KEY = 'gug.settings.v1';
+
+export const KeyBindingsSchema = z.object({
+  moveUp: z.string().min(1).default('KeyW'),
+  moveDown: z.string().min(1).default('KeyS'),
+  moveLeft: z.string().min(1).default('KeyA'),
+  moveRight: z.string().min(1).default('KeyD'),
+  interact: z.string().min(1).default('KeyE'),
+});
+
+export type KeyBindings = z.infer<typeof KeyBindingsSchema>;
+
+export const GameSettingsSchema = z.object({
+  muted: z.boolean().default(false),
+  musicVolume: z.number().min(0).max(1).default(0.45),
+  sfxVolume: z.number().min(0).max(1).default(0.7),
+  reducedMotion: z.boolean().default(false),
+  touchControls: z.enum(['auto', 'always', 'off']).default('auto'),
+  keyBindings: KeyBindingsSchema.default({
+    moveUp: 'KeyW',
+    moveDown: 'KeyS',
+    moveLeft: 'KeyA',
+    moveRight: 'KeyD',
+    interact: 'KeyE',
+  }),
+});
+
+export type GameSettings = z.infer<typeof GameSettingsSchema>;
+
+export function createDefaultSettings(): GameSettings {
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  return GameSettingsSchema.parse({
+    reducedMotion: prefersReduced,
+  });
+}
+
+export function createSettingsRepository(storageOverride?: StorageLike | null) {
+  const getStorage = (): StorageLike | null => {
+    if (storageOverride !== undefined) return storageOverride;
+    try {
+      return typeof window !== 'undefined' ? window.localStorage : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function load(): GameSettings {
+    const storage = getStorage();
+    const defaults = createDefaultSettings();
+    if (!storage) return defaults;
+
+    try {
+      const raw = storage.getItem(SETTINGS_KEY);
+      if (!raw) return defaults;
+      const parsed = GameSettingsSchema.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : defaults;
+    } catch {
+      return defaults;
+    }
+  }
+
+  function save(settings: GameSettings): boolean {
+    const storage = getStorage();
+    if (!storage) return false;
+    try {
+      const validated = GameSettingsSchema.parse(settings);
+      storage.setItem(SETTINGS_KEY, JSON.stringify(validated));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { load, save };
+}
+
+export const settingsRepository = createSettingsRepository();

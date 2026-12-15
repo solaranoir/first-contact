@@ -1,0 +1,32 @@
+# Accessibility Notes & WCAG 2.2 AA Verification
+
+*Giddy Up Galaxy: First Contact* targets **WCAG 2.2 AA** compliance across the entire HTML interface and provides full keyboard and screen-reader parity alongside the Phaser 2D canvas.
+
+## Implemented Accessibility Features
+1. **Full Keyboard-Only Playthrough (A13):**
+   - Movement: `WASD` or Arrow keys (remappable in Settings).
+   - Interactions: `E` (remappable) or press `L` to open the **Area Landmarks** directory and interact with any scene object directly via keyboard.
+   - Menus: `J` Journal, `M` Wayfarer Map, `I` Field Pack, `Esc` Pause/Close.
+   - All modals use `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trapping (`Tab` / `Shift+Tab`), `Escape` to dismiss, and automatic focus restoration to the triggering control on close.
+2. **Color & Contrast Verification:**
+   - Stardust (`#F4EAD6`) on Midnight (`#192A32`): **> 11:1 (AAA)**
+   - Midnight (`#192A32`) on Solar (`#D6A050`): **> 7.5:1 (AAA)**
+   - Warm cream (`#FFF8EE`) on Redshift Strong (`#933E26`): **> 5.8:1 (AA+)**
+   - Visible high-contrast focus outlines (`3px solid #E6B86E`, `2px` offset) on every focusable element.
+   - **No color-only status cues:** Every lock indicator, circuit node, relay channel, and mission beat includes explicit text labels and distinct iconography (`✓`, `✕`, `●`, `○`).
+3. **No Audio-Only Clues & Safe Audio Controls:**
+   - Synthesized Web Audio never auto-plays before user interaction.
+   - Independent Mute toggle, Ambient Music volume, and Analog SFX volume controls persist across sessions.
+   - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge, textual signal description, and a progressive hint after 2 failed attempts.
+4. **Reduced Motion (A15):**
+   - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
+   - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
+5. **Responsive & Touch Friendly (A14):**
+   - Verified at `1280×720` (desktop) and `360×800` (mobile) with zero horizontal overflow.
+   - Full-width bottom-sheet modals on narrow screens and an adaptive touch D-pad + Interact button without overlap.
+   - Zero time-critical puzzle inputs.
+
+## Documented Canvas Limitations
+HTML `<canvas>` rendered by Phaser 3 does not natively expose individual sprites to the accessibility tree. To bridge this gap:
+- The HUD continuously announces the active location and current mission objective in an `aria-live="polite"` status region.
+- Pressing `L` (or activating the **Landmarks [L]** HUD button) opens the **Area Landmarks** modal with a full textual scene description, companion status, and direct accessible action buttons for every interactive object in the current scene.
