@@ -5,3 +5,8 @@ playwright-report/
 test-results/
 .DS_Store
 *.log
+
+# Local handoff packages and unpacked working copies (not versioned)
+*.zip
+github-backlog/
+art/geometry-kit/
