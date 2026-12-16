@@ -121,7 +121,7 @@ describe('Save repository resilience & recovery (A11, A12)', () => {
     expect(repo.clearSaves().ok).toBe(false);
   });
 
-  it('clamps out-of-bounds coordinates on load and validates JSON export/import', () => {
+  it('recovers out-of-bounds coordinates on load and validates JSON export/import', () => {
     const storage = createMemoryStorage();
     const repo = createSaveRepository(storage);
     const state = {
@@ -132,8 +132,9 @@ describe('Save repository resilience & recovery (A11, A12)', () => {
     const imported = repo.importJson(exported);
     expect(imported.ok).toBe(true);
     if (imported.ok) {
-      expect(imported.envelope.state.position.x).toBeGreaterThanOrEqual(48);
-      expect(imported.envelope.state.position.y).toBeLessThan(960);
+      // GUG-002: out-of-bounds positions return to the safe default spawn instead of being clamped.
+      expect(imported.envelope.state.position).toEqual({ x: 608, y: 544 });
+      expect(imported.positionRecovery?.issue).toBe('outside-bounds');
     }
 
     expect(repo.importJson('invalid').ok).toBe(false);

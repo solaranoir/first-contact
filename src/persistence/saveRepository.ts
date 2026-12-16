@@ -4,6 +4,8 @@ import {
   clampPositionToLocation,
   type GameState,
 } from '../domain/index.ts';
+import { WORLD_MAPS } from '../content/maps/index.ts';
+import { validateRestoredPosition, type RestoreIssue } from '../world/index.ts';
 
 export const SAVE_PRIMARY_KEY = 'gug.save.v1';
 export const SAVE_BACKUP_KEY = 'gug.save.backup';
@@ -23,14 +25,57 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
+/** GUG-002: set when a restored position was unsafe and the player was moved to a spawn. */
+export interface PositionRecovery {
+  readonly location: GameState['location'];
+  readonly issue: RestoreIssue;
+  readonly blockedBy: readonly string[];
+  readonly spawnId: string;
+  readonly original: GameState['position'];
+  readonly restored: GameState['position'];
+  /** Player-facing explanation, suitable for a banner. */
+  readonly message: string;
+}
+
+export function positionRecoveryMessage(location: GameState['location']): string {
+  const mapName = WORLD_MAPS[location].name;
+  return `Your saved position at ${mapName} wasn't safe to stand on, so you're back at the ${mapName} arrival point. Your progress is unchanged.`;
+}
+
+/** Replaces an unsafe restored position with a safe spawn (GUG-002). */
+export function restorePosition(state: GameState): { state: GameState; positionRecovery?: PositionRecovery } {
+  const result = validateRestoredPosition(WORLD_MAPS[state.location], state, state.position);
+  if (result.status === 'valid') {
+    return { state: { ...state, position: result.position } };
+  }
+  return {
+    state: { ...state, position: result.position },
+    positionRecovery: {
+      location: state.location,
+      issue: result.issue,
+      blockedBy: result.blockedBy,
+      spawnId: result.spawnId,
+      original: result.original,
+      restored: result.position,
+      message: positionRecoveryMessage(state.location),
+    },
+  };
+}
+
 export type SaveWriteResult =
   | { ok: true; savedAt: string }
   | { ok: false; warning: string };
 
 export type SaveLoadResult =
   | { status: 'empty' }
-  | { status: 'ok'; envelope: SaveEnvelope; source: 'primary' }
-  | { status: 'recovered'; envelope: SaveEnvelope; source: 'backup'; warning: string }
+  | { status: 'ok'; envelope: SaveEnvelope; source: 'primary'; positionRecovery?: PositionRecovery }
+  | {
+      status: 'recovered';
+      envelope: SaveEnvelope;
+      source: 'backup';
+      warning: string;
+      positionRecovery?: PositionRecovery;
+    }
   | { status: 'newer_version'; detectedVersion: number; rawPrimary: string; warning: string }
   | { status: 'corrupt'; rawPrimary: string | null; warning: string }
   | { status: 'storage_error'; warning: string };
@@ -47,7 +92,7 @@ function getDefaultStorage(): StorageLike | null {
 }
 
 function parseEnvelope(raw: string):
-  | { kind: 'ok'; envelope: SaveEnvelope }
+  | { kind: 'ok'; envelope: SaveEnvelope; positionRecovery?: PositionRecovery }
   | { kind: 'newer_version'; version: number }
   | { kind: 'invalid' } {
   let json: unknown;
@@ -72,17 +117,11 @@ function parseEnvelope(raw: string):
     return { kind: 'invalid' };
   }
 
-  const clampedState: GameState = {
-    ...parsed.data.state,
-    position: clampPositionToLocation(parsed.data.state.location, parsed.data.state.position),
-  };
-
+  const restored = restorePosition(parsed.data.state);
   return {
     kind: 'ok',
-    envelope: {
-      ...parsed.data,
-      state: clampedState,
-    },
+    envelope: { ...parsed.data, state: restored.state },
+    ...(restored.positionRecovery ? { positionRecovery: restored.positionRecovery } : {}),
   };
 }
 
@@ -118,7 +157,12 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     if (rawPrimary !== null) {
       const primaryParsed = parseEnvelope(rawPrimary);
       if (primaryParsed.kind === 'ok') {
-        return { status: 'ok', envelope: primaryParsed.envelope, source: 'primary' };
+        return {
+          status: 'ok',
+          envelope: primaryParsed.envelope,
+          source: 'primary',
+          ...(primaryParsed.positionRecovery ? { positionRecovery: primaryParsed.positionRecovery } : {}),
+        };
       }
       if (primaryParsed.kind === 'newer_version') {
         return {
@@ -139,6 +183,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
           source: 'backup',
           warning:
             'Primary save data was damaged, so Standing Wave Ranch recovered your last verified backup save.',
+          ...(backupParsed.positionRecovery ? { positionRecovery: backupParsed.positionRecovery } : {}),
         };
       }
     }
@@ -228,10 +273,18 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     return JSON.stringify(envelope, null, 2);
   }
 
-  function importJson(raw: string): { ok: true; envelope: SaveEnvelope } | { ok: false; reason: string } {
+  function importJson(
+    raw: string,
+  ):
+    | { ok: true; envelope: SaveEnvelope; positionRecovery?: PositionRecovery }
+    | { ok: false; reason: string } {
     const parsed = parseEnvelope(raw);
     if (parsed.kind === 'ok') {
-      return { ok: true, envelope: parsed.envelope };
+      return {
+        ok: true,
+        envelope: parsed.envelope,
+        ...(parsed.positionRecovery ? { positionRecovery: parsed.positionRecovery } : {}),
+      };
     }
     if (parsed.kind === 'newer_version') {
       return {

@@ -105,7 +105,7 @@ The target was under 16 ms per typical path, and these figures are roughly 25× 
 
 ## Limitations and follow-ups
 
-- **GUG-002 (invalid saved positions).** Navigation refuses to plan from an invalid position and says so, but it does not relocate the player. A recovery policy belongs to GUG-002, and the navigation subsystem must not introduce a competing one. Manual movement still works.
+- **Invalid saved positions.** GUG-002 now moves an unsafe restored position to a safe spawn when a save is loaded (see `docs/SAVE_SCHEMA_AND_MIGRATIONS.md`). Navigation still refuses to plan from an invalid position and does not relocate the player itself, so there is a single recovery policy.
 - **GUG-011 (companion).** The companion still uses the v1.0 follow behaviour. The service is ready for a companion footprint.
 - **GUG-013 (input lifecycle).** Manual input cancels routes. Clearing virtual or touch input on lifecycle changes remains with GUG-013.
 - **Interaction transitions.** All current transitions are interaction-activated. Automatic transition regions are not avoided when planning, so a route through one would trigger it. No current map has one.
