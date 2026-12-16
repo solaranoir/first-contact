@@ -374,8 +374,16 @@ export const App: React.FC = () => {
     setSaveStatus(inspected);
     if (inspected.status === 'ok' || inspected.status === 'recovered') {
       gameStore.hydrate(inspected.envelope.state);
-      if (inspected.status === 'recovered') {
-        showBanner('warning', inspected.warning);
+      const notices = [
+        inspected.status === 'recovered' ? inspected.warning : null,
+        inspected.positionRecovery?.message ?? null,
+      ].filter((n): n is string => n !== null);
+      if (notices.length) {
+        showBanner('warning', notices.join(' '));
+      }
+      if (inspected.positionRecovery) {
+        // Persist the safe position so the next Continue does not repeat the recovery.
+        saveRepository.save(gameStore.getSnapshot(), { allowOverwriteNewer: allowOverwriteNewerRef.current });
       }
       setScreen('playing');
     }
@@ -630,7 +638,12 @@ export const App: React.FC = () => {
                 if (!res.ok) return { ok: false, text: res.reason };
                 gameStore.hydrate(res.envelope.state);
                 saveRepository.save(res.envelope.state, { allowOverwriteNewer: true });
-                return { ok: true, text: 'Save JSON validated and loaded.' };
+                return {
+                  ok: true,
+                  text: res.positionRecovery
+                    ? `Save JSON validated and loaded. ${res.positionRecovery.message}`
+                    : 'Save JSON validated and loaded.',
+                };
               }}
               onUpdateNames={(playerName, dogName) => {
                 dispatchWithFeedback({ type: 'UPDATE_PROFILE', playerName, dogName });

@@ -77,7 +77,7 @@
 
 - **Rectangles only.** Polygons and circles are rejected with an explicit "unsupported collision shape" diagnostic. Add them when content needs them, together with an extension to the swept test.
 - **No spatial index.** Collision is a linear scan (9–11 colliders per map today). Add a uniform grid when maps grow past roughly 200 colliders.
-- **Spawn purposes.** `entry`, `recovery` and `landmark` spawns are modelled and validated but not yet used. GUG-002 (restore) and the transitions work should consume them.
+- **Spawn purposes.** GUG-002 consumes `recovery` spawns (nearest first, then `default`) when it replaces an unsafe restored position. `entry` and `landmark` are modelled and validated but not yet used; the transitions work should consume them.
 - **Moon window.** The observatory's moon window has been drawn beneath the north wall since v1.0, so players have never seen it. It stays hidden for parity; exposing it is an art-pass decision.
 - **Companion.** The companion still uses v1.0 follow logic with the player footprint. GUG-011 owns real companion navigation and a companion footprint.
 - **Draw order.** Y-sorting means the dog, which follows 18 px south of the player, draws in front of the player, and actors walking north of a tree draw behind it. Both are intended.
