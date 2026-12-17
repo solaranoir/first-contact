@@ -56,7 +56,8 @@ Sizes are the **world size** each subject is drawn at in game (1 world unit = 1 
 
 ### R3. Scout turnaround
 - **Identity:** brown-and-white **Brittany spaniel** with floppy ears, a red bandana and a practical harness. Friendly and alert.
-- **Content:** four standing poses facing south, north, east and west, on the same ground line. Readable at **28 px tall**.
+- **Content:** four **standing** poses facing south, north, east and west, on the same ground line: all four paws on the ground, back level, tail out. **Not sitting**: these views are the base for walking, and the side views must be wider than tall (the in-game canvas is 34×28). A sitting pose is a separate, later idle sheet. Readable at **28 px tall**.
+- **Attach:** `reference/r2-cowgirl-turnaround.png`, so outlines, colour and detail match her.
 - **Aspect:** 2:1.
 
 ### R4. Ranch cabin
