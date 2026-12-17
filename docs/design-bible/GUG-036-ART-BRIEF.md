@@ -12,6 +12,8 @@
 5. `reference/r1-scale-lineup.png` (approved): character proportions and the lined-up style. Relative scale between separate images is set during integration, not by the generator.
 
 ## Approved so far
+
+The reference set (R1–R6) is complete.
 | Image | File | Approved | Notes |
 |---|---|---|---|
 | R1 scale line-up | `reference/r1-scale-lineup.png` | 2026-12-17 | Building is drawn 0.8× relative to the characters; its own proportions (eave ÷ door 1.44) meet S-4, so integration scales it 1.25×. Straight front view, allowed for R1. |
@@ -23,7 +25,8 @@
 | R6 solar panel | `reference/r6-solar-panel.png` | 2026-12-17 | 64 × 40 units. |
 | R6 water barrel | `reference/r6-water-barrel.png` | 2026-12-17 | 24 × 32 units. |
 | R6 signal mast | `reference/r6-signal-mast.png` | 2026-12-17 | 40 × 120 units; matches the kit radio tower. |
-| R6 ironwood canopy | `reference/r6-ironwood-canopy.png` | 2026-12-17 | Canopy layer, 192 × 174 canvas. **Trunk layer pending:** the first trunk's branches poked out above the canopy, and trimming them leaves cut ends visible when the canopy fades for a player behind it. Regenerate the trunk with this canopy attached, so every branch ends inside the canopy outline. |
+| R6 ironwood canopy | `reference/r6-ironwood-canopy.png` | 2026-12-17 | Canopy layer, 192 × 174 canvas. Trunk is a separate layer (next row). |
+| R6 ironwood trunk | `reference/r6-ironwood-trunk.png` | 2026-12-17 | Trunk layer on the same 1316 × 1195 canvas as the canopy. Branches end inside the canopy outline (0.3% of trunk pixels outside, edge softening only), so it reads correctly when the canopy fades for a player behind it. Replaces a rejected first draft whose branches poked out above the canopy. |
 
 All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 
