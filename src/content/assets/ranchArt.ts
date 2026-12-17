@@ -1,0 +1,43 @@
+import type { AssetDefinition } from './assetRegistry.ts';
+
+/**
+ * GUG-037 ranch benchmark: production art from the approved GUG-036 reference set.
+ *
+ * Textures are produced by `npm run art:ranch` (scripts/prepare-ranch-art.mjs) from
+ * docs/design-bible/reference/, at exactly 2× their world display size (S-5). Status stays
+ * 'in-engine-review' until the art director signs off the integrated scene, which is also what
+ * makes the sprite-standards test enforce their texel density.
+ */
+const provenance = {
+  creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
+  date: '2026-12-17',
+  licenseOrUsageRights: 'Commissioned for this project by the repository owner',
+  source: 'docs/design-bible/reference (approved R4–R6), prepared by scripts/prepare-ranch-art.mjs',
+};
+
+const art = (
+  id: string,
+  fallbackAssetId: string,
+  width: number,
+  height: number,
+  description: string,
+): AssetDefinition => ({
+  id: `art.${id}`,
+  kind: 'image',
+  fallbackAssetId,
+  sourceSize: { width, height },
+  provenance,
+  status: 'in-engine-review',
+  description,
+});
+
+export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
+  art('ranch-cabin', 'placeholder.cabin', 640, 424, 'Ranch cabin with porch, radio console and supply locker (R4).'),
+  art('wayfarer-ship', 'placeholder.wayfarer-ship', 656, 452, 'Wayfarer, landed, ramp down (R5).'),
+  art('landing-pad', 'placeholder.landing-pad', 620, 260, 'Landing pad ground decal (R5).'),
+  art('ironwood-trunk', 'placeholder.joshua-tree', 384, 348, 'Ironwood trunk layer; shares its canvas and origin with the canopy (R6).'),
+  art('ironwood-canopy', 'placeholder.joshua-tree', 384, 348, 'Ironwood canopy layer; fades when an actor is behind it (R6).'),
+  art('lamp-post', 'placeholder.structure', 40, 128, 'Frontier lantern post (R6).'),
+  art('solar-panel', 'placeholder.solar-array', 128, 84, 'Solar panel on an angled stand (R6).'),
+  art('water-barrel', 'placeholder.crate-block', 48, 68, 'Water barrel with tap (R6).'),
+];

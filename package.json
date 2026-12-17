@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "art:ranch": "node scripts/prepare-ranch-art.mjs"
   },
   "dependencies": {
     "@fontsource/arvo": "^5.2.5",

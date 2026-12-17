@@ -91,6 +91,43 @@ Each prop is a separate image, at the same angle and scale, with transparent bac
 
 **Aspect:** match each size given.
 
+### Ranch benchmark round (GUG-037): R7–R12
+
+These replace the remaining placeholders on the ranch. Attach the approved cabin (`r4-ranch-cabin.png`) and Wayfarer (`r5-wayfarer-and-pad.png`) as references as well as the workshop comparison. Sizes are world units, as before.
+
+#### R7. Workshop
+- **Subject:** the ranch's working shed, clearly **not a second cabin**. Industrial: a steel-framed shed with **corrugated steel walls** (weathered orbit-blue or sage paint over bare metal), a **roll-up door** on the front, and an open-sided **workbench under a lean-to awning on the right-hand (east) side**, where the player uses it: vise, tool board, soldering gear, a receiver chassis on the bench. Cable reels, a welding tank, crates.
+- **Avoid** the cabin's motifs: no stucco, no green porch posts, no strip of high windows, no rooftop turbine vent, no beacon mast.
+- **Footprint** 192 × 128; the image may overhang up and to the right. **Aspect** 3:2.
+
+#### R8. Sun-Dome greenhouse
+- **Subject:** a **glass geodesic dome** (triangular panes in a brass or oxidized-steel frame) on a low sandstone ring wall, packed with desert sage and tomato vines. The **door faces right (east)**, on the visible side, because the player approaches from the east. A small vent fan and water tank.
+- **Footprint** 144 × 144; the dome is roughly as tall as it is wide. **Aspect** 1:1.
+
+#### R9. Standing Wave mast, in layers
+The mast changes in play: the player chooses a pennant colour (rust, sage or gold) and later installs an upgrade dish. Deliver **five images on identical canvases** (same size, same framing), so they stack:
+- mast, basic: a lattice radio mast on a sandstone footing with a small equipment box, about 128 tall on an 80 × 80 base;
+- mast, upgraded: the same mast with a mid-mast dish added and nothing else changed;
+- pennant rust (#AD5035), pennant sage (#6E856B), pennant gold (#D6A050): only the pennant, flying from the masthead, on otherwise transparent canvases.
+
+**Aspect** 2:3.
+
+#### R10. Sandstone outcrops (two)
+- **Subject:** two low, layered red-sandstone outcrops, different shapes, with a little grass at the base. Like the kit's `sandstone-formation`, but **without its white edge line or a baked dirt patch**.
+- **Footprints** 96 × 64 and 112 × 64; about 50 tall. **Aspect** 3:2 each.
+
+#### R11. Ranch boundary
+The ranch is enclosed on all four sides. Deliver a **post-and-rail timber fence** in pieces that repeat seamlessly:
+- a horizontal run, 64 wide, which must tile left to right;
+- a vertical run (seen end-on, receding up the screen), 64 long;
+- a corner post.
+
+Same timber as the kit `fence-horizontal`, with **no ground patch, grass or shadow**.
+
+#### R12. Desert plants and ground
+- **Plants:** three Joshua-tree variations (about 44 × 52), two barrel cacti (about 24 × 30), two sagebrush clumps (about 32 × 20).
+- **Ground:** one **seamlessly tiling** dry red-dirt ground texture, 256 × 256, low contrast and almost flat, so the art stays readable on top of it. One seamlessly tiling packed-dirt **path** texture, 128 × 128. Both are flat, seen from directly above, with no shadows, objects or lighting direction.
+
 ## How to keep the set consistent
 - Generate the whole set in **one session**, with the same reference images attached and the same style block. If the tool supports it, reuse the seed or a saved style reference.
 - Generate R1 first and get it approved, then use the approved R1 as an extra reference for everything else, so scale stays locked.

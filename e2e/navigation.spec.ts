@@ -78,10 +78,10 @@ test('click-to-move walks around the ranch greenhouse and stops at the destinati
 
 test('clicking ranch equipment walks to its approach point and interacts only on arrival', async ({ page }) => {
   await startNewGame(page);
-  await clickWorld(page, 704, 304); // Supply Locker on the cabin porch
+  await clickWorld(page, 684, 304); // Supply Locker on the cabin porch
   await expect(page.getByTestId('locker-panel')).toBeVisible();
   const { player } = await diag(page);
-  expect(player).toEqual({ x: 704, y: 336 }); // its approach anchor, never inside the cabin
+  expect(player).toEqual({ x: 684, y: 336 }); // its approach anchor, never inside the cabin
 });
 
 test('a blocked destination gives feedback and leaves manual movement available', async ({ page }) => {
@@ -89,7 +89,7 @@ test('a blocked destination gives feedback and leaves manual movement available'
   await settleCamera(page);
   const before = (await diag(page)).player;
   expect(before).toEqual({ x: 608, y: 544 });
-  await clickWorld(page, 1096, 512); // middle of the Wayfarer hull: nothing clear within reach
+  await clickWorld(page, 200, 488); // middle of the greenhouse: no open ground within reach
   await expect(page.getByTestId('hud-banner')).toContainText('Try approaching from another direction.');
   expect((await diag(page)).player).toEqual(before);
   expect((await diag(page)).navigationPhase).toBe('failed');
@@ -112,7 +112,7 @@ test('guided landmark travel walks there, can be interrupted, and persists as a 
   await guidedTo(page, 'ranch-radio');
   await expect(page.getByTestId('hud-guided-travel')).toContainText('Walking to Ranch Radio Console');
   await expect(page.getByTestId('dialogue-ranch-radio-arrival')).toBeVisible({ timeout: 15_000 });
-  expect((await diag(page)).player).toEqual({ x: 560, y: 336 });
+  expect((await diag(page)).player).toEqual({ x: 536, y: 336 });
   await page.keyboard.press('Escape');
 
   // Manual input interrupts guided travel.
@@ -136,7 +136,7 @@ test('guided landmark travel walks there, can be interrupted, and persists as a 
   await page.getByTestId('hud-landmarks-btn').click();
   await page.getByTestId('landmark-direct-ranch-locker').click();
   await expect(page.getByTestId('locker-panel')).toBeVisible();
-  expect((await diag(page)).player).toEqual({ x: 704, y: 336 });
+  expect((await diag(page)).player).toEqual({ x: 684, y: 336 });
   await page.keyboard.press('Escape');
 
   // Preference survives a reload; navigation restarts idle.

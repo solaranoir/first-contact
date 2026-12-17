@@ -64,10 +64,11 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-cabin',
-      label: "Ranch Cabin",
+      // No caption: the GUG-037 art reads as the cabin, and the porch hotspots are labelled.
       position: { x: 608, y: 288 },
       visuals: [
-        { assetId: 'placeholder.cabin', displaySize: { width: 320, height: 160 } },
+        // GUG-037 (R4): the porch piers touch the ground 95.8% of the way down the image.
+        { assetId: 'art.ranch-cabin', displaySize: { width: 320, height: 212 }, origin: { x: 0.5, y: 0.958 } },
       ],
       colliders: [{ id: 'ranch-cabin', kind: 'rectangle', offset: { x: -160, y: -160 }, width: 320, height: 160 }],
     },
@@ -131,21 +132,27 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-wayfarer',
-      label: "Wayfarer",
-      position: { x: 1096, y: 608 },
+      // No caption: the GUG-037 art reads as the ship, and its hotspot is labelled.
+      // GUG-037 (R5, true scale, approved 2026-12-17): the hatch clears the cowgirl, so the ship is
+      // cabin-sized. Moved 46 units west of v1.0's (1096, 608) to fit inside the east wall.
+      // Position = the front landing feet's ground contact.
+      position: { x: 1050, y: 600 },
       visuals: [
-        { assetId: 'placeholder.wayfarer-ship', displaySize: { width: 144, height: 192 } },
-        { assetId: 'placeholder.landing-pad', displaySize: { width: 176, height: 224 }, offset: { x: 0, y: 16 }, layer: 'ground-detail' },
+        { assetId: 'art.wayfarer-ship', displaySize: { width: 328, height: 226 }, origin: { x: 0.5, y: 0.965 } },
+        // The pad is centred under the four landing feet, not under the image.
+        { assetId: 'art.landing-pad', displaySize: { width: 310, height: 130 }, origin: { x: 0.5, y: 0.5 }, offset: { x: -23, y: -14 }, layer: 'ground-detail' },
       ],
-      colliders: [{ id: 'ranch-ship-hull', kind: 'rectangle', offset: { x: -72, y: -192 }, width: 144, height: 192 }],
+      // Hull footprint between the landing feet. The ramp foot (-48, +6) stays outside it.
+      colliders: [{ id: 'ranch-ship-hull', kind: 'rectangle', offset: { x: -150, y: -88 }, width: 260, height: 80 }],
       interaction: {
         interactionId: 'ranch-wayfarer',
         kind: 'wayfarer',
         name: "Wayfarer Landing Pad",
         actionLabel: "Open Wayfarer Navigation",
         description: "Your battered frontier hopper, fueled and ready for short sector hops.",
-        focus: { x: -100, y: -96 },
-        anchors: [{ id: 'approach', position: { x: -128, y: -96 } }],
+        // The foot of the boarding ramp.
+        focus: { x: -48, y: 6 },
+        anchors: [{ id: 'approach', position: { x: -48, y: 28 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
       },
     },
@@ -167,7 +174,8 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-radio',
-      position: { x: 560, y: 304 },
+      // GUG-037: x 560 → 536, in front of the console painted on the cabin porch.
+      position: { x: 536, y: 304 },
       interaction: {
         interactionId: 'ranch-radio',
         kind: 'radio',
@@ -181,7 +189,8 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-locker',
-      position: { x: 704, y: 304 },
+      // GUG-037: x 704 → 684, in front of the locker painted on the cabin porch.
+      position: { x: 684, y: 304 },
       interaction: {
         interactionId: 'ranch-locker',
         kind: 'locker',
@@ -216,7 +225,40 @@ export const RANCH_MAP = {
     {
       id: 'ranch-solar-1',
       position: { x: 832, y: 292 },
-      visuals: [{ assetId: 'placeholder.solar-array', displaySize: { width: 64, height: 40 } }],
+      visuals: [{ assetId: 'art.solar-panel', displaySize: { width: 64, height: 42 }, origin: { x: 0.5, y: 0.98 } }],
+    },
+    // GUG-037 benchmark set dressing. Decoration only: no colliders, so walkability is unchanged.
+    {
+      id: 'ranch-lamp-w',
+      position: { x: 448, y: 330 },
+      visuals: [{ assetId: 'art.lamp-post', displaySize: { width: 20, height: 64 }, origin: { x: 0.74, y: 1 } }],
+    },
+    {
+      id: 'ranch-lamp-e',
+      position: { x: 846, y: 616 },
+      visuals: [{ assetId: 'art.lamp-post', displaySize: { width: 20, height: 64 }, origin: { x: 0.74, y: 1 } }],
+    },
+    {
+      id: 'ranch-barrel',
+      position: { x: 786, y: 296 },
+      visuals: [{ assetId: 'art.water-barrel', displaySize: { width: 24, height: 34 } }],
+    },
+    {
+      // Shade tree in the east yard. Only the trunk blocks movement; the canopy fades when an
+      // actor walks behind it. Trunk, canopy and origin share one canvas (R6).
+      id: 'ranch-ironwood',
+      position: { x: 880, y: 440 },
+      visuals: [{ assetId: 'art.ironwood-trunk', displaySize: { width: 192, height: 174 }, origin: { x: 0.5, y: 0.895 } }],
+      colliders: [{ id: 'ranch-ironwood-trunk', kind: 'rectangle', offset: { x: -12, y: -10 }, width: 24, height: 10 }],
+      occlusion: [
+        {
+          id: 'ranch-ironwood-canopy',
+          visual: { assetId: 'art.ironwood-canopy', displaySize: { width: 192, height: 174 }, origin: { x: 0.5, y: 0.895 } },
+          region: { id: 'ranch-ironwood-canopy-region', kind: 'rectangle', offset: { x: -88, y: -112 }, width: 176, height: 84 },
+          behavior: 'fade-when-actor-behind',
+          minimumOpacity: 0.45,
+        },
+      ],
     },
     {
       id: 'ranch-cactus-1',
@@ -230,7 +272,8 @@ export const RANCH_MAP = {
     },
   ],
   transitions: [
-    { id: 'ranch-wayfarer-to-canyon', region: { x: 944, y: 488, width: 48, height: 48 }, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
-    { id: 'ranch-wayfarer-to-observatory', region: { x: 944, y: 488, width: 48, height: 48 }, destinationMapId: 'observatory', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
+    // GUG-037: regions follow the Wayfarer's new approach anchor (1002, 628).
+    { id: 'ranch-wayfarer-to-canyon', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
+    { id: 'ranch-wayfarer-to-observatory', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'observatory', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
   ],
 } satisfies WorldMapInput;

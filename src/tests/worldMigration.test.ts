@@ -20,6 +20,28 @@ const golden = JSON.parse(
   readFileSync(resolve(process.cwd(), 'src/tests/fixtures/v1-geometry-golden.json'), 'utf8'),
 ) as { maps: Record<string, GoldenMap> };
 
+/**
+ * Approved, deliberate geometry migrations since v1.0. Inside these rectangles walkability and the
+ * nearest interactable may differ from the golden; everywhere else they must still match exactly.
+ * Each entry needs an issue and an approval: never widen one to make a test pass.
+ */
+const APPROVED_MIGRATIONS: Record<'ranch' | 'canyon' | 'observatory', { why: string; x: number; y: number; width: number; height: number }[]> = {
+  ranch: [
+    // GUG-037, approved 2026-12-17 (issue #37): the Wayfarer at true scale moves west, its boarding
+    // point moves to the ramp foot, and an ironwood trunk is added in the east yard.
+    { why: 'Wayfarer, pad and ironwood', x: 856, y: 400, width: 328, height: 280 },
+    // GUG-037: radio and locker hotspots move onto the console and locker painted on the porch.
+    { why: 'radio hotspot', x: 488, y: 248, width: 128, height: 144 },
+    { why: 'locker hotspot', x: 632, y: 248, width: 128, height: 144 },
+  ],
+  canyon: [],
+  observatory: [],
+};
+
+function migrated(loc: keyof typeof APPROVED_MIGRATIONS, x: number, y: number): boolean {
+  return APPROVED_MIGRATIONS[loc].some((r) => x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height);
+}
+
 describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour preserved on %s', (loc) => {
   const g = golden.maps[loc]!;
   const map = MAPS[loc];
@@ -29,7 +51,7 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
     expect([map.geometry.bounds.width, map.geometry.bounds.height]).toEqual([g.width, g.height]);
   });
 
-  it('keeps identical walkability on an 8px grid', () => {
+  it('keeps identical walkability on an 8px grid, outside approved migrations', () => {
     let bits = '';
     for (let y = 0; y <= g.height; y += g.step) {
       for (let x = 0; x <= g.width; x += g.step) bits += isPositionWalkable(x, y, map.geometry) ? '1' : '0';
@@ -38,17 +60,23 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
     const mismatches: string[] = [];
     const cols = g.width / g.step + 1;
     for (let i = 0; i < bits.length && mismatches.length < 10; i++) {
-      if (bits[i] !== g.walkable[i]) mismatches.push(`(${(i % cols) * g.step}, ${Math.floor(i / cols) * g.step})`);
+      const [x, y] = [(i % cols) * g.step, Math.floor(i / cols) * g.step];
+      if (bits[i] !== g.walkable[i] && !migrated(loc, x, y)) mismatches.push(`(${x}, ${y})`);
     }
     expect(mismatches).toEqual([]);
   });
 
-  it('selects the identical nearest interactable on a 16px grid', () => {
-    const nearest: string[] = [];
+  it('selects the identical nearest interactable on a 16px grid, outside approved migrations', () => {
+    const mismatches: string[] = [];
+    let i = 0;
     for (let y = 0; y <= g.height; y += g.nearestStep) {
-      for (let x = 0; x <= g.width; x += g.nearestStep) nearest.push(findNearestInteractable({ x, y }, map.interactables)?.id ?? '');
+      for (let x = 0; x <= g.width; x += g.nearestStep, i++) {
+        const now = findNearestInteractable({ x, y }, map.interactables)?.id ?? '';
+        if (now !== g.nearest[i] && !migrated(loc, x, y)) mismatches.push(`(${x}, ${y}) ${g.nearest[i]} → ${now}`);
+      }
     }
-    expect(nearest).toEqual(g.nearest);
+    expect(i).toBe(g.nearest.length);
+    expect(mismatches).toEqual([]);
   });
 
   it('reproduces an identical 4,000-step player and companion walk', () => {
@@ -65,6 +93,28 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
       if (i % 20 === 0) path.push(Math.round(p.x * 100), Math.round(p.y * 100), Math.round(dog.x * 100), Math.round(dog.y * 100));
     }
     expect(path).toEqual(g.path);
+  });
+});
+
+describe('GUG-037 ranch migration', () => {
+  const map = MAPS.ranch;
+  const nearest = (x: number, y: number) => findNearestInteractable({ x, y }, map.interactables)?.id;
+
+  it('frees the v1.0 hull and blocks the new one', () => {
+    expect(isPositionWalkable(1096, 450, map.geometry)).toBe(true);
+    expect(isPositionWalkable(1000, 560, map.geometry)).toBe(false);
+  });
+
+  it('boards the Wayfarer at the foot of its ramp, and the travel regions follow', () => {
+    expect(nearest(1002, 628)).toBe('ranch-wayfarer');
+    expect(isPositionWalkable(1002, 628, map.geometry)).toBe(true);
+    const def = WORLD_MAPS.ranch;
+    for (const t of def.transitions) expect(t.region).toEqual({ x: 978, y: 604, width: 48, height: 48 });
+  });
+
+  it('puts the radio and locker hotspots in front of the painted console and locker', () => {
+    expect(nearest(536, 336)).toBe('ranch-radio');
+    expect(nearest(684, 336)).toBe('ranch-locker');
   });
 });
 

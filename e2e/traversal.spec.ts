@@ -137,8 +137,8 @@ async function travelFromNavigationPanel(page: Page, destination: 'canyon' | 'ob
 }
 
 async function playRanchToCanyon(page: Page) {
-  // Beat 1: keyboard walk from the yard spawn (608, 544) to the radio approach (560, 336).
-  await holdKeyUntil(page, 'KeyA', (p) => p.x <= 560);
+  // Beat 1: keyboard walk from the yard spawn (608, 544) to the radio approach (536, 336).
+  await holdKeyUntil(page, 'KeyA', (p) => p.x <= 536);
   await holdKeyUntil(page, 'KeyW', (p) => p.y <= 336);
   await page.keyboard.press('KeyE');
   await expect(page.getByTestId('dialogue-ranch-radio-arrival')).toBeVisible();
@@ -153,14 +153,14 @@ async function playRanchToCanyon(page: Page) {
   await closePanel(page);
 
   // Beat 3: click the locker; the player walks over and it opens on arrival.
-  await clickObject(page, 704, 304);
+  await clickObject(page, 684, 304);
   await expect(page.getByTestId('locker-panel')).toBeVisible();
   await page.getByTestId('collect-ranch-locker-kit').click();
   await page.getByTestId('collect-ranch-locker-fuse').click();
   await closePanel(page);
 
   // Beat 4: walk to the Wayfarer's boarding point and board with E.
-  await walkToAndInteract(page, 968, 512);
+  await walkToAndInteract(page, 1002, 628);
   await travelFromNavigationPanel(page, 'canyon', 'Redshift Badlands');
 }
 
@@ -285,5 +285,5 @@ test('control: the movement monitor detects a landmark teleport and a HUD shortc
   const { jumps, shortcutClicks } = await readMovement(page);
   expect(shortcutClicks).toEqual(['hud-landmarks-btn']);
   expect(jumps).toHaveLength(1);
-  expect(jumps[0]).toMatch(/^ranch: \(608,544\) → \(704,336\)/);
+  expect(jumps[0]).toMatch(/^ranch: \(608,544\) → \(684,336\)/);
 });

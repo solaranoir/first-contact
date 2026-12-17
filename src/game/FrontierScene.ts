@@ -36,6 +36,7 @@ import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from
 import { NavigationMarker } from './navigation/navigationMarker.ts';
 import { NAVIGATION_MESSAGES, failureMessage } from './navigation/navigationMessages.ts';
 import { WorldRenderer } from './rendering/worldRenderer.ts';
+import { PRODUCTION_IMAGE_URLS } from './rendering/productionArt.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { ensurePlayerTexture, ensureSharedSprites } from './sprites.ts';
 
@@ -133,6 +134,17 @@ export class FrontierScene extends Phaser.Scene {
   private loadWorld(location: Location): WorldMapDefinition {
     if (!previewEnabled()) return WORLD_MAPS[location];
     return WorldMapDefinitionSchema.parse(applyGeometryKitPreview(WORLD_MAP_INPUTS[location]));
+  }
+
+  /**
+   * GUG-037: queue production art once. Phaser runs preload before create on every (re)start, and
+   * textures persist across restarts, so later scene changes don't reload anything. If an image
+   * fails to load, the renderer draws its procedural fallback (GUG-010 missing-artwork policy).
+   */
+  preload(): void {
+    for (const [key, url] of Object.entries(PRODUCTION_IMAGE_URLS)) {
+      if (!this.textures.exists(key)) this.load.image(key, url);
+    }
   }
 
   create(): void {
