@@ -18,7 +18,7 @@ import {
   type PennantColor,
   type RelayChannel,
 } from '../domain/index.ts';
-import { saveRepository, type SaveLoadResult } from '../persistence/saveRepository.ts';
+import { restoreNoticeMessages, saveRepository, type SaveLoadResult } from '../persistence/saveRepository.ts';
 import {
   settingsRepository,
   type GameSettings,
@@ -374,15 +374,13 @@ export const App: React.FC = () => {
     setSaveStatus(inspected);
     if (inspected.status === 'ok' || inspected.status === 'recovered') {
       gameStore.hydrate(inspected.envelope.state);
-      const notices = [
-        inspected.status === 'recovered' ? inspected.warning : null,
-        inspected.positionRecovery?.message ?? null,
-      ].filter((n): n is string => n !== null);
+      const corrections = restoreNoticeMessages(inspected);
+      const notices = [...(inspected.status === 'recovered' ? [inspected.warning] : []), ...corrections];
       if (notices.length) {
         showBanner('warning', notices.join(' '));
       }
-      if (inspected.positionRecovery) {
-        // Persist the safe position so the next Continue does not repeat the recovery.
+      if (corrections.length) {
+        // Persist the corrected save so the next Continue does not repeat the notice.
         saveRepository.save(gameStore.getSnapshot(), { allowOverwriteNewer: allowOverwriteNewerRef.current });
       }
       setScreen('playing');
@@ -640,9 +638,7 @@ export const App: React.FC = () => {
                 saveRepository.save(res.envelope.state, { allowOverwriteNewer: true });
                 return {
                   ok: true,
-                  text: res.positionRecovery
-                    ? `Save JSON validated and loaded. ${res.positionRecovery.message}`
-                    : 'Save JSON validated and loaded.',
+                  text: ['Save JSON validated and loaded.', ...restoreNoticeMessages(res)].join(' '),
                 };
               }}
               onUpdateNames={(playerName, dogName) => {

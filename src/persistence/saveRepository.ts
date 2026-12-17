@@ -1,9 +1,13 @@
 import { z } from 'zod';
 import {
   GameStateSchema,
+  LOCATION_GEOMETRY,
   clampPositionToLocation,
+  reconcileState,
   type GameState,
+  type InvariantIssue,
 } from '../domain/index.ts';
+import { MISSION_STEP_MAP } from '../content/mission.ts';
 import { WORLD_MAPS } from '../content/maps/index.ts';
 import { validateRestoredPosition, type RestoreIssue } from '../world/index.ts';
 
@@ -62,20 +66,57 @@ export function restorePosition(state: GameState): { state: GameState; positionR
   };
 }
 
+/** GUG-003: set when a restored save's fields contradicted each other and were reconciled. */
+export interface StateRepair {
+  readonly issues: readonly InvariantIssue[];
+  /** Player-facing explanation, suitable for a banner. */
+  readonly message: string;
+}
+
+export function stateRepairMessage(state: GameState): string {
+  const title = MISSION_STEP_MAP[state.step]?.title ?? state.step;
+  return `Some of your saved progress didn't fit together, so it was repaired. Your mission continues from: ${title}.`;
+}
+
+/** Reconciles cross-field invariants (GUG-003), then validates the position (GUG-002). */
+export function restoreState(state: GameState): {
+  state: GameState;
+  stateRepair?: StateRepair;
+  positionRecovery?: PositionRecovery;
+} {
+  const reconciled = reconcileState(state);
+  const repaired = reconciled.locationChanged
+    ? { ...reconciled.state, position: { ...LOCATION_GEOMETRY[reconciled.state.location].spawn } }
+    : reconciled.state;
+  const restored = restorePosition(repaired);
+  return {
+    state: restored.state,
+    ...(reconciled.issues.length
+      ? { stateRepair: { issues: reconciled.issues, message: stateRepairMessage(restored.state) } }
+      : {}),
+    ...(restored.positionRecovery ? { positionRecovery: restored.positionRecovery } : {}),
+  };
+}
+
 export type SaveWriteResult =
   | { ok: true; savedAt: string }
   | { ok: false; warning: string };
 
+/** Corrections made while reading a save. Absent fields mean nothing was changed. */
+export interface RestoreNotices {
+  stateRepair?: StateRepair;
+  positionRecovery?: PositionRecovery;
+}
+
+/** Player-facing notices for a restore, in display order. */
+export function restoreNoticeMessages(notices: RestoreNotices): string[] {
+  return [notices.stateRepair?.message, notices.positionRecovery?.message].filter((m): m is string => !!m);
+}
+
 export type SaveLoadResult =
   | { status: 'empty' }
-  | { status: 'ok'; envelope: SaveEnvelope; source: 'primary'; positionRecovery?: PositionRecovery }
-  | {
-      status: 'recovered';
-      envelope: SaveEnvelope;
-      source: 'backup';
-      warning: string;
-      positionRecovery?: PositionRecovery;
-    }
+  | ({ status: 'ok'; envelope: SaveEnvelope; source: 'primary' } & RestoreNotices)
+  | ({ status: 'recovered'; envelope: SaveEnvelope; source: 'backup'; warning: string } & RestoreNotices)
   | { status: 'newer_version'; detectedVersion: number; rawPrimary: string; warning: string }
   | { status: 'corrupt'; rawPrimary: string | null; warning: string }
   | { status: 'storage_error'; warning: string };
@@ -92,7 +133,7 @@ function getDefaultStorage(): StorageLike | null {
 }
 
 function parseEnvelope(raw: string):
-  | { kind: 'ok'; envelope: SaveEnvelope; positionRecovery?: PositionRecovery }
+  | { kind: 'ok'; envelope: SaveEnvelope; notices: RestoreNotices }
   | { kind: 'newer_version'; version: number }
   | { kind: 'invalid' } {
   let json: unknown;
@@ -117,12 +158,8 @@ function parseEnvelope(raw: string):
     return { kind: 'invalid' };
   }
 
-  const restored = restorePosition(parsed.data.state);
-  return {
-    kind: 'ok',
-    envelope: { ...parsed.data, state: restored.state },
-    ...(restored.positionRecovery ? { positionRecovery: restored.positionRecovery } : {}),
-  };
+  const { state, ...notices } = restoreState(parsed.data.state);
+  return { kind: 'ok', envelope: { ...parsed.data, state }, notices };
 }
 
 export function createSaveRepository(storageOverride?: StorageLike | null) {
@@ -157,12 +194,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     if (rawPrimary !== null) {
       const primaryParsed = parseEnvelope(rawPrimary);
       if (primaryParsed.kind === 'ok') {
-        return {
-          status: 'ok',
-          envelope: primaryParsed.envelope,
-          source: 'primary',
-          ...(primaryParsed.positionRecovery ? { positionRecovery: primaryParsed.positionRecovery } : {}),
-        };
+        return { status: 'ok', source: 'primary', envelope: primaryParsed.envelope, ...primaryParsed.notices };
       }
       if (primaryParsed.kind === 'newer_version') {
         return {
@@ -179,11 +211,11 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
       if (backupParsed.kind === 'ok') {
         return {
           status: 'recovered',
-          envelope: backupParsed.envelope,
           source: 'backup',
           warning:
             'Primary save data was damaged, so Standing Wave Ranch recovered your last verified backup save.',
-          ...(backupParsed.positionRecovery ? { positionRecovery: backupParsed.positionRecovery } : {}),
+          envelope: backupParsed.envelope,
+          ...backupParsed.notices,
         };
       }
     }
@@ -276,15 +308,11 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
   function importJson(
     raw: string,
   ):
-    | { ok: true; envelope: SaveEnvelope; positionRecovery?: PositionRecovery }
+    | ({ ok: true; envelope: SaveEnvelope } & RestoreNotices)
     | { ok: false; reason: string } {
     const parsed = parseEnvelope(raw);
     if (parsed.kind === 'ok') {
-      return {
-        ok: true,
-        envelope: parsed.envelope,
-        ...(parsed.positionRecovery ? { positionRecovery: parsed.positionRecovery } : {}),
-      };
+      return { ok: true, envelope: parsed.envelope, ...parsed.notices };
     }
     if (parsed.kind === 'newer_version') {
       return {

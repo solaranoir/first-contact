@@ -6,3 +6,4 @@ export * from './store.ts';
 export * from './puzzles/radio.ts';
 export * from './puzzles/survey.ts';
 export * from './puzzles/engineering.ts';
+export * from './invariants.ts';

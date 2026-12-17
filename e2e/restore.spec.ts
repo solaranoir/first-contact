@@ -22,7 +22,7 @@ const BASE_STATE = {
   decision: null,
   upgradeInstalled: false,
   badges: [],
-  discoveries: [],
+  discoveries: ['ranch-radio-log', 'signal-7113'],
   pennant: 'sage',
 };
 
@@ -46,6 +46,7 @@ test('a save inside the ranch cabin restores to the yard spawn with an explanati
   await seedAndContinue(page, { position: { x: 608, y: 200 } });
   await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
   await expect(page.getByTestId('hud-banner')).toContainText("Your saved position at Standing Wave Ranch wasn't safe to stand on");
+  await expect(page.getByTestId('hud-banner')).not.toContainText('fit together');
   await expect.poll(() => player(page)).toEqual({ x: 608, y: 544 });
 
   // Progress is kept and the player can move freely from the safe spawn.
@@ -62,7 +63,13 @@ test('a save inside the ranch cabin restores to the yard spawn with an explanati
 });
 
 test('a save outside the canyon bounds restores to the canyon spawn', async ({ page }) => {
-  await seedAndContinue(page, { location: 'canyon', step: 'survey', position: { x: -400, y: 5000 } });
+  await seedAndContinue(page, {
+    location: 'canyon',
+    step: 'survey',
+    collectedSources: ['ranch-locker-kit', 'ranch-locker-fuse'],
+    inventory: { 'repair-kit': 1, 'spare-fuse': 1 },
+    position: { x: -400, y: 5000 },
+  });
   await expect(page.getByTestId('hud-location')).toHaveText('Redshift Badlands');
   await expect(page.getByTestId('hud-banner')).toContainText('arrival point');
   await expect.poll(() => player(page)).toEqual({ x: 192, y: 512 });
@@ -72,5 +79,25 @@ test('a valid saved position is restored exactly, with no notice', async ({ page
   await seedAndContinue(page, { position: { x: 640, y: 560 } });
   await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
   await expect.poll(() => player(page)).toEqual({ x: 640, y: 560 });
-  await expect(page.getByTestId('hud-banner')).toHaveCount(0);
+  // Checked immediately, well inside the 6.5 s banner lifetime, so a notice cannot have expired.
+  expect(await page.getByTestId('hud-banner').count()).toBe(0);
+});
+
+test('GUG-003: an inconsistent save is repaired, explained, and stays playable', async ({ page }) => {
+  // Step says "return" but no ending decision was recorded, and the observatory flags are missing.
+  await seedAndContinue(page, { location: 'ranch', step: 'return', position: { x: 608, y: 544 } });
+  await expect(page.getByTestId('hud-banner')).toContainText("Some of your saved progress didn't fit together");
+  await expect(page.getByTestId('hud-banner')).not.toContainText('position');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gug.save.v1') ?? '{}').state);
+  expect(stored.step).toBe('decide');
+  expect(stored.decision).toBeNull();
+  expect(stored.recordingDecoded).toBe(true);
+  expect(stored.inventory).toEqual({ 'repair-kit': 1, recording: 1 });
+  expect(stored.location).toBe('ranch');
+
+  // The repaired save loads cleanly next time.
+  await page.reload();
+  await page.getByTestId('continue-game-btn').click();
+  await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
+  expect(await page.getByTestId('hud-banner').count()).toBe(0);
 });
