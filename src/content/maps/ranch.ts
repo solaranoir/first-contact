@@ -28,6 +28,7 @@ export const RANCH_MAP = {
       { x: 352, y: 608, width: 224, height: 160 },
       { x: 304, y: 272, width: 240, height: 80 },
     ],
+    groundTexture: { assetId: 'art.ground-sand', tileSize: 256, opacity: 0.6 },
     pathTexture: { assetId: 'art.path-dirt', tileSize: 256, opacity: 0.9 },
   },
   objects: [

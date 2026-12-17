@@ -42,8 +42,8 @@ export class WorldRenderer {
   private readonly live: LiveItem[] = [];
   private readonly rings = new Map<string, Phaser.GameObjects.Arc>();
   private terrain: Phaser.GameObjects.Graphics | null = null;
-  /** Path texture painted inside the path shapes, and its canvas texture key (GUG-037). */
-  private pathFill: { image: Phaser.GameObjects.Image; key: string } | null = null;
+  /** Ground and path textures painted into one canvas, and its texture key (GUG-037). */
+  private terrainFill: { image: Phaser.GameObjects.Image; key: string } | null = null;
   private readonly extraRegistry: ReadonlyMap<string, AssetDefinition>;
 
   constructor(
@@ -59,10 +59,10 @@ export class WorldRenderer {
   }
 
   build(state: GameState): void {
-    this.terrain = paintTerrain(this.scene, this.map.terrain, this.map.bounds.width, this.map.bounds.height, TILE_SIZE).setDepth(
-      LAYER_BASE.terrain,
-    );
-    this.paintPathTexture();
+    const { width, height } = this.map.bounds;
+    const textured = this.terrainTexture('groundTexture') !== null;
+    this.terrain = paintTerrain(this.scene, this.map.terrain, width, height, TILE_SIZE, textured).setDepth(LAYER_BASE.terrain);
+    this.paintTerrainTextures();
     for (const item of this.plan) {
       const signature = this.signature(item, state);
       this.live.push({ item, signature, objects: this.instantiate(item, state) });
@@ -101,7 +101,7 @@ export class WorldRenderer {
 
   /** Number of live display objects (for cleanup diagnostics). */
   get displayObjectCount(): number {
-    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0) + (this.pathFill ? 1 : 0);
+    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0) + (this.terrainFill ? 1 : 0);
   }
 
   destroy(): void {
@@ -110,41 +110,72 @@ export class WorldRenderer {
     this.rings.clear();
     this.terrain?.destroy();
     this.terrain = null;
-    if (this.pathFill) {
-      this.pathFill.image.destroy();
-      this.scene.textures.remove(this.pathFill.key);
+    if (this.terrainFill) {
+      this.terrainFill.image.destroy();
+      this.scene.textures.remove(this.terrainFill.key);
     }
-    this.pathFill = null;
+    this.terrainFill = null;
+  }
+
+  /** A terrain texture is defined and loaded; otherwise its flat fallback colour stays. */
+  private terrainTexture(field: 'groundTexture' | 'pathTexture') {
+    const spec = this.map.terrain[field];
+    return spec && this.scene.textures.exists(spec.assetId) ? spec : null;
   }
 
   /**
-   * Draws the map's path texture inside the path shapes, over the flat path colour. Without
-   * the texture (missing file, dev preview still loading) the flat colour simply stays.
-   * Painted once into a canvas as a single clipped fill: the canvas renderer's geometry masks
-   * keep only one shape, and one fill also avoids darker seams where path shapes overlap.
+   * Paints the ground texture over the whole map and the path texture inside the path shapes,
+   * over the flat colours (their fallbacks). Painted once into a canvas: the canvas renderer's
+   * geometry masks keep only one shape, and a single clipped fill avoids darker seams where
+   * path shapes overlap. The ground is cleared under the paths so it doesn't tint them.
    */
-  private paintPathTexture(): void {
-    const spec = this.map.terrain.pathTexture;
-    if (!spec || !this.scene.textures.exists(spec.assetId)) return;
+  private paintTerrainTextures(): void {
+    const ground = this.terrainTexture('groundTexture');
+    const path = this.terrainTexture('pathTexture');
+    if (!ground && !path) return;
     const { width, height } = this.map.bounds;
-    const key = `path-fill:${this.map.id}`;
+    const key = `terrain-fill:${this.map.id}`;
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
     const canvas = this.scene.textures.createCanvas(key, width, height);
     if (!canvas) return;
-    const tile = document.createElement('canvas');
-    tile.width = spec.tileSize;
-    tile.height = spec.tileSize;
-    const tileCtx = tile.getContext('2d');
-    const pattern = tileCtx && (tileCtx.drawImage(this.scene.textures.get(spec.assetId).getSourceImage() as CanvasImageSource, 0, 0, spec.tileSize, spec.tileSize), canvas.context.createPattern(tile, 'repeat'));
-    if (!pattern) return;
     const ctx = canvas.context;
-    ctx.beginPath();
-    for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
-    ctx.fillStyle = pattern;
-    ctx.fill();
+    const pattern = (assetId: string, size: number) => {
+      const tile = document.createElement('canvas');
+      tile.width = size;
+      tile.height = size;
+      tile.getContext('2d')?.drawImage(this.scene.textures.get(assetId).getSourceImage() as CanvasImageSource, 0, 0, size, size);
+      return ctx.createPattern(tile, 'repeat');
+    };
+    const pathShape = () => {
+      ctx.beginPath();
+      for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
+    };
+    if (ground) {
+      const fill = pattern(ground.assetId, ground.tileSize);
+      if (fill) {
+        ctx.globalAlpha = ground.opacity;
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'destination-out';
+        pathShape();
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    if (path) {
+      const fill = pattern(path.assetId, path.tileSize);
+      if (fill) {
+        ctx.globalAlpha = path.opacity;
+        ctx.fillStyle = fill;
+        pathShape();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
     canvas.refresh();
-    const image = this.scene.add.image(0, 0, key).setOrigin(0, 0).setAlpha(spec.opacity).setDepth(LAYER_BASE.terrain + 0.5);
-    this.pathFill = { image, key };
+    const image = this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(LAYER_BASE.terrain + 0.5);
+    this.terrainFill = { image, key };
   }
 
   private stateFor(bindings: readonly StateRef[], state: GameState): Record<string, boolean | string> {

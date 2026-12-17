@@ -196,6 +196,12 @@ export const TransitionDefinitionSchema = z.object({
 });
 export type TransitionDefinition = z.infer<typeof TransitionDefinitionSchema>;
 
+const TerrainTextureSchema = z.object({
+  assetId: z.string(),
+  tileSize: z.number().positive(),
+  opacity: z.number().min(0).max(1).default(1),
+});
+
 export const TerrainDefinitionSchema = z.object({
   palette: z.object({
     ground: z.string(),
@@ -209,9 +215,9 @@ export const TerrainDefinitionSchema = z.object({
    * GUG-037: a seamless image drawn inside the path shapes, over the flat path colour (which
    * stays as its fallback). tileSize is the world size of one repeat. Visual only.
    */
-  pathTexture: z
-    .object({ assetId: z.string(), tileSize: z.number().positive(), opacity: z.number().min(0).max(1).default(1) })
-    .optional(),
+  pathTexture: TerrainTextureSchema.optional(),
+  /** GUG-037: the same for the whole ground, under the paths; replaces the tile grain when drawn. */
+  groundTexture: TerrainTextureSchema.optional(),
 });
 export type TerrainDefinition = z.infer<typeof TerrainDefinitionSchema>;
 

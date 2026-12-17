@@ -41,6 +41,7 @@ export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
   art('sage-shrub-low', 'placeholder.cactus', 116, 64, 'Low sagebrush shrub (R12).'),
   // Drawn as a terrain fill; without it the flat path colour stays (that is its fallback).
   art('path-dirt', 'placeholder.blank', 512, 512, 'Seamless red-dirt path texture, 256 world units a repeat (R12).'),
+  art('ground-sand', 'placeholder.blank', 512, 512, 'Seamless sandy ground texture, 256 world units a repeat (R12).'),
   art('fence-horizontal', 'placeholder.blank', 202, 48, 'Fence run, west-east: post on the left, rails to the right edge (R11).'),
   art('fence-vertical', 'placeholder.blank', 26, 150, 'Fence run, north-south: post at the bottom, rails to the top edge (R11).'),
   art('fence-post', 'placeholder.blank', 26, 48, 'Lone fence post, cut from the vertical run (R11).'),

@@ -17,7 +17,7 @@ The ranch is the first scene built to the [perspective and sprite standards](../
 | Boundary fence | R11 | Integrated (`ranchFence.ts`); colliders unchanged |
 | Yuccas, barrel cacti, sagebrush | R12 | Integrated (background keyed out by the art script) |
 | Path texture | R12 | Integrated (`terrain.pathTexture`) |
-| Ground texture (tan) | R12 | Art requested |
+| Ground texture (sand) | R12 | Integrated (`terrain.groundTexture`, 0.6 over the flat tan) |
 | Cowgirl and Scout in-game sprites | R2, R3 | GUG-040 to 043 |
 
 The art requests are in the [art brief](../design-bible/GUG-036-ART-BRIEF.md).

@@ -47,6 +47,7 @@ export const RANCH_ART = [
   { out: 'sage-shrub-low', src: 'r12-desert-plants', keyBackground: true, crop: [1092, 732, 404, 224], size: [116, 64] },
   // R12 path: seamless; resampled whole, so it still tiles. Shown at 256 world units a repeat.
   { out: 'path-dirt', src: 'r12-path-dirt', size: [512, 512] },
+  { out: 'ground-sand', src: 'r12-ground-sand', size: [512, 512] },
   { out: 'mast-basic', src: 'r9-mast-basic', crop: MAST_CROP, size: MAST_SIZE },
   {
     out: 'mast-upgraded',

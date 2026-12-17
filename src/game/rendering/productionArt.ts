@@ -10,6 +10,7 @@ import barrelCactusRed from '../../assets/art/ranch/barrel-cactus-red.png?url';
 import sageShrubTall from '../../assets/art/ranch/sage-shrub-tall.png?url';
 import sageShrubLow from '../../assets/art/ranch/sage-shrub-low.png?url';
 import pathDirt from '../../assets/art/ranch/path-dirt.png?url';
+import groundSand from '../../assets/art/ranch/ground-sand.png?url';
 import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
@@ -44,6 +45,7 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.sage-shrub-tall': sageShrubTall,
   'art.sage-shrub-low': sageShrubLow,
   'art.path-dirt': pathDirt,
+  'art.ground-sand': groundSand,
   'art.fence-horizontal': fenceHorizontal,
   'art.fence-vertical': fenceVertical,
   'art.fence-post': fencePost,
