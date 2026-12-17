@@ -8,6 +8,16 @@
 1. `reference/workshop-comparison.png`: **the master reference** for camera angle, outline weight, colour, materials and level of detail. New art should look as if it came from the same artist on the same day.
 2. `reference/geometry-test-yard.png`: the same style across buildings, props and vegetation at small scale.
 3. `reference/ironwood-assembled.png`: foliage rendering only. **Don't copy its white halo** around the canopy and shadow: that's a known defect.
+4. `reference/r2-cowgirl-turnaround.png` (approved): **the canonical cowgirl design** for every image she appears in. The geometry kit's `actors/cowgirl-standing.png` is a superseded concept: don't attach it.
+5. `reference/r1-scale-lineup.png` (approved): character proportions and the lined-up style. Relative scale between separate images is set during integration, not by the generator.
+
+## Approved so far
+| Image | File | Approved | Notes |
+|---|---|---|---|
+| R1 scale line-up | `reference/r1-scale-lineup.png` | 2026-12-17 | Building is drawn 0.8× relative to the characters; its own proportions (eave ÷ door 1.44) meet S-4, so integration scales it 1.25×. Straight front view, allowed for R1. |
+| R2 cowgirl turnaround | `reference/r2-cowgirl-turnaround.png` | 2026-12-17 | Canonical design, chosen over the kit concept for readability at 48 px: tan hat with dark band and star badge, rust jacket, grey cargo trousers, tan boots, about 3 heads tall. Left view drawn separately, not mirrored. |
+
+Both files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 
 ## Style block (paste at the start of every prompt)
 
@@ -39,7 +49,7 @@ Sizes are the **world size** each subject is drawn at in game (1 world unit = 1 
 
 ### R2. Cowgirl turnaround
 - **Identity (protected, bible §8):** wide-brim hat, red bandana, practical utility clothing, radio backpack, boots. A small hat badge in the shape of a **star**. The **jacket is Redshift Rust #AD5035** by default: the game's outfit setting colours the jacket, and rust is the default.
-- **Proportions:** stylised and cozy, about 3.5–4 heads tall. Big readable hat and silhouette. Detail must survive being shown just **48 px tall**.
+- **Proportions:** stylised and cozy, about 3 heads tall (as approved in R2). Big readable hat and silhouette. Detail must survive being shown just **48 px tall**.
 - **Content:** four standing poses on one sheet, **facing south (towards the camera), north, east and west**. Same height and the same ground line, evenly spaced, with no overlap.
 - **Aspect:** 2:1.
 - **Variants:** after the default is approved, make the same sheet with the jacket in **sage #6E856B** and in **orbit #4B6F7A** (approved variants, E-3), and with **crescent** and **sun** hat badges. Change nothing else.
