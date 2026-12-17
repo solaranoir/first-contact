@@ -75,15 +75,23 @@ export async function waitForSceneReady(page: Page) {
 export async function clickAndArrive(page: Page, x: number, y: number, target?: { x: number; y: number }, timeout = 20_000) {
   const start = (await diag(page)).player;
   await clickWorld(page, x, y);
-  await expect
-    .poll(
-      async () => {
-        const d = await diag(page);
-        const moved = d.player.x !== start.x || d.player.y !== start.y;
-        const onTarget = !target || Math.hypot(d.player.x - target.x, d.player.y - target.y) < 2;
-        return d.navigationPhase === 'arrived' && moved && onTarget;
-      },
-      { timeout },
-    )
-    .toBe(true);
+  let last = '';
+  try {
+    await expect
+      .poll(
+        async () => {
+          const d = await diag(page);
+          const moved = d.player.x !== start.x || d.player.y !== start.y;
+          const onTarget = !target || Math.hypot(d.player.x - target.x, d.player.y - target.y) < 2;
+          last = `phase=${d.navigationPhase} player=(${d.player.x.toFixed(1)},${d.player.y.toFixed(1)}) start=(${start.x},${start.y}) camera=(${d.camera.scrollX.toFixed(1)},${d.camera.scrollY.toFixed(1)})`;
+          return d.navigationPhase === 'arrived' && moved && onTarget;
+        },
+        { timeout },
+      )
+      .toBe(true);
+  } catch (e) {
+    // Say what the world looked like, so a CI log alone explains the failure.
+    const banner = await page.getByTestId('hud-banner').textContent().catch(() => null);
+    throw new Error(`clickAndArrive(${x}, ${y}${target ? `, target ${target.x},${target.y}` : ''}) never arrived: ${last}; banner=${JSON.stringify(banner)}`, { cause: e });
+  }
 }
