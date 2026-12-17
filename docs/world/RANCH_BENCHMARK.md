@@ -12,7 +12,7 @@ The ranch is the first scene built to the [perspective and sprite standards](../
 | Ironwood (trunk, fading canopy) | R6 | Integrated |
 | Workshop | R7 | Integrated |
 | Greenhouse | R8 | Integrated |
-| Standing Wave mast (pennant and upgrade states) | R9 | Art requested |
+| Standing Wave mast (pennant and upgrade states) | R9 | Integrated: five layers chosen by state (`visibleWhen`) |
 | Sandstone outcrops | R10 | Art requested |
 | Boundary | R11 | Art requested |
 | Joshua trees, cacti, ground, paths | R12 | Art requested |

@@ -75,6 +75,11 @@ export const VisualDefinitionSchema = z.object({
   flipX: z.boolean().default(false),
   opacity: z.number().min(0).max(1).default(1),
   variantId: z.string().min(1).optional(),
+  /**
+   * GUG-037: drawn only while the condition holds, e.g. one layer per pennant colour. The renderer
+   * repaints when the condition's state changes. Never affects geometry or interaction.
+   */
+  visibleWhen: StateConditionSchema.optional(),
   /** Overrides the object's render layer for this visual, e.g. a ground shadow. */
   layer: RenderLayerSchema.optional(),
   /** Added to the sort value (world units for world-object, ordering offset for other layers). */

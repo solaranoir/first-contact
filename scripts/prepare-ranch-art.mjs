@@ -14,8 +14,27 @@ import path from 'node:path';
 const SRC = 'docs/design-bible/reference';
 const OUT = 'src/assets/art/ranch';
 
-/** crop: [x, y, w, h] in source pixels (omit for the whole canvas); size: texture size in pixels. */
+/**
+ * crop: [x, y, w, h] in source pixels (omit for the whole canvas); size: texture size in pixels.
+ * place: first redraw the source onto a canvas of another layer's size, scaled and offset, so
+ * separately generated layers register (the upgraded mast is aligned to the basic mast by its
+ * finial and base); crop then applies to that canvas.
+ */
+// All R9 layers share the basic mast's 720 × 1080 canvas and this crop.
+const MAST_CROP = [60, 100, 480, 890];
+const MAST_SIZE = [180, 332];
 export const RANCH_ART = [
+  { out: 'mast-basic', src: 'r9-mast-basic', crop: MAST_CROP, size: MAST_SIZE },
+  {
+    out: 'mast-upgraded',
+    src: 'r9-mast-upgraded',
+    place: { canvas: [720, 1080], scale: 0.60595, dx: -14.27, dy: 94.37 },
+    crop: MAST_CROP,
+    size: MAST_SIZE,
+  },
+  { out: 'pennant-rust', src: 'r9-pennant-rust', crop: MAST_CROP, size: MAST_SIZE },
+  { out: 'pennant-sage', src: 'r9-pennant-sage', crop: MAST_CROP, size: MAST_SIZE },
+  { out: 'pennant-gold', src: 'r9-pennant-gold', crop: MAST_CROP, size: MAST_SIZE },
   { out: 'greenhouse', src: 'r8-greenhouse', crop: [14, 177, 1235, 855], size: [352, 244] },
   { out: 'workshop', src: 'r7-workshop', crop: [10, 150, 1514, 724], size: [460, 220] },
   { out: 'ranch-cabin', src: 'r4-ranch-cabin', crop: [30, 70, 1396, 924], size: [640, 424] },
@@ -37,10 +56,19 @@ async function main() {
   for (const item of RANCH_ART) {
     const src = fs.readFileSync(path.join(SRC, `${item.src}.png`)).toString('base64');
     const dataUrl = await page.evaluate(
-      async ({ src, crop, size, opaqueFrom }) => {
-        const img = new Image();
+      async ({ src, crop, size, place, opaqueFrom }) => {
+        let img = new Image();
         img.src = `data:image/png;base64,${src}`;
         await img.decode();
+        if (place) {
+          const placed = document.createElement('canvas');
+          placed.width = place.canvas[0];
+          placed.height = place.canvas[1];
+          const pg = placed.getContext('2d');
+          pg.imageSmoothingQuality = 'high';
+          pg.drawImage(img, place.dx, place.dy, img.width * place.scale, img.height * place.scale);
+          img = placed;
+        }
         const [cx, cy, cw, ch] = crop ?? [0, 0, img.width, img.height];
         let canvas = document.createElement('canvas');
         canvas.width = cw;
@@ -67,7 +95,7 @@ async function main() {
         g.putImageData(data, 0, 0);
         return out.toDataURL('image/png');
       },
-      { src, crop: item.crop, size: item.size, opaqueFrom: OPAQUE_FROM },
+      { src, crop: item.crop, size: item.size, place: item.place, opaqueFrom: OPAQUE_FROM },
     );
     const file = path.join(OUT, `${item.out}.png`);
     fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));

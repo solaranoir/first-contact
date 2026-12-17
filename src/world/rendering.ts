@@ -1,6 +1,7 @@
 import type { MapInteractable } from './interactions.ts';
 import type {
   RenderLayer,
+  StateCondition,
   StateRef,
   VisualDefinition,
   WorldMapDefinition,
@@ -63,6 +64,8 @@ export interface VisualRenderItem extends RenderItemBase {
   readonly flipX: boolean;
   readonly opacity: number;
   readonly variantId?: string;
+  /** Drawn only while this holds (GUG-037). Its key is also in `bindings`, so changes repaint. */
+  readonly visibleWhen?: StateCondition;
   /** State values this visual's appearance depends on. */
   readonly bindings: readonly StateRef[];
 }
@@ -92,6 +95,13 @@ export interface MarkerRenderItem extends RenderItemBase {
 }
 
 export type RenderItem = VisualRenderItem | OccluderRenderItem | LabelRenderItem | MarkerRenderItem;
+
+/** Adds the condition's state reference to a binding list, once. */
+function withRef(bindings: readonly StateRef[], cond: StateCondition): StateRef[] {
+  const ref: StateRef = cond.arg ? { key: cond.key, arg: cond.arg } : { key: cond.key };
+  const same = (b: StateRef) => b.key === ref.key && b.arg === ref.arg;
+  return bindings.some(same) ? [...bindings] : [...bindings, ref];
+}
 
 function objectSortY(obj: WorldObjectDefinition): number {
   return obj.position.y + obj.depth.sortAnchor.y;
@@ -130,7 +140,8 @@ export function buildRenderPlan(
         flipX: visual.flipX,
         opacity: visual.opacity,
         ...(visual.variantId ? { variantId: visual.variantId } : {}),
-        bindings: visualBindings,
+        ...(visual.visibleWhen ? { visibleWhen: visual.visibleWhen } : {}),
+        bindings: visual.visibleWhen ? withRef(visualBindings, visual.visibleWhen) : visualBindings,
       });
     });
 

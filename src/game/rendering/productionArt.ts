@@ -2,6 +2,11 @@ import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
 import lampPost from '../../assets/art/ranch/lamp-post.png?url';
+import mastBasic from '../../assets/art/ranch/mast-basic.png?url';
+import mastUpgraded from '../../assets/art/ranch/mast-upgraded.png?url';
+import pennantGold from '../../assets/art/ranch/pennant-gold.png?url';
+import pennantRust from '../../assets/art/ranch/pennant-rust.png?url';
+import pennantSage from '../../assets/art/ranch/pennant-sage.png?url';
 import landingPad from '../../assets/art/ranch/landing-pad.png?url';
 import ranchCabin from '../../assets/art/ranch/ranch-cabin.png?url';
 import solarPanel from '../../assets/art/ranch/solar-panel.png?url';
@@ -17,6 +22,11 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.ranch-cabin': ranchCabin,
   'art.workshop': workshop,
   'art.greenhouse': greenhouse,
+  'art.mast-basic': mastBasic,
+  'art.mast-upgraded': mastUpgraded,
+  'art.pennant-rust': pennantRust,
+  'art.pennant-sage': pennantSage,
+  'art.pennant-gold': pennantGold,
   'art.wayfarer-ship': wayfarerShip,
   'art.landing-pad': landingPad,
   'art.ironwood-trunk': ironwoodTrunk,

@@ -16,6 +16,7 @@ import {
   WorldMapDefinitionSchema,
   actorDepth,
   buildRenderPlan,
+  evaluateCondition,
   collidersAt,
   createWorldGeometryQueries,
   depthFor,
@@ -444,6 +445,50 @@ describe('artwork replacement demonstration (ranch workshop, geometry kit)', () 
       if (asset.kind === 'image') {
         expect(asset.provenance.source).toMatch(/geometry-kit|Geometry-Kit/i);
         expect(ASSETS.get(asset.id)?.hasFallback).toBe(true);
+      }
+    }
+  });
+});
+
+// ---------- GUG-037: state-selected visual layers ----------
+
+describe('visibleWhen on visuals (GUG-037)', () => {
+  const layered: WorldObjectInput = {
+    ...box,
+    visuals: [
+      { assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'upgrade-installed', equals: false } },
+      { assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'pennant', equals: 'sage' } },
+    ],
+  };
+
+  it('carries the condition into the render plan and binds its state key, so changes repaint', () => {
+    const plan = buildRenderPlan(parse(mapInput([layered])), []);
+    const visuals = plan.filter((i) => i.kind === 'visual');
+    expect(visuals.map((v) => v.visibleWhen)).toEqual([
+      { key: 'upgrade-installed', equals: false },
+      { key: 'pennant', equals: 'sage' },
+    ]);
+    expect(visuals[0]!.bindings).toEqual([{ key: 'upgrade-installed' }]);
+    expect(visuals[1]!.bindings).toEqual([{ key: 'pennant' }]);
+  });
+
+  it('rejects unknown keys and impossible values', () => {
+    const bad: WorldObjectInput = {
+      ...box,
+      visuals: [{ assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'pennant', equals: 'plaid' } }],
+    };
+    expect(reasons(mapInput([bad])).some((r) => r.includes('visibleWhen'))).toBe(true);
+  });
+
+  it('shows exactly one mast and one pennant on the ranch for every state', () => {
+    const plan = buildRenderPlan(WORLD_MAPS.ranch, []).filter((i) => i.kind === 'visual' && i.objectId === 'ranch-antenna');
+    for (const upgraded of [false, true]) {
+      for (const pennant of ['rust', 'sage', 'gold'] as const) {
+        const state = { ...createInitialState(), upgradeInstalled: upgraded, pennant };
+        const shown = plan.filter((i) => i.kind === 'visual' && (!i.visibleWhen || evaluateCondition(state, i.visibleWhen)));
+        expect(shown.map((i) => (i.kind === 'visual' ? i.assetId : '')).sort()).toEqual(
+          [upgraded ? 'art.mast-upgraded' : 'art.mast-basic', `art.pennant-${pennant}`].sort(),
+        );
       }
     }
   });

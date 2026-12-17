@@ -4,6 +4,7 @@ import { TILE_SIZE, type GameState } from '../../domain/index.ts';
 import {
   LAYER_BASE,
   buildRenderPlan,
+  evaluateCondition,
   occluderTargetOpacity,
   readWorldState,
   stateRefKey,
@@ -152,6 +153,7 @@ export class WorldRenderer {
       case 'visual': {
         const obj = this.paintAsset(item.assetId, item.rect, ctx) as Phaser.GameObjects.Image;
         obj.setDepth(item.depth).setAlpha(item.opacity);
+        if (item.visibleWhen && !evaluateCondition(state, item.visibleWhen)) obj.setVisible(false);
         if (item.flipX && 'setFlipX' in obj) obj.setFlipX(true);
         return [obj];
       }

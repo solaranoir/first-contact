@@ -148,6 +148,8 @@ export const PAINTERS: Record<PainterId, Painter> = {
       g.lineStyle(2, 0xeadcc3, 0.85);
       g.strokeRoundedRect(r.x, r.y, r.width, r.height, 8);
     }),
+  // Overlay layers (e.g. a pennant) whose base layer's fallback already paints them.
+  blank: (scene, r) => scene.add.zone(r.x, r.y, r.width, r.height).setOrigin(0, 0),
   'debug-missing': (scene, r) =>
     graphics(scene, (g) => {
       g.lineStyle(2, 0xeadcc3, 0.9);

@@ -91,6 +91,12 @@ export function validateWorldMap(
       }
     });
 
+    obj.visuals.forEach((v, i) => {
+      if (!v.visibleWhen) return;
+      const problem = checkStateCondition(v.visibleWhen);
+      if (problem) push({ objectId: obj.id, component: `visuals[${i}].visibleWhen`, ref: v.assetId, reason: problem });
+    });
+
     // Asset references and fallback policy.
     const visuals = [
       ...obj.visuals.map((v, i) => [`visuals[${i}]`, v.assetId] as const),

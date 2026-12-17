@@ -5,6 +5,9 @@ import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput } from '../../world/index.
 
 const GEO = LOCATION_GEOMETRY.ranch;
 
+/** Shared registration for the R9 mast layers: the base's ground contact, 97.5% down the canvas. */
+const MAST_LAYER = { displaySize: { width: 90, height: 166 }, origin: { x: 0.48, y: 0.975 } } as const;
+
 export const RANCH_MAP = {
   id: 'ranch',
   name: "Standing Wave Ranch",
@@ -120,9 +123,14 @@ export const RANCH_MAP = {
     {
       id: 'ranch-antenna',
       position: { x: 232, y: 256 },
+      // GUG-037 (R9): five layers on one canvas. One mast (basic or upgraded) and one pennant are
+      // visible at a time, chosen by state; the base sits on the 80 x 80 footprint.
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 80, height: 80 } },
-        { assetId: 'placeholder.antenna-mast', displaySize: { width: 88, height: 128 }, offset: { x: 0, y: 6 } },
+        { assetId: 'art.mast-basic', ...MAST_LAYER, visibleWhen: { key: 'upgrade-installed', equals: false } },
+        { assetId: 'art.mast-upgraded', ...MAST_LAYER, visibleWhen: { key: 'upgrade-installed', equals: true } },
+        { assetId: 'art.pennant-rust', ...MAST_LAYER, visibleWhen: { key: 'pennant', equals: 'rust' } },
+        { assetId: 'art.pennant-sage', ...MAST_LAYER, visibleWhen: { key: 'pennant', equals: 'sage' } },
+        { assetId: 'art.pennant-gold', ...MAST_LAYER, visibleWhen: { key: 'pennant', equals: 'gold' } },
       ],
       colliders: [{ id: 'ranch-antenna-base', kind: 'rectangle', offset: { x: -40, y: -80 }, width: 80, height: 80 }],
       stateBindings: [{ key: 'pennant', target: 'visual' }, { key: 'upgrade-installed', target: 'visual' }],

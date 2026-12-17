@@ -12,7 +12,7 @@ const provenance = {
   creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
   date: '2026-12-17',
   licenseOrUsageRights: 'Commissioned for this project by the repository owner',
-  source: 'docs/design-bible/reference (approved R4–R8), prepared by scripts/prepare-ranch-art.mjs',
+  source: 'docs/design-bible/reference (approved R4–R9), prepared by scripts/prepare-ranch-art.mjs',
 };
 
 const art = (
@@ -32,6 +32,12 @@ const art = (
 });
 
 export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
+  art('mast-basic', 'placeholder.antenna-mast', 180, 332, 'Standing Wave mast before the upgrade (R9).'),
+  art('mast-upgraded', 'placeholder.antenna-mast', 180, 332, 'Standing Wave mast with the upgrade dish; registered to the basic mast (R9).'),
+  // The fallback mast already paints the pennant from state, so pennant layers fall back to nothing.
+  art('pennant-rust', 'placeholder.blank', 180, 332, 'Rust pennant at the masthead, on the mast canvas (R9).'),
+  art('pennant-sage', 'placeholder.blank', 180, 332, 'Sage pennant at the masthead, on the mast canvas (R9).'),
+  art('pennant-gold', 'placeholder.blank', 180, 332, 'Gold pennant at the masthead, on the mast canvas (R9).'),
   art('greenhouse', 'placeholder.greenhouse', 352, 244, 'Sun-Dome greenhouse: geodesic glass dome on a sandstone wall, door front right (R8).'),
   art('workshop', 'placeholder.structure', 460, 220, 'Workshop: corrugated shed with a lean-to workbench on the east side (R7).'),
   art('ranch-cabin', 'placeholder.cabin', 640, 424, 'Ranch cabin with porch, radio console and supply locker (R4).'),

@@ -27,6 +27,7 @@ export const PAINTER_IDS = [
   'moon-window',
   'antenna-mast',
   'trailhead-gate',
+  'blank',
   'debug-missing',
 ] as const;
 export type PainterId = (typeof PAINTER_IDS)[number];
@@ -81,6 +82,7 @@ export const PLACEHOLDER_ASSETS: readonly AssetDefinition[] = [
   procedural('placeholder.moon-window', 'moon-window', 'Observatory desert-moon window.'),
   procedural('placeholder.antenna-mast', 'antenna-mast', 'Standing Wave mast; pennant colour and upgraded dish from state.'),
   procedural('placeholder.trailhead-gate', 'trailhead-gate', 'Observatory trailhead marker; sage when unlocked, rust when locked.'),
+  procedural('placeholder.blank', 'blank', 'Draws nothing: fallback for overlay layers whose base fallback already paints them.'),
   procedural('placeholder.missing', 'debug-missing', 'Hatched box drawn when an asset ID cannot be resolved (development diagnostic).'),
 ];
 
