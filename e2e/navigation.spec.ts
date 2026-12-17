@@ -1,57 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clickWorld, diag, settleCamera, startNewGame, waitForPhase } from './helpers.ts';
 
 /**
  * GUG-001 physical traversal: click-to-move around real obstacles, interaction on arrival,
  * blocked destinations, guided landmark travel and its cancellation, in the shipped maps.
  */
-
-type Diagnostics = {
-  location: string;
-  player: { x: number; y: number };
-  camera: { scrollX: number; scrollY: number; zoom: number };
-  navigationPhase: string;
-};
-
-async function diag(page: Page): Promise<Diagnostics> {
-  const d = await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.());
-  if (!d) throw new Error('diagnostics unavailable');
-  return d;
-}
-
-/** Waits for the follow camera to settle, so world→screen conversion is stable. */
-async function settleCamera(page: Page) {
-  let prev = await diag(page);
-  for (let i = 0; i < 40; i++) {
-    await page.waitForTimeout(120);
-    const next = await diag(page);
-    if (next.camera.scrollX === prev.camera.scrollX && next.camera.scrollY === prev.camera.scrollY) return;
-    prev = next;
-  }
-}
-
-async function clickWorld(page: Page, x: number, y: number) {
-  await settleCamera(page);
-  const { camera } = await diag(page);
-  const box = await page.locator('.phaser-host canvas').boundingBox();
-  if (!box) throw new Error('canvas not found');
-  await page.mouse.click(box.x + (x - camera.scrollX) * camera.zoom, box.y + (y - camera.scrollY) * camera.zoom);
-}
-
-async function waitForPhase(page: Page, phase: string, timeout = 15_000) {
-  await expect.poll(async () => (await diag(page)).navigationPhase, { timeout }).toBe(phase);
-}
-
-async function startNewGame(page: Page, settings?: Record<string, unknown>) {
-  await page.goto('/');
-  await page.evaluate((s) => {
-    localStorage.clear();
-    if (s) localStorage.setItem('gug.settings.v1', JSON.stringify(s));
-  }, settings ?? null);
-  await page.reload();
-  await page.getByTestId('new-game-btn').click();
-  await page.getByTestId('begin-expedition-btn').click();
-  await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
-}
 
 /** Continues from a seeded save so later maps can be traversed without replaying the story. */
 async function continueFrom(page: Page, state: Record<string, unknown>, settings?: Record<string, unknown>) {

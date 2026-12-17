@@ -57,6 +57,19 @@
 
 ---
 
+## Physical Traversal (GUG-004, added after v1.0)
+The v1.0 playthroughs in `e2e/game.spec.ts` jump between interactions with the Area Landmarks directory and change maps from the HUD map. They stay as they are, because Direct landmark access is a supported accessibility path. `e2e/traversal.spec.ts` adds the complementary evidence: both endings are played with normal movement only.
+
+- **Movement:**
+  - keyboard walking: holding A, then W, from the yard to the radio;
+  - click-to-move onto open ground followed by the E key: Wayfarer, power junction, salvage crate, relay rack and workshop;
+  - clicking objects so the player walks to them and interacts on arrival: locker, survey posts, buried cable, observatory gate, console and observatory exit.
+- **Map changes** go only through the in-world Wayfarer, the canyon's observatory gate and the observatory exit. The landmark directory and the HUD map are never opened.
+- **Teleport monitor:** a recorder samples the player's position on every animation frame. Outside the frames around a map change, no sample may move more than 24 px. One frame of walking is at most 9.5 px (190 px/s with the 50 ms frame cap), so 24 px allows two frames plus slack. A click listener fails the test if a HUD shortcut is pressed.
+- **Control test:** a deliberate Direct landmark jump to the locker is reported as exactly one jump, (608,544) → (704,336), plus one shortcut click. This shows the monitor detects what it forbids.
+- **Distance walked** in a typical run: about 990 px on the ranch (across two visits), 2,125 px in the canyon and 1,770 px in the observatory. The test requires more than 800, 2,000 and 1,200 px respectively.
+- **Runtime:** about 35 s per ending in Chromium.
+
 ## Captured Screenshots
 All verified screenshots from the final build are stored in `docs/screenshots/`:
 - `01-title-screen.png` — Title screen with original Cosmic Frontier travel poster
