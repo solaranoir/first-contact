@@ -761,3 +761,19 @@ input[type='checkbox'] {
     flex-direction: column;
   }
 }
+
+/* GUG-040: player look at the top of the Pack. */
+.ranger-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.ranger-card svg {
+  flex: none;
+}
+.ranger-card-detail {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: var(--color-stardust);
+}

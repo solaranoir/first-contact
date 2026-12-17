@@ -488,7 +488,7 @@ export class FrontierScene extends Phaser.Scene {
    * isn't loaded (missing-artwork policy). Cheap when nothing changed.
    */
   private applyPlayerLook(appearance: Appearance | undefined): void {
-    const artKey = cowgirlAssetId(this.playerFacing);
+    const artKey = cowgirlAssetId(appearance?.outfit ?? 'rust', this.playerFacing);
     if (this.textures.exists(artKey)) {
       if (this.playerSprite.texture.key !== artKey) {
         this.playerSprite.setTexture(artKey).setDisplaySize(COWGIRL_DISPLAY.width, COWGIRL_DISPLAY.height).setOrigin(COWGIRL_ORIGIN.x, COWGIRL_ORIGIN.y);

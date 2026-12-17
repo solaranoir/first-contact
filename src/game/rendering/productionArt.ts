@@ -11,10 +11,6 @@ import sageShrubTall from '../../assets/art/ranch/sage-shrub-tall.png?url';
 import sageShrubLow from '../../assets/art/ranch/sage-shrub-low.png?url';
 import pathDirt from '../../assets/art/ranch/path-dirt.png?url';
 import groundSand from '../../assets/art/ranch/ground-sand.png?url';
-import cowgirlBack from '../../assets/art/characters/cowgirl-back.png?url';
-import cowgirlFront from '../../assets/art/characters/cowgirl-front.png?url';
-import cowgirlLeft from '../../assets/art/characters/cowgirl-left.png?url';
-import cowgirlRight from '../../assets/art/characters/cowgirl-right.png?url';
 import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
@@ -50,10 +46,6 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.sage-shrub-low': sageShrubLow,
   'art.path-dirt': pathDirt,
   'art.ground-sand': groundSand,
-  'art.cowgirl-front': cowgirlFront,
-  'art.cowgirl-back': cowgirlBack,
-  'art.cowgirl-left': cowgirlLeft,
-  'art.cowgirl-right': cowgirlRight,
   'art.fence-horizontal': fenceHorizontal,
   'art.fence-vertical': fenceVertical,
   'art.fence-post': fencePost,
@@ -72,4 +64,14 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.lamp-post': lampPost,
   'art.solar-panel': solarPanel,
   'art.water-barrel': waterBarrel,
+  ...characterUrls(),
 };
+
+/**
+ * GUG-040: character sprites, art.<file name>, e.g. art.cowgirl-sage-left. Globbed because the
+ * set is outfits × facings; characterArt.test.ts checks every registered id has a file.
+ */
+function characterUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/characters/*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(Object.entries(files).map(([file, url]) => [`art.${file.split('/').pop()!.replace(/\.png$/, '')}`, url]));
+}

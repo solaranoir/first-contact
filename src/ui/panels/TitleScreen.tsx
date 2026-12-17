@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Appearance } from '../../domain/index.ts';
 import type { SaveLoadResult } from '../../persistence/saveRepository.ts';
 import { MAPS, MISSION_STEP_MAP } from '../../content/index.ts';
+import { BADGE_LABEL, OUTFIT_LABEL } from '../RangerCard.tsx';
 
 interface TitleScreenProps {
   saveStatus: SaveLoadResult;
@@ -189,9 +190,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     value={outfit}
                     onChange={(e) => setOutfit(e.target.value as Appearance['outfit'])}
                   >
-                    <option value="rust">Redshift Rust</option>
-                    <option value="sage">Desert Sage</option>
-                    <option value="orbit">Orbit Slate</option>
+                    {(Object.keys(OUTFIT_LABEL) as Appearance['outfit'][]).map((o) => (
+                      <option key={o} value={o}>
+                        {OUTFIT_LABEL[o]}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="field-group">
@@ -204,9 +207,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     value={hatBadge}
                     onChange={(e) => setHatBadge(e.target.value as Appearance['hatBadge'])}
                   >
-                    <option value="star">Frontier Star</option>
-                    <option value="crescent">Desert Moon</option>
-                    <option value="sun">Solar Disc</option>
+                    {(Object.keys(BADGE_LABEL) as Appearance['hatBadge'][]).map((b) => (
+                      <option key={b} value={b}>
+                        {BADGE_LABEL[b]}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

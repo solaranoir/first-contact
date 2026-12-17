@@ -32,22 +32,30 @@ const KEY_POCKET = 150;
 const MAST_CROP = [60, 100, 480, 890];
 const MAST_SIZE = [180, 332];
 // R2 cowgirl turnaround: four views, each cropped 348 × 726 centred on the feet (0.0634 units
-// per pixel: 22 × 46 on screen), down to the soles at row 796.
-const COWGIRL_LINE = { from: 787, pad: 6 };
-const cowgirl = (view, feetX) => ({
-  out: `cowgirl-${view}`,
-  src: 'r2-cowgirl-turnaround',
-  groundLine: COWGIRL_LINE,
+// per pixel: 22 × 46 on screen), down to the soles at row 796. The sage and orbit sheets are
+// jacket-only edits of R2 that register within 3 px, so they share the crops; their ground
+// line starts a row higher.
+const COWGIRL_SHEETS = {
+  rust: { src: 'r2-cowgirl-turnaround', line: { from: 787, pad: 6 } },
+  sage: { src: 'r2-cowgirl-sage', line: { from: 786, pad: 6 } },
+  orbit: { src: 'r2-cowgirl-orbit', line: { from: 786, pad: 6 } },
+};
+const cowgirl = (outfit, view, feetX) => ({
+  out: `cowgirl-${outfit}-${view}`,
+  src: COWGIRL_SHEETS[outfit].src,
+  groundLine: COWGIRL_SHEETS[outfit].line,
   crop: [feetX - 174, 70, 348, 726],
   size: [44, 92],
   dir: 'characters',
 });
 
 export const RANCH_ART = [
-  cowgirl('front', 270),
-  cowgirl('right', 688),
-  cowgirl('back', 1098),
-  cowgirl('left', 1520),
+  ...['rust', 'sage', 'orbit'].flatMap((outfit) => [
+    cowgirl(outfit, 'front', 270),
+    cowgirl(outfit, 'right', 688),
+    cowgirl(outfit, 'back', 1098),
+    cowgirl(outfit, 'left', 1520),
+  ]),
   // R11 fence pieces, one file, cropped at a shared 0.1076 units per pixel (24 units tall).
   { out: 'fence-horizontal', src: 'r11-fence', crop: [41, 305, 938, 223], size: [202, 48] },
   { out: 'fence-vertical', src: 'r11-fence', crop: [1155, 12, 120, 694], size: [26, 150] },

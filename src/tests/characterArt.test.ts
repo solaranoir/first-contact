@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ASSET_REGISTRY } from '../content/assets/assetRegistry.ts';
-import { COWGIRL_DISPLAY, COWGIRL_ORIGIN, FACINGS, PLAYER_SOLE_OFFSET, cowgirlAssetId, facingFor } from '../content/assets/characterArt.ts';
+import { PRODUCTION_IMAGE_URLS } from '../game/rendering/productionArt.ts';
+import { COWGIRL_DISPLAY, COWGIRL_ORIGIN, FACINGS, OUTFITS, PLAYER_SOLE_OFFSET, cowgirlAssetId, facingFor } from '../content/assets/characterArt.ts';
 
 /** Width and height from a PNG's IHDR chunk. */
 function pngSize(file: string): { width: number; height: number } {
@@ -10,13 +11,17 @@ function pngSize(file: string): { width: number; height: number } {
 }
 
 describe('cowgirl art (GUG-040)', () => {
-  it('has a registered texture for every facing, at exactly 2× the display size (S-5)', () => {
-    for (const facing of FACINGS) {
-      const asset = ASSET_REGISTRY.get(cowgirlAssetId(facing));
-      expect(asset?.kind).toBe('image');
-      if (asset?.kind !== 'image') continue;
-      expect(asset.sourceSize).toEqual({ width: COWGIRL_DISPLAY.width * 2, height: COWGIRL_DISPLAY.height * 2 });
-      expect(pngSize(`src/assets/art/characters/cowgirl-${facing}.png`)).toEqual(asset.sourceSize);
+  it('has a registered, loaded texture for every outfit and facing, at exactly 2× the display size (S-5)', () => {
+    for (const outfit of OUTFITS) {
+      for (const facing of FACINGS) {
+        const id = cowgirlAssetId(outfit, facing);
+        const asset = ASSET_REGISTRY.get(id);
+        expect(asset?.kind, id).toBe('image');
+        if (asset?.kind !== 'image') continue;
+        expect(asset.sourceSize).toEqual({ width: COWGIRL_DISPLAY.width * 2, height: COWGIRL_DISPLAY.height * 2 });
+        expect(pngSize(`src/assets/art/characters/cowgirl-${outfit}-${facing}.png`)).toEqual(asset.sourceSize);
+        expect(PRODUCTION_IMAGE_URLS[id], id).toBeTruthy();
+      }
     }
   });
 
