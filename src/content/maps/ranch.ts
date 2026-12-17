@@ -1,7 +1,9 @@
-// GUG-010: generated from the v1.0 map definitions, then maintained by hand.
+// GUG-010 / GUG-037 / V2 Ranch Composition:
 // Object positions are ground-contact points; all offsets are relative to them.
+// All approved V1 building footprints, colliders, and interaction anchors are preserved intact;
+// V2 adds organic footpaths, functional districts, natural desert clusters, and environmental dressing.
 import { LOCATION_GEOMETRY } from '../../domain/index.ts';
-import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput } from '../../world/index.ts';
+import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput, type WorldObjectInput } from '../../world/index.ts';
 import { ranchFence } from './ranchFence.ts';
 
 const GEO = LOCATION_GEOMETRY.ranch;
@@ -9,24 +11,213 @@ const GEO = LOCATION_GEOMETRY.ranch;
 /** Shared registration for the R9 mast layers: the base's ground contact, 97.5% down the canvas. */
 const MAST_LAYER = { displaySize: { width: 90, height: 166 }, origin: { x: 0.48, y: 0.975 } } as const;
 
+/** Shorthand for decorative V2 dressing props (no colliders, so walkability is unchanged). */
+function prop(
+  id: string,
+  x: number,
+  y: number,
+  assetId: string,
+  width: number,
+  height: number,
+  opts: {
+    flipX?: boolean;
+    layer?: 'ground-detail' | 'world-object';
+    originY?: number;
+    opacity?: number;
+    sortOffset?: number;
+  } = {},
+): WorldObjectInput {
+  return {
+    id,
+    position: { x, y },
+    visuals: [
+      {
+        assetId,
+        displaySize: { width, height },
+        origin: { x: 0.5, y: opts.originY ?? 0.94 },
+        ...(opts.flipX ? { flipX: true } : {}),
+        ...(opts.layer ? { layer: opts.layer } : {}),
+        ...(opts.opacity !== undefined ? { opacity: opts.opacity } : {}),
+        ...(opts.sortOffset !== undefined ? { sortOffset: opts.sortOffset } : {}),
+      },
+    ],
+  };
+}
+
+/** V2 environmental dressing organised by functional district & natural desert clusters. */
+const RANCH_V2_DRESSING: WorldObjectInput[] = [
+  // ── 1. CENTRAL COURTYARD (gathering point, Scout's bowl, bench, warm lantern) ──
+  prop('ranch-courtyard-bench', 548, 480, 'art.kit-bench', 76, 25),
+  prop('ranch-scout-bowl', 534, 526, 'art.kit-scout-bowl', 44, 22),
+  prop('ranch-courtyard-lantern', 676, 498, 'art.kit-courtyard-lantern', 24, 33),
+  prop('ranch-courtyard-patch', 654, 578, 'art.kit-ground-patch-a', 62, 18, { layer: 'ground-detail', originY: 0.5 }),
+
+  // ── 2. HOMESTEAD (cabin porch supplies, ironwood shade seating, wired solar array) ──
+  prop('ranch-porch-crates', 436, 288, 'art.kit-crates-pair', 46, 27),
+  prop('ranch-porch-table', 796, 326, 'art.kit-work-table', 62, 25),
+  prop('ranch-shade-bench', 852, 466, 'art.kit-bench', 76, 25),
+  prop('ranch-solar-cable', 794, 274, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-solar-elec', 764, 266, 'art.kit-elec-box', 30, 48),
+  prop('ranch-porch-grass-w', 462, 314, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-porch-grass-e', 754, 314, 'art.kit-grass-tuft-b', 26, 27),
+
+  // ── 3. RADIO YARD (cable runs from mast to cabin, equipment boxes, test bench, reels) ──
+  prop('ranch-radio-cable-1', 308, 262, 'art.kit-cable-run-a', 96, 22, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-cable-2', 394, 276, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-cable-3', 466, 294, 'art.kit-cable-run-corner', 104, 27, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-elec', 178, 262, 'art.kit-elec-box', 30, 48),
+  prop('ranch-radio-sensor', 162, 206, 'art.kit-sensor-post', 24, 58),
+  prop('ranch-radio-dish', 332, 178, 'art.kit-ground-dish', 38, 58),
+  prop('ranch-radio-bench', 348, 232, 'art.kit-radio-bench', 62, 39),
+  prop('ranch-radio-reel', 290, 296, 'art.kit-cable-reel-a', 44, 34),
+  prop('ranch-radio-coil', 252, 310, 'art.kit-cable-coil', 34, 20, { layer: 'ground-detail', originY: 0.65 }),
+
+  // ── 4. GROWING YARD (tomatoes, greens, sage & succulent beds, water storage, tools) ──
+  prop('ranch-bed-tomatoes', 142, 628, 'art.kit-bed-tomatoes', 72, 35),
+  prop('ranch-bed-greens', 220, 654, 'art.kit-bed-greens', 68, 34),
+  prop('ranch-bed-sage', 144, 412, 'art.kit-bed-sage', 62, 37),
+  prop('ranch-bed-succulents', 226, 404, 'art.kit-bed-succulents', 64, 30),
+  prop('ranch-garden-barrels', 108, 566, 'art.kit-fuel-barrels', 52, 34),
+  prop('ranch-garden-tools', 284, 548, 'art.kit-toolbox-open', 30, 21),
+  prop('ranch-garden-grass-1', 106, 636, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-garden-grass-2', 268, 656, 'art.kit-grass-tuft-b', 26, 27),
+
+  // ── 5. MAINTENANCE YARD (crates, cable spools, tool chest, gas tanks, spare parts) ──
+  prop('ranch-maint-chest', 442, 720, 'art.kit-tool-chest', 48, 36),
+  prop('ranch-maint-rack', 208, 728, 'art.kit-storage-rack', 40, 40),
+  prop('ranch-maint-tanks', 204, 826, 'art.kit-gas-tanks', 32, 41),
+  prop('ranch-maint-spool', 466, 822, 'art.kit-cable-reel-spool', 54, 27),
+  prop('ranch-maint-parts', 396, 860, 'art.kit-parts-crate', 38, 29),
+  prop('ranch-maint-crates', 252, 864, 'art.kit-crates-stack', 52, 28),
+  prop('ranch-maint-cart', 332, 864, 'art.kit-service-cart', 42, 37),
+  prop('ranch-maint-box', 488, 782, 'art.kit-toolbox-closed', 32, 19),
+
+  // ── 6. FLIGHT OPERATIONS (landing lights, windsock, weather post, cargo, fuel barrels) ──
+  prop('ranch-pad-light-nw', 880, 536, 'art.kit-light-beacon', 26, 33),
+  prop('ranch-pad-light-ne', 1178, 536, 'art.kit-light-beacon', 26, 33),
+  prop('ranch-pad-light-sw', 884, 650, 'art.kit-light-dome', 26, 13, { layer: 'ground-detail', originY: 0.6 }),
+  prop('ranch-pad-light-se', 1174, 650, 'art.kit-light-dome', 26, 13, { layer: 'ground-detail', originY: 0.6 }),
+  prop('ranch-pad-light-ramp', 954, 646, 'art.kit-light-amber', 24, 18),
+  prop('ranch-windsock', 1172, 466, 'art.kit-windsock', 42, 59),
+  prop('ranch-weather-post', 1120, 452, 'art.kit-weather-post', 30, 46),
+  prop('ranch-flight-cargo', 922, 678, 'art.kit-crates-tarp', 54, 33),
+  prop('ranch-flight-barrels', 1126, 682, 'art.kit-fuel-barrels', 52, 34),
+  prop('ranch-flight-jerry', 1176, 672, 'art.kit-crates-tall', 40, 27),
+  prop('ranch-flight-reel', 886, 604, 'art.kit-cable-reel-b', 44, 34),
+
+  // ── 7. SOUTHERN ARRIVAL GATE & WEATHERED RANCH SIGN ──
+  prop('ranch-entrance-gate', 622, 922, 'art.kit-ranch-gate', 196, 72, { originY: 0.92 }),
+  prop('ranch-entrance-sign', 762, 888, 'art.kit-ranch-sign', 118, 53),
+  prop('ranch-gate-rock-w', 514, 896, 'art.kit-rock-agave', 48, 27),
+  prop('ranch-gate-grass-e', 704, 896, 'art.kit-grass-wide', 42, 27),
+
+  // ── 8. NATURAL DESERT CLUSTERS (grouped pockets with open breathing room between them) ──
+  // NW Mesa Pocket
+  prop('ranch-nw-rock', 112, 166, 'art.kit-rock-scatter-b', 58, 28),
+  prop('ranch-nw-shrub', 94, 212, 'art.kit-desert-shrub-b', 34, 35),
+  prop('ranch-nw-grass', 152, 164, 'art.kit-grass-wide', 42, 27),
+  // NE Outcrop Pocket (framing ranch-rock-ne)
+  prop('ranch-ne-rock-2', 1074, 224, 'art.kit-rock-scatter-a', 64, 32),
+  prop('ranch-ne-agave', 954, 218, 'art.kit-rock-agave', 48, 27),
+  prop('ranch-ne-grass-1', 1034, 232, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-ne-grass-2', 1132, 212, 'art.kit-grass-tuft-b', 26, 27),
+  prop('ranch-ne-patch', 986, 244, 'art.kit-ground-patch-b', 68, 19, { layer: 'ground-detail', originY: 0.5 }),
+  // SW Scrub Pocket
+  prop('ranch-sw-rock', 112, 838, 'art.kit-rock-scatter-c', 52, 30),
+  prop('ranch-sw-shrub', 162, 858, 'art.kit-desert-shrub-a', 44, 39),
+  prop('ranch-sw-grass', 142, 790, 'art.kit-grass-wide', 42, 27),
+  // SE Tall-Outcrop Pocket (framing ranch-rock-se)
+  prop('ranch-se-rock-2', 996, 834, 'art.kit-rock-scatter-b', 58, 28, { flipX: true }),
+  prop('ranch-se-agave', 874, 836, 'art.kit-rock-agave', 48, 27),
+  prop('ranch-se-grass-1', 946, 846, 'art.kit-grass-wide', 42, 27),
+  prop('ranch-se-grass-2', 1054, 822, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-se-patch', 1026, 858, 'art.kit-ground-patch-a', 62, 18, { layer: 'ground-detail', originY: 0.5 }),
+];
+
 export const RANCH_MAP = {
   id: 'ranch',
-  name: "Standing Wave Ranch",
-  regionLabel: "Standing Wave Territory · Homestead",
+  name: 'Standing Wave Ranch',
+  regionLabel: 'Standing Wave Territory · Homestead',
   ambientDescription:
-    "A sun-warmed desert homestead with a central red-dirt courtyard, radio cabin porch to the north, supply locker beside it, sun-dome greenhouse to the west, workshop to the southwest, radio mast to the northwest, and the Wayfarer landing pad to the east.",
+    'A lived-in desert homestead arranged around a cozy worn-dirt courtyard with Scout’s water bowl, connecting organic footpaths to the radio cabin porch, northwest radio yard, west growing yard, southwest maintenance workshop, east Wayfarer flight pad, and southern timber arrival gate.',
   // Bounds and default spawn are owned by the domain (single source of truth).
   bounds: { width: GEO.widthPx, height: GEO.heightPx },
   spawns: [{ id: 'default', purpose: 'default', position: GEO.spawn }],
   terrain: {
     palette: { ground: '#D8B98E', groundAlt: '#CCA97C', path: '#C08A5E', cliff: '#8C442E', accent: '#929F87' },
+    // Fallback rectangles kept compact; V2 organicPaths takes visual precedence on ranch.
     paths: [
-      { x: 480, y: 448, width: 288, height: 192 },
-      { x: 544, y: 320, width: 160, height: 140 },
-      { x: 752, y: 480, width: 288, height: 96 },
-      { x: 240, y: 480, width: 256, height: 96 },
-      { x: 352, y: 608, width: 224, height: 160 },
-      { x: 304, y: 272, width: 240, height: 80 },
+      { x: 528, y: 484, width: 160, height: 112 },
+    ],
+    organicPaths: [
+      // Cozy central ranch courtyard & porch apron
+      { kind: 'courtyard', x: 608, y: 534, rx: 86, ry: 58, rotation: -0.06 },
+      { kind: 'courtyard', x: 610, y: 326, rx: 108, ry: 34, rotation: 0 },
+      // Primary footpath: Courtyard -> Cabin Porch (Radio & Locker)
+      {
+        kind: 'spline',
+        width: 68,
+        points: [
+          { x: 608, y: 524 },
+          { x: 602, y: 432 },
+          { x: 612, y: 332 },
+        ],
+      },
+      // Primary footpath: Courtyard -> Wayfarer Boarding Ramp (gently skirts Ironwood tree)
+      {
+        kind: 'spline',
+        width: 66,
+        points: [
+          { x: 656, y: 542 },
+          { x: 760, y: 552 },
+          { x: 874, y: 586 },
+          { x: 998, y: 626 },
+        ],
+      },
+      // Primary footpath: Courtyard -> Frontier Workshop Maintenance Yard
+      {
+        kind: 'spline',
+        width: 62,
+        points: [
+          { x: 582, y: 562 },
+          { x: 534, y: 642 },
+          { x: 482, y: 726 },
+          { x: 452, y: 760 },
+        ],
+      },
+      // Primary arrival trail: Southern Ranch Gate -> Central Courtyard
+      {
+        kind: 'spline',
+        width: 66,
+        points: [
+          { x: 622, y: 906 },
+          { x: 618, y: 760 },
+          { x: 606, y: 648 },
+          { x: 608, y: 558 },
+        ],
+      },
+      // Secondary garden footpath: Courtyard -> Sun-Dome Greenhouse Door
+      {
+        kind: 'spline',
+        width: 44,
+        points: [
+          { x: 544, y: 538 },
+          { x: 422, y: 554 },
+          { x: 322, y: 584 },
+          { x: 248, y: 594 },
+        ],
+      },
+      // Secondary utility footpath: Cabin Porch -> Standing Wave Radio Yard
+      {
+        kind: 'spline',
+        width: 40,
+        points: [
+          { x: 518, y: 322 },
+          { x: 426, y: 312 },
+          { x: 344, y: 284 },
+          { x: 304, y: 256 },
+        ],
+      },
     ],
     groundTexture: { assetId: 'art.ground-sand', tileSize: 256, opacity: 0.6 },
     pathTexture: { assetId: 'art.path-dirt', tileSize: 256, opacity: 0.9 },
@@ -62,7 +253,6 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-cabin',
-      // No caption: the GUG-037 art reads as the cabin, and the porch hotspots are labelled.
       position: { x: 608, y: 288 },
       visuals: [
         // GUG-037 (R4): the porch piers touch the ground 95.8% of the way down the image.
@@ -72,22 +262,18 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-greenhouse',
-      // No caption: the GUG-037 art reads as the greenhouse, and its hotspot is labelled.
       position: { x: 200, y: 560 },
       visuals: [
-        // GUG-037 (R8): the dome spans the 144-wide footprint; the water tank overhangs on the
-        // left. The dome is centred 54.7% across and its wall meets the ground 96.3% down.
+        // GUG-037 (R8): the dome spans the 144-wide footprint; water tank overhangs left.
         { assetId: 'art.greenhouse', displaySize: { width: 176, height: 122 }, origin: { x: 0.547, y: 0.963 } },
       ],
       colliders: [{ id: 'ranch-greenhouse-body', kind: 'rectangle', offset: { x: -72, y: -144 }, width: 144, height: 144 }],
       interaction: {
         interactionId: 'ranch-greenhouse',
         kind: 'greenhouse',
-        name: "Sun-Dome Greenhouse",
-        actionLabel: "Inspect Greenhouse",
-        description: "Glass geodesic dome filled with hardy desert sage and tomatoes.",
-        // GUG-037 (approved 2026-12-17): in front of the door on the dome's front face, at
-        // (244, 592), instead of beside the east wall at (312, 496).
+        name: 'Sun-Dome Greenhouse',
+        actionLabel: 'Inspect Greenhouse',
+        description: 'Glass geodesic dome filled with hardy desert sage and tomatoes.',
         focus: { x: 44, y: 16 },
         anchors: [{ id: 'approach', position: { x: 44, y: 32 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
@@ -95,21 +281,18 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-workshop',
-      // No caption: the GUG-037 art reads as the workshop, and its hotspot is labelled.
       position: { x: 320, y: 832 },
       visuals: [
-        // GUG-037 (R7): 230 wide over the 192 footprint (crates and plants overhang). The building
-        // is centred 48.3% across, and its posts touch the ground 96.7% of the way down. The
-        // player uses the bench from the open east end of the lean-to, so the hotspot is unchanged.
+        // GUG-037 (R7): 230 wide over the 192 footprint.
         { assetId: 'art.workshop', displaySize: { width: 230, height: 110 }, origin: { x: 0.483, y: 0.967 } },
       ],
       colliders: [{ id: 'ranch-workshop-body', kind: 'rectangle', offset: { x: -96, y: -128 }, width: 192, height: 128 }],
       interaction: {
         interactionId: 'ranch-workshop',
         kind: 'workshop',
-        name: "Frontier Workshop",
-        actionLabel: "Use Workshop Bench",
-        description: "Workbench for receiver upgrades and ranch antenna pennant customization.",
+        name: 'Frontier Workshop',
+        actionLabel: 'Use Workshop Bench',
+        description: 'Workbench for receiver upgrades and ranch antenna pennant customization.',
         focus: { x: 112, y: -80 },
         anchors: [{ id: 'approach', position: { x: 136, y: -80 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
@@ -118,8 +301,6 @@ export const RANCH_MAP = {
     {
       id: 'ranch-antenna',
       position: { x: 232, y: 256 },
-      // GUG-037 (R9): five layers on one canvas. One mast (basic or upgraded) and one pennant are
-      // visible at a time, chosen by state; the base sits on the 80 x 80 footprint.
       visuals: [
         { assetId: 'art.mast-basic', ...MAST_LAYER, visibleWhen: { key: 'upgrade-installed', equals: false } },
         { assetId: 'art.mast-upgraded', ...MAST_LAYER, visibleWhen: { key: 'upgrade-installed', equals: true } },
@@ -132,9 +313,9 @@ export const RANCH_MAP = {
       interaction: {
         interactionId: 'ranch-antenna',
         kind: 'antenna',
-        name: "Standing Wave Mast",
-        actionLabel: "Inspect Radio Mast",
-        description: "Tall desert radio mast flying your chosen homestead pennant.",
+        name: 'Standing Wave Mast',
+        actionLabel: 'Inspect Radio Mast',
+        description: 'Tall desert radio mast flying your chosen homestead pennant.',
         focus: { x: 56, y: -24 },
         anchors: [{ id: 'approach', position: { x: 80, y: 0 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
@@ -142,25 +323,18 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-wayfarer',
-      // No caption: the GUG-037 art reads as the ship, and its hotspot is labelled.
-      // GUG-037 (R5, true scale, approved 2026-12-17): the hatch clears the cowgirl, so the ship is
-      // cabin-sized. Moved 46 units west of v1.0's (1096, 608) to fit inside the east wall.
-      // Position = the front landing feet's ground contact.
       position: { x: 1050, y: 600 },
       visuals: [
         { assetId: 'art.wayfarer-ship', displaySize: { width: 328, height: 226 }, origin: { x: 0.5, y: 0.965 } },
-        // The pad is centred under the four landing feet, not under the image.
         { assetId: 'art.landing-pad', displaySize: { width: 310, height: 130 }, origin: { x: 0.5, y: 0.5 }, offset: { x: -23, y: -14 }, layer: 'ground-detail' },
       ],
-      // Hull footprint between the landing feet. The ramp foot (-48, +6) stays outside it.
       colliders: [{ id: 'ranch-ship-hull', kind: 'rectangle', offset: { x: -150, y: -88 }, width: 260, height: 80 }],
       interaction: {
         interactionId: 'ranch-wayfarer',
         kind: 'wayfarer',
-        name: "Wayfarer Landing Pad",
-        actionLabel: "Open Wayfarer Navigation",
-        description: "Your battered frontier hopper, fueled and ready for short sector hops.",
-        // The foot of the boarding ramp.
+        name: 'Wayfarer Landing Pad',
+        actionLabel: 'Open Wayfarer Navigation',
+        description: 'Your battered frontier hopper, fueled and ready for short sector hops.',
         focus: { x: -48, y: 6 },
         anchors: [{ id: 'approach', position: { x: -48, y: 28 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
@@ -170,7 +344,6 @@ export const RANCH_MAP = {
       id: 'ranch-rock-ne',
       position: { x: 1008, y: 208 },
       visuals: [
-        // GUG-037 (R10): the low outcrop, 108 wide over the 96-wide footprint.
         { assetId: 'art.outcrop-low', displaySize: { width: 108, height: 42 }, origin: { x: 0.5, y: 0.976 } },
       ],
       colliders: [{ id: 'ranch-rock-ne', kind: 'rectangle', offset: { x: -48, y: -64 }, width: 96, height: 64 }],
@@ -179,21 +352,19 @@ export const RANCH_MAP = {
       id: 'ranch-rock-se',
       position: { x: 920, y: 816 },
       visuals: [
-        // GUG-037 (R10): the tall outcrop, 132 wide over the 112-wide footprint.
         { assetId: 'art.outcrop-tall', displaySize: { width: 132, height: 74 }, origin: { x: 0.5, y: 0.973 } },
       ],
       colliders: [{ id: 'ranch-rock-se', kind: 'rectangle', offset: { x: -56, y: -64 }, width: 112, height: 64 }],
     },
     {
       id: 'ranch-radio',
-      // GUG-037: x 560 → 536, in front of the console painted on the cabin porch.
       position: { x: 536, y: 304 },
       interaction: {
         interactionId: 'ranch-radio',
         kind: 'radio',
-        name: "Ranch Radio Console",
-        actionLabel: "Use Radio Console",
-        description: "Analog shortwave receiver humming on the cabin porch.",
+        name: 'Ranch Radio Console',
+        actionLabel: 'Use Radio Console',
+        description: 'Analog shortwave receiver humming on the cabin porch.',
         focus: { x: 0, y: 0 },
         anchors: [{ id: 'approach', position: { x: 0, y: 32 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
@@ -201,45 +372,44 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-locker',
-      // GUG-037: x 704 → 684, in front of the locker painted on the cabin porch.
       position: { x: 684, y: 304 },
       interaction: {
         interactionId: 'ranch-locker',
         kind: 'locker',
-        name: "Ranch Supply Locker",
-        actionLabel: "Open Supply Locker",
-        description: "Weathered steel locker stocked with field repair gear and spare fuses.",
+        name: 'Ranch Supply Locker',
+        actionLabel: 'Open Supply Locker',
+        description: 'Weathered steel locker stocked with field repair gear and spare fuses.',
         focus: { x: 0, y: 0 },
         anchors: [{ id: 'approach', position: { x: 0, y: 32 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
       },
     },
+    // Desert vegetation regrouped into natural pockets (no isolated grid spacing)
     {
       id: 'ranch-tree-1',
-      position: { x: 128, y: 154 },
+      position: { x: 118, y: 146 },
       visuals: [{ assetId: 'art.yucca-a', displaySize: { width: 65, height: 81 }, origin: { x: 0.555, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-2',
-      position: { x: 864, y: 188.6 },
+      position: { x: 938, y: 186 },
       visuals: [{ assetId: 'art.yucca-c', displaySize: { width: 68, height: 88 }, origin: { x: 0.34, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-3',
-      position: { x: 144, y: 808.7 },
+      position: { x: 122, y: 804 },
       visuals: [{ assetId: 'art.yucca-b', displaySize: { width: 78, height: 90 }, origin: { x: 0.44, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-4',
-      position: { x: 1088, y: 795.3 },
+      position: { x: 1034, y: 810 },
       visuals: [{ assetId: 'art.yucca-a', displaySize: { width: 65, height: 81 }, origin: { x: 0.445, y: 0.985 }, flipX: true }],
     },
     {
       id: 'ranch-solar-1',
-      position: { x: 832, y: 292 },
+      position: { x: 846, y: 278 },
       visuals: [{ assetId: 'art.solar-panel', displaySize: { width: 64, height: 42 }, origin: { x: 0.5, y: 0.98 } }],
     },
-    // GUG-037 benchmark set dressing. Decoration only: no colliders, so walkability is unchanged.
     {
       id: 'ranch-lamp-w',
       position: { x: 448, y: 330 },
@@ -247,17 +417,15 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-lamp-e',
-      position: { x: 846, y: 616 },
+      position: { x: 850, y: 616 },
       visuals: [{ assetId: 'art.lamp-post', displaySize: { width: 20, height: 64 }, origin: { x: 0.74, y: 1 } }],
     },
     {
       id: 'ranch-barrel',
-      position: { x: 786, y: 296 },
+      position: { x: 778, y: 294 },
       visuals: [{ assetId: 'art.water-barrel', displaySize: { width: 24, height: 34 } }],
     },
     {
-      // Shade tree in the east yard. Only the trunk blocks movement; the canopy fades when an
-      // actor walks behind it. Trunk, canopy and origin share one canvas (R6).
       id: 'ranch-ironwood',
       position: { x: 880, y: 440 },
       visuals: [{ assetId: 'art.ironwood-trunk', displaySize: { width: 192, height: 174 }, origin: { x: 0.5, y: 0.895 } }],
@@ -274,29 +442,28 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-cactus-1',
-      position: { x: 640, y: 799 },
+      position: { x: 896, y: 848 },
       visuals: [{ assetId: 'art.barrel-cactus-red', displaySize: { width: 46, height: 40 }, origin: { x: 0.5, y: 0.98 } }],
     },
     {
       id: 'ranch-cactus-2',
-      position: { x: 352, y: 381.5 },
+      position: { x: 162, y: 144 },
       visuals: [{ assetId: 'art.barrel-cactus-gold', displaySize: { width: 40, height: 39 }, origin: { x: 0.5, y: 0.98 } }],
     },
-    // GUG-037 (R12): sagebrush. Decoration only: no colliders.
     {
       id: 'ranch-shrub-1',
-      position: { x: 760, y: 860 },
+      position: { x: 1084, y: 842 },
       visuals: [{ assetId: 'art.sage-shrub-tall', displaySize: { width: 55, height: 40 }, origin: { x: 0.5, y: 0.98 } }],
     },
     {
       id: 'ranch-shrub-2',
-      position: { x: 1150, y: 340 },
+      position: { x: 1126, y: 204 },
       visuals: [{ assetId: 'art.sage-shrub-low', displaySize: { width: 58, height: 32 }, origin: { x: 0.5, y: 0.98 } }],
     },
+    ...RANCH_V2_DRESSING,
     ...ranchFence(),
   ],
   transitions: [
-    // GUG-037: regions follow the Wayfarer's new approach anchor (1002, 628).
     { id: 'ranch-wayfarer-to-canyon', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
     { id: 'ranch-wayfarer-to-observatory', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'observatory', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
   ],

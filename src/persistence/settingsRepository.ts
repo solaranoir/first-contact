@@ -24,6 +24,10 @@ export const GameSettingsSchema = z.object({
    * landmark without walking: an accessibility accommodation. 'guided' walks there on a planned route.
    */
   landmarkTravel: z.enum(['direct', 'guided']).default('direct'),
+  /** V2 accessibility / navigation-assistance mode: show persistent text labels over world objects. */
+  persistentLabels: z.boolean().default(false),
+  /** V2 ranch camera framing: 'closeup' (1.5x zoom) or 'overview' (1.0x full-ranch view). */
+  cameraView: z.enum(['closeup', 'overview']).default('closeup'),
   keyBindings: KeyBindingsSchema.default({
     moveUp: 'KeyW',
     moveDown: 'KeyS',

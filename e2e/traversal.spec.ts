@@ -159,7 +159,8 @@ async function playRanchToCanyon(page: Page) {
   await page.getByTestId('collect-ranch-locker-fuse').click();
   await closePanel(page);
 
-  // Beat 4: walk to the Wayfarer's boarding point and board with E.
+  // Beat 4: walk down-east from the porch (bringing the ramp into the 1.5x view without clicking the bottom HUD prompt), then board with E.
+  await clickAndArrive(page, 820, 440, { x: 820, y: 440 });
   await walkToAndInteract(page, 1002, 628);
   await travelFromNavigationPanel(page, 'canyon', 'Redshift Badlands');
 }
