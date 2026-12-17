@@ -283,6 +283,27 @@ describe('GUG-001 navigation controller', () => {
     expect(events.map((e) => e.type)).toEqual(['arrived']);
   });
 
+  it('finishes exactly on the destination whatever the frame timing (WebKit regression, GUG-005)', () => {
+    const geo = geometry(400, 300, [[150, 40, 100, 220]]);
+    const move = (from: NavigationPoint, dx: number, dy: number) => resolveMovement(geo, from, dx, dy, PLAYER_FOOTPRINT);
+    const noReplan = (): NavigationResult => ({ status: 'failure', reason: 'unreachable' });
+    // Irregular frame lengths, as a real browser produces, leave sub-pixel drift near the end.
+    const frameMs = [16.6, 17.3, 15.9, 33.4, 16.1, 8.3, 16.7, 50];
+    for (const destination of [{ x: 340, y: 150 }, { x: 60, y: 30 }, { x: 352, y: 274 }]) {
+      const origin = { x: 60, y: 150 };
+      const controller = new NavigationController();
+      controller.start(nav().findPath(geo, { origin, destination, allowNearbyDestination: false }), GROUND);
+      let pos: NavigationPoint = origin;
+      for (let f = 0; f < 5000 && controller.active; f++) {
+        const dt = frameMs[f % frameMs.length]!;
+        pos = controller.step(pos, (190 * dt) / 1000, dt, move, noReplan).position;
+      }
+      expect(controller.phase).toBe('arrived');
+      expect(pos).toEqual(destination);
+      expect(isPositionClear(geo, pos, PLAYER_FOOTPRINT)).toBe(true);
+    }
+  });
+
   it('replaces an active route with a new destination', () => {
     const geo = geometry(400, 300, []);
     const controller = new NavigationController();

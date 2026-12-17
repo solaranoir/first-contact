@@ -172,6 +172,14 @@ export class NavigationController {
     const current = this.waypoints[this.index];
     if (current && Math.hypot(current.x - pos.x, current.y - pos.y) <= ARRIVE_EPSILON) this.index++;
     if (this.index >= this.waypoints.length) {
+      // Finish exactly on the destination, whatever the frame timing. The snap goes through the
+      // collision-checked move (< ARRIVE_EPSILON), so it can never enter a collider.
+      const last = this.waypoints[this.waypoints.length - 1];
+      if (last && (last.x !== pos.x || last.y !== pos.y)) {
+        const before = pos;
+        pos = move(pos, last.x - pos.x, last.y - pos.y);
+        progressed += Math.hypot(pos.x - before.x, pos.y - before.y);
+      }
       this.phaseValue = 'arrived';
       events.push({ type: 'arrived', intent, position: pos });
       return { position: pos, moved: progressed > 0, events };

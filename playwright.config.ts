@@ -29,6 +29,15 @@ export default defineConfig({
         ...(hasSystemChrome ? { launchOptions: { executablePath: systemChrome } } : {}),
       },
     },
+    // GUG-005: the same suites on Gecko and WebKit. Run one engine with --project=<name>.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } },
+    },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173',
