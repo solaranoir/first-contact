@@ -1,0 +1,86 @@
+# Art brief: GUG-036 illustrated reference set
+
+**For:** an image-generation model or illustrator.
+**Purpose:** illustrated examples that prove the [perspective and sprite standards](./PERSPECTIVE-AND-SPRITE-STANDARDS.md) (S-1 to S-10) in the game's real art style. Once approved, they become the starting point for the ranch benchmark (GUG-037).
+**Status of results:** each image enters the asset workflow as `draft` and goes through [ASSET-APPROVAL.md](./ASSET-APPROVAL.md). Nothing here is production art until it's approved.
+
+## Attach these references to every request
+1. `reference/workshop-comparison.png`: **the master reference** for camera angle, outline weight, colour, materials and level of detail. New art should look as if it came from the same artist on the same day.
+2. `reference/geometry-test-yard.png`: the same style across buildings, props and vegetation at small scale.
+3. `reference/ironwood-assembled.png`: foliage rendering only. **Don't copy its white halo** around the canopy and shadow: that's a known defect.
+
+## Style block (paste at the start of every prompt)
+
+> Hand-illustrated 2D game asset for a cozy top-down space-frontier Western adventure. Style: "Cosmic Frontier Modernism", which blends mid-century space-age optimism, Southwestern ranch architecture and analog scientific instruments. Match the attached reference images exactly in rendering: warm dark outlines, simplified readable masses, selective interior linework, muted midtones, warm highlights and cool shadows, subtle dry-print grain, very restrained halftone. Materials: oxidized steel, painted corrugated metal, timber, sandstone, canvas, dusty glass, brass, ceramic. Everything is practical, repairable and lived-in.
+>
+> Camera: three-quarter overhead view, exactly as in the reference workshop. Camera raised about 35°, turned slightly so the **front face and a narrower right-hand side face** are visible, with the side receding up and to the right. Parallel projection: vertical lines stay vertical and parallel, with no vanishing points. Not isometric, no fisheye.
+>
+> Lighting: key light from the **upper-left**. Warm cream and gold highlights on top surfaces and upper-left edges, cool midnight-blue shadows on lower-right faces. If a ground shadow is shown, it is a soft, short ellipse toward the lower-right.
+>
+> Colour anchors (approximate, not a strict palette): Midnight Meridian #192A32, Redshift Rust #AD5035, Solar Gold #D6A050, Desert Sage #929F87, Stardust Cream #EADCC3, Orbital Blue #56777E, timber #51483D, sandstone #B89770, ironwood #765B41, burnt horizon #D46B49, signal amber #F2BD78. Use gold sparingly, for meaningful highlights.
+>
+> Output: one isolated subject, centred, whole and uncropped, with generous empty margin, on a **transparent background**. If transparency isn't possible, use a flat pure #00FF00 background with no gradient, texture or shadow. No ground plane or scenery, no text, labels, numbers, logos, signatures or watermarks. No white outline, sticker border or halo.
+
+## Negative prompt (paste where supported)
+
+> neon, cyberpunk, glowing sci-fi, military, weapons, photorealistic, 3D render, glossy plastic, pixel art, voxel, steampunk gears and ornament, isometric, fisheye, strong perspective, vanishing points, dramatic long cast shadows, text, letters, watermark, signature, white outline, sticker border, halo, background scenery, cropped, multiple angles mixed in one object
+
+## Images needed
+
+Sizes are the **world size** each subject is drawn at in game (1 world unit = 1 screen pixel; the cowgirl is 48 tall). Generate large (1024–2048 px on the long edge) in the stated **aspect ratio**. Integration downsamples to exactly 2× world size (S-5) and sets the registration point (S-7), so exact pixel sizes aren't needed from the generator.
+
+### R1. Scale line-up (reference only, never shipped)
+- **Subject:** the cowgirl, Scout and a ranch cabin front wall with its door, standing side by side on a thin neutral ground line, all at the same scale and camera angle.
+- **Proportions:** cowgirl 48 tall including her hat; Scout 28 tall at the head; door 52 tall; wall eave 76. The cowgirl's head-to-hat-brim must be clearly below the top of the door.
+- **Aspect:** 16:9. A plain flat background is fine here.
+- **Why:** this is the image that locks scale (S-4).
+
+### R2. Cowgirl turnaround
+- **Identity (protected, bible §8):** wide-brim hat, red bandana, practical utility clothing, radio backpack, boots. A small hat badge in the shape of a **star**.
+- **Proportions:** stylised and cozy, about 3.5–4 heads tall. Big readable hat and silhouette. Detail must survive being shown just **48 px tall**.
+- **Content:** four standing poses on one sheet, **facing south (towards the camera), north, east and west**. Same height and the same ground line, evenly spaced, with no overlap.
+- **Aspect:** 2:1.
+- **Variants:** after the default is approved, make the same sheet with the jacket in **sage #6E856B** and in **orbit #4B6F7A** (approved variants, E-3), and with **crescent** and **sun** hat badges. Change nothing else.
+
+### R3. Scout turnaround
+- **Identity:** brown-and-white **Brittany spaniel** with floppy ears, a red bandana and a practical harness. Friendly and alert.
+- **Content:** four standing poses facing south, north, east and west, on the same ground line. Readable at **28 px tall**.
+- **Aspect:** 2:1.
+
+### R4. Ranch cabin
+- **Subject:** a single-storey Southwestern frontier cabin with a sandstone and timber base, a painted corrugated rust-red roof and a shaded front porch along the front face. A small rooftop vent and a modest antenna (not a large tower). The porch holds a **radio console desk** (analog dials, a brass microphone, a warm amber indicator) and a **metal supply locker**, both clearly separate objects on the porch.
+- **Footprint:** wide and shallow, about 320 wide by 160 deep in world units. Front wall eave at about 76.
+- **Aspect:** 4:3. It must sit in the same world as the reference workshop: same roof treatment, same outline weight.
+
+### R5. Wayfarer on its landing pad
+- **Subject:** a compact, repairable frontier spacecraft, landed. A rounded mid-century hull in cream and rust with an orbit-blue cockpit window, landing legs and a boarding ramp facing the camera. Practical panels, rivets and service hatches. **No weapons and no military look.**
+- **Footprint:** about 144 wide by 192 deep. The landing pad is a **separate image**: a flat circular concrete pad with faded markings, seen from the same angle and drawn as a ground decal with no height.
+- **Aspect:** 3:4 for the ship, 1:1 for the pad.
+
+### R6. Prop set
+Each prop is a separate image, at the same angle and scale, with transparent backgrounds:
+- frontier lamp post (about 16×64)
+- solar panel on a stand (64×40)
+- water barrel (24×32)
+- signal mast with a small dish (40×120)
+- ironwood tree in **two layers on identical canvases**: trunk with roots, and canopy only (192×174, as in the existing ironwood)
+
+**Aspect:** match each size given.
+
+## How to keep the set consistent
+- Generate the whole set in **one session**, with the same reference images attached and the same style block. If the tool supports it, reuse the seed or a saved style reference.
+- Generate R1 first and get it approved, then use the approved R1 as an extra reference for everything else, so scale stays locked.
+- If an output drifts (a different angle, side face on the left, outlines too thin, too saturated), regenerate. Don't fix it with heavy editing.
+
+## Acceptance checklist (per image)
+- [ ] Same camera angle as `workshop-basic`: front face plus a narrower **right** side, verticals vertical, no vanishing points.
+- [ ] Light from the upper-left, cool shadows lower-right, no long cast shadows.
+- [ ] Palette, outline weight, grain and detail match the reference workshop.
+- [ ] Scale matches R1. The cowgirl, Scout, doors and props are consistent.
+- [ ] Readable when shrunk to game size: cowgirl 48 px, Scout 28 px, props at their listed size.
+- [ ] Transparent (or flat #00FF00) background. No halo, white edge, text, logo or watermark. Nothing cropped.
+- [ ] Protected identity details are present: hat, red bandana, backpack, badge; Scout's markings and bandana.
+- [ ] Provenance recorded: tool and model, date, prompt, and the usage rights of the output (needed for the asset manifest).
+
+## What happens next (for the integrator)
+Approved images are resized to exactly 2× their world size (S-5). Their ground-contact point is measured and recorded as `origin` (S-7), and they are registered as `image` assets with a procedural fallback ([ART_ASSET_INTEGRATION.md](../world/ART_ASSET_INTEGRATION.md)). `src/tests/spriteStandards.test.ts` then enforces the density and texture rules automatically.

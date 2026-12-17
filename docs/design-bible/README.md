@@ -4,6 +4,7 @@
 |---|---|
 | [VISUAL-DESIGN-BIBLE.md](./VISUAL-DESIGN-BIBLE.md) | The standard: Cosmic Frontier Modernism direction, palette, typography, illustration, lighting, territory identity, UI, asset contract, approval workflow, PR gate. Status: **approved** (see Approval record). |
 | [PERSPECTIVE-AND-SPRITE-STANDARDS.md](./PERSPECTIVE-AND-SPRITE-STANDARDS.md) | GUG-036: camera, projection, scale, pixel density, registration, directions, lighting and export (S-1 to S-10). Status: **proposed**. Measurable rules enforced by `src/tests/spriteStandards.test.ts`. |
+| [GUG-036-ART-BRIEF.md](./GUG-036-ART-BRIEF.md) | Brief for generating the illustrated reference set (R1–R6) in the established art style, with prompts and an acceptance checklist. |
 | [REPOSITORY-REVIEW.md](./REPOSITORY-REVIEW.md) | Live-repository inspection: token mapping, contrast verification, documented deviations and proposed follow-ups. |
 | [ASSET-APPROVAL.md](./ASSET-APPROVAL.md) | Per-asset approval checklist. |
 | [asset-manifest-template.json](./asset-manifest-template.json) | Manifest schema template for new world assets. |

@@ -51,21 +51,23 @@
 <text x="808" y="554.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="middle">(4 m shown)</text>
 <text x="74" y="156" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#243B45" text-anchor="start">32-unit tiles</text>
 <rect x="880" y="104" width="520" height="500" rx="10" fill="#EADCC3" stroke="#192A32" stroke-width="2" opacity="1"/>
-<text x="898" y="136" font-family="Arvo, Georgia, serif" font-size="19" font-weight="bold" fill="#192A32" text-anchor="start">B. Projection: three-quarter, front-facing</text>
-<rect x="930" y="338.4" width="192.0" height="96.0" rx="0" fill="#933E26" stroke="#192A32" stroke-width="2" opacity="1"/>
+<text x="898" y="136" font-family="Arvo, Georgia, serif" font-size="19" font-weight="bold" fill="#192A32" text-anchor="start">B. Projection: three-quarter, front + right side</text>
+<polygon points="1122.0,524 1176.4,492.0 1176.4,402.4 1122.0,434.4" fill="#A9845F" stroke="#192A32" stroke-width="2"/>
+<polygon points="930,434.4 1122.0,434.4 1176.4,402.4 984.4,402.4" fill="#933E26" stroke="#192A32" stroke-width="2"/>
 <rect x="930" y="434.4" width="192.0" height="89.60000000000001" rx="0" fill="#C9A27A" stroke="#192A32" stroke-width="2" opacity="1"/>
 <rect x="1010.0" y="469.6" width="32.0" height="54.400000000000006" rx="3" fill="#51483D" stroke="#192A32" stroke-width="2" opacity="1"/>
 <rect x="930" y="428.0" width="192.0" height="96.0" rx="0" fill="none" stroke="#AD5035" stroke-width="3" stroke-dasharray="8 5" opacity="1"/>
 <line x1="910" y1="524" x2="1152.0" y2="524" stroke="#192A32" stroke-width="3"/>
-<text x="1158.0" y="529" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">ground contact</text>
-<text x="1158.0" y="546" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">= object position (y)</text>
-<text x="1158.0" y="434.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#AD5035" text-anchor="start">collider = footprint</text>
-<text x="1158.0" y="450.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#AD5035" text-anchor="start">(behind the contact line)</text>
-<text x="1158.0" y="364.4" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">roof / top plane</text>
+<text x="1192.0" y="529" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">ground contact</text>
+<text x="1192.0" y="546" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">= object position (y)</text>
+<text x="1192.0" y="434.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#AD5035" text-anchor="start">collider = footprint</text>
+<text x="1192.0" y="450.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#AD5035" text-anchor="start">(behind the contact line)</text>
+<text x="1192.0" y="390.4" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#192A32" text-anchor="start">roof / top plane</text>
 <text x="898" y="168" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">Verticals stay vertical; horizontals stay horizontal.</text>
-<text x="898" y="188" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">No vanishing points, no visible side walls, not isometric.</text>
-<text x="898" y="208" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">Art may overhang the footprint up-screen, never below</text>
-<text x="898" y="228" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">the contact line (except shadows, steps and decals).</text>
+<text x="898" y="188" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">Front face plus a narrower right side; no vanishing points.</text>
+<text x="898" y="208" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">Art may overhang the footprint up-screen and to the right</text>
+<text x="898" y="228" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">(side face), never below the contact line (except shadows,</text>
+<text x="898" y="248" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#192A32" text-anchor="start">steps and decals). Same angle for every object.</text>
 <rect x="40" y="624" width="780" height="400" rx="10" fill="#EADCC3" stroke="#192A32" stroke-width="2" opacity="1"/>
 <text x="58" y="656" font-family="Arvo, Georgia, serif" font-size="19" font-weight="bold" fill="#192A32" text-anchor="start">C. Registration: origin = ground-contact point</text>
 <rect x="100" y="694" width="240" height="270" rx="0" fill="#FFFFFF" stroke="#56777E" stroke-width="2" stroke-dasharray="6 4" opacity="0.9"/>

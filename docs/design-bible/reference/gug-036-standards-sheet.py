@@ -88,27 +88,32 @@ t(gx + 4, gy - 8, '32-unit tiles', 12, fill=SOFT)
 
 # --- Panel B: projection ---
 bx, by, bw, bh = 880, 104, 520, 500
-panel(bx, by, bw, bh, 'B. Projection: three-quarter, front-facing')
+panel(bx, by, bw, bh, 'B. Projection: three-quarter, front + right side')
 px, pgy = bx + 50, by + 420  # ground-contact line y
 fw, fd, hh = 120, 60, 56  # footprint width/depth, wall height (world units) at scale 1.9
 k = 1.6
 # footprint (collider) dashed, extends up-screen from contact line
-# roof (top plane) drawn above the wall
-rect(px, pgy - (fd + hh) * k + 0, fw * k, fd * k, '#933E26', MID, 2)
+# receding right side face (parallel oblique: up and to the right)
+sdx, sdy = 34 * k, -20 * k
+x1 = px + fw * k
+a(f'<polygon points="{x1},{pgy} {x1 + sdx},{pgy + sdy} {x1 + sdx},{pgy + sdy - hh*k} {x1},{pgy - hh*k}" fill="#A9845F" stroke="{MID}" stroke-width="2"/>')
+# roof top plane over front + side
+a(f'<polygon points="{px},{pgy - hh*k} {x1},{pgy - hh*k} {x1 + sdx},{pgy + sdy - hh*k} {px + sdx},{pgy + sdy - hh*k}" fill="#933E26" stroke="{MID}" stroke-width="2"/>')
 # front wall from contact line up by height
 rect(px, pgy - hh * k, fw * k, hh * k, '#C9A27A', MID, 2)
 rect(px + 50 * k, pgy - 34 * k, 20 * k, 34 * k, TIMBER, MID, 2, rx=3)
 rect(px, pgy - fd * k, fw * k, fd * k, 'none', RUST, 3, '8 5')  # collider footprint, drawn on top
 line(px - 20, pgy, px + fw * k + 30, pgy, MID, 3)
-t(px + fw * k + 36, pgy + 5, 'ground contact', 13)
-t(px + fw * k + 36, pgy + 22, '= object position (y)', 13)
-t(px + fw * k + 36, pgy - fd * k + 6, 'collider = footprint', 13, fill=RUST)
-t(px + fw * k + 36, pgy - fd * k + 22, '(behind the contact line)', 13, fill=RUST)
-t(px + fw * k + 36, pgy - (fd + hh) * k + 26, 'roof / top plane', 13)
+t(px + fw * k + 70, pgy + 5, 'ground contact', 13)
+t(px + fw * k + 70, pgy + 22, '= object position (y)', 13)
+t(px + fw * k + 70, pgy - fd * k + 6, 'collider = footprint', 13, fill=RUST)
+t(px + fw * k + 70, pgy - fd * k + 22, '(behind the contact line)', 13, fill=RUST)
+t(px + fw * k + 70, pgy - hh * k - 44, 'roof / top plane', 13)
 t(bx + 18, by + 64, 'Verticals stay vertical; horizontals stay horizontal.', 14)
-t(bx + 18, by + 84, 'No vanishing points, no visible side walls, not isometric.', 14)
-t(bx + 18, by + 104, 'Art may overhang the footprint up-screen, never below', 14)
-t(bx + 18, by + 124, 'the contact line (except shadows, steps and decals).', 14)
+t(bx + 18, by + 84, 'Front face plus a narrower right side; no vanishing points.', 14)
+t(bx + 18, by + 104, 'Art may overhang the footprint up-screen and to the right', 14)
+t(bx + 18, by + 124, '(side face), never below the contact line (except shadows,', 14)
+t(bx + 18, by + 144, 'steps and decals). Same angle for every object.', 14)
 
 # --- Panel C: registration ---
 cx0, cy0, cw, ch = 40, 624, 780, 400
