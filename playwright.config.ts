@@ -29,6 +29,18 @@ export default defineConfig({
         ...(hasSystemChrome ? { launchOptions: { executablePath: systemChrome } } : {}),
       },
     },
+    // GUG-005: the same suites on Gecko and WebKit. Run one engine with --project=<name>.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } },
+    },
+    {
+      name: 'webkit',
+      // WebKit on Linux CI runs the game roughly 3× slower than Chromium; the full-story
+      // playthrough needs more than the default 45 s there. Assertions are unchanged.
+      timeout: 120_000,
+      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } },
+    },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173',

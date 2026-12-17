@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickWorld, diag, startNewGame, waitForPhase, waitForSceneReady } from './helpers.ts';
+import { clickAndArrive, clickWorld, diag, startNewGame, waitForSceneReady } from './helpers.ts';
 
 /**
  * GUG-004: both endings played through all three maps with normal movement only.
@@ -106,17 +106,13 @@ async function holdKeyUntil(page: Page, key: string, reached: (p: { x: number; y
 
 /** Click-to-move onto open ground, wait for arrival, then interact with the E key. */
 async function walkToAndInteract(page: Page, x: number, y: number) {
-  await clickWorld(page, x, y);
-  await waitForPhase(page, 'arrived', 20_000);
-  const { player } = await diag(page);
-  expect(Math.hypot(player.x - x, player.y - y)).toBeLessThan(2);
+  await clickAndArrive(page, x, y, { x, y });
   await page.keyboard.press('KeyE');
 }
 
 /** Click an object: the player walks to its approach point and interacts on arrival (GUG-001). */
 async function clickObject(page: Page, x: number, y: number) {
-  await clickWorld(page, x, y);
-  await waitForPhase(page, 'arrived', 20_000);
+  await clickAndArrive(page, x, y);
 }
 
 async function closePanel(page: Page) {
@@ -125,8 +121,19 @@ async function closePanel(page: Page) {
 
 async function travelFromNavigationPanel(page: Page, destination: 'canyon' | 'observatory' | 'ranch', name: string) {
   await expect(page.getByTestId(`travel-${destination}`)).toBeEnabled();
+  const before = (await diag(page)).player;
   await page.getByTestId(`travel-${destination}`).click();
   await expect(page.getByTestId('hud-location')).toHaveText(name);
+  // The HUD updates before Phaser restarts the scene. Clicking in that gap converts world points
+  // with the previous map's camera (seen on Linux WebKit), so wait until the new scene has placed
+  // the player at its arrival point, then for its camera to settle.
+  await expect
+    .poll(async () => {
+      const { player } = await diag(page);
+      return player.x !== before.x || player.y !== before.y;
+    })
+    .toBe(true);
+  await waitForSceneReady(page);
 }
 
 async function playRanchToCanyon(page: Page) {
@@ -172,8 +179,7 @@ async function playCanyonToObservatory(page: Page) {
   }
 
   // Beat 6: the buried cable, out of view from the basin, so walk north of the Iron Wall first.
-  await clickWorld(page, 1000, 400);
-  await waitForPhase(page, 'arrived', 20_000);
+  await clickAndArrive(page, 1000, 400, { x: 1000, y: 400 });
   await clickObject(page, 1088, 224);
   await expect(page.getByTestId('dialogue-buried-cable-investigate')).toBeVisible();
   await page.getByTestId('dialogue-action-btn').click();

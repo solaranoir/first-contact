@@ -3,6 +3,9 @@ import path from 'node:path';
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots');
 
+/** Documentation screenshots come from Chromium only, so other engines never overwrite them. */
+const capturesDocs = () => test.info().project.name === 'chromium';
+
 async function openLandmark(page: Page, interactableId: string) {
   await page.getByTestId('hud-landmarks-btn').click();
   await expect(page.getByTestId('area-directory-panel')).toBeVisible();
@@ -182,7 +185,7 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
     }
   });
 
-  await playUpToDecision(page, true);
+  await playUpToDecision(page, capturesDocs());
 
   // Beat 10: Choose Reconnect
   await page.getByTestId('decision-reconnect-btn').click();
@@ -209,7 +212,7 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
   await expect(page.getByTestId('ending-panel')).toBeVisible();
   await expect(page.getByTestId('ending-panel')).toContainText('COPPER MERIDIAN: ONLINE');
   await expect(page.getByTestId('ending-panel')).toContainText('Earned Frontier Mission Patches (2 / 2)');
-  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06-ending-reconnect.png') });
+  if (capturesDocs()) await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06-ending-reconnect.png') });
 
   // Continue postgame free exploration
   await page.getByTestId('continue-postgame-btn').click();
@@ -329,5 +332,5 @@ test('Responsive 360x800 mobile layout with touch controls & reduced motion (A14
   );
   expect(overflow).toBe(false);
 
-  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '07-mobile-360x800.png') });
+  if (capturesDocs()) await page.screenshot({ path: path.join(SCREENSHOT_DIR, '07-mobile-360x800.png') });
 });

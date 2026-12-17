@@ -2,7 +2,7 @@
 
 **Release:** `giddy-up-galaxy@1.0.0` (First Contact)  
 **Environment:** Ubuntu 24.04 Linux VM, Node.js `v22.23.5`, npm `12.2.2`, Chromium (`/usr/bin/google-chrome`)  
-**Browser Availability Note:** Chromium was executed for full E2E acceptance tests. Firefox and WebKit browser binaries were not preinstalled in this offline-restricted VM environment and are explicitly noted as unverified here (CI workflow `.github/workflows/ci.yml` runs Playwright Chromium on every push/PR).
+**Browser Availability Note:** Chromium was executed for full E2E acceptance tests. Firefox and WebKit browser binaries were not preinstalled in this offline-restricted VM environment and are explicitly noted as unverified here. *Update (GUG-005):* CI now runs the full suite on Chromium, Firefox and WebKit on every push and PR; see [`docs/BROWSER_SUPPORT.md`](./BROWSER_SUPPORT.md).
 
 ---
 
@@ -81,6 +81,6 @@ All verified screenshots from the final build are stored in `docs/screenshots/`:
 - `07-mobile-360x800.png` — Responsive 360×800 mobile viewport with touch D-pad
 
 ## Known Limitations
-1. **Cross-browser verification:** Chromium desktop and mobile viewports were verified directly; Firefox and WebKit smoke tests should be run on a machine with those Playwright browser engines installed.
+1. **Cross-browser verification:** Resolved by GUG-005. CI now runs the full e2e suite on Chromium, Firefox and WebKit. See [`docs/BROWSER_SUPPORT.md`](./BROWSER_SUPPORT.md) for coverage and the remaining limitations.
 2. **Canvas Accessibility:** As documented in [`docs/ACCESSIBILITY.md`](./ACCESSIBILITY.md), Phaser `<canvas>` sprites are complemented by the keyboard-accessible **Area Landmarks (`L`)** directory and live HUD status regions.
 3. **Working Title:** *Giddy Up Galaxy* is a working title per Section 1 of the development brief and has not undergone trademark clearance.
