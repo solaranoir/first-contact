@@ -16,8 +16,9 @@
 |---|---|---|---|
 | R1 scale line-up | `reference/r1-scale-lineup.png` | 2026-12-17 | Building is drawn 0.8× relative to the characters; its own proportions (eave ÷ door 1.44) meet S-4, so integration scales it 1.25×. Straight front view, allowed for R1. |
 | R2 cowgirl turnaround | `reference/r2-cowgirl-turnaround.png` | 2026-12-17 | Canonical design, chosen over the kit concept for readability at 48 px: tan hat with dark band and star badge, rust jacket, grey cargo trousers, tan boots, about 3 heads tall. Left view drawn separately, not mirrored. |
+| R3 Scout turnaround | `reference/r3-scout-turnaround.png` | 2026-12-17 | Canonical Scout design, standing in all four views, with a radio antenna on his pack. Side views about 1.6:1 wide. The first attempt (side and back views sitting) was rejected. |
 
-Both files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
+All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 
 ## Style block (paste at the start of every prompt)
 
