@@ -5,7 +5,7 @@ import { expect, type Page } from '@playwright/test';
 export type Diagnostics = {
   location: string;
   player: { x: number; y: number };
-  camera: { scrollX: number; scrollY: number; zoom: number };
+  camera: { scrollX: number; scrollY: number; zoom: number; worldViewX?: number; worldViewY?: number };
   navigationPhase: string;
 };
 
@@ -21,7 +21,13 @@ export async function settleCamera(page: Page) {
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(120);
     const next = await diag(page);
-    if (next.camera.scrollX === prev.camera.scrollX && next.camera.scrollY === prev.camera.scrollY) return;
+    if (
+      next.camera.scrollX === prev.camera.scrollX &&
+      next.camera.scrollY === prev.camera.scrollY &&
+      Math.abs(next.camera.zoom - prev.camera.zoom) < 0.001
+    ) {
+      return;
+    }
     prev = next;
   }
 }
@@ -31,8 +37,10 @@ export async function clickWorld(page: Page, x: number, y: number) {
   const { camera } = await diag(page);
   const box = await page.locator('.phaser-host canvas').boundingBox();
   if (!box) throw new Error('canvas not found');
-  const sx = box.x + (x - camera.scrollX) * camera.zoom;
-  const sy = box.y + (y - camera.scrollY) * camera.zoom;
+  const vx = camera.worldViewX ?? camera.scrollX;
+  const vy = camera.worldViewY ?? camera.scrollY;
+  const sx = box.x + (x - vx) * camera.zoom;
+  const sy = box.y + (y - vy) * camera.zoom;
   // A world point off-screen or under the HUD would click something else; fail loudly instead.
   const onCanvas = await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.tagName === 'CANVAS', [sx, sy]);
   if (!onCanvas) throw new Error(`world point (${x}, ${y}) is not clickable on screen (${Math.round(sx)}, ${Math.round(sy)}); walk closer first`);

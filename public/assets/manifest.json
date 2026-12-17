@@ -83,6 +83,15 @@
       "status": "final",
       "license": "SIL Open Font License 1.1",
       "attribution": "IBM Corp. (IBM Plex Mono) via Fontsource"
+    },
+    {
+      "id": "ranch-equipment-kit",
+      "path": "src/assets/art/ranch/kit-*.png",
+      "type": "image/png",
+      "origin": "commissioned-atlas",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Sliced from docs/design-bible/reference/r13-ranch-equipment-atlas.png at 2x texel density via scripts/prepare-ranch-kit.py"
     }
   ]
 }
