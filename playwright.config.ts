@@ -36,6 +36,9 @@ export default defineConfig({
     },
     {
       name: 'webkit',
+      // WebKit on Linux CI runs the game roughly 3× slower than Chromium; the full-story
+      // playthrough needs more than the default 45 s there. Assertions are unchanged.
+      timeout: 120_000,
       use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } },
     },
   ],

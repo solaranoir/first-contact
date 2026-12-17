@@ -65,3 +65,25 @@ export async function waitForSceneReady(page: Page) {
     .toBe(true);
   await settleCamera(page);
 }
+
+/**
+ * Clicks a world point and waits for the route *it* starts to arrive. A bare
+ * waitForPhase('arrived') can read the previous route's 'arrived' when the click is processed a
+ * frame late (seen on WebKit), so this also requires the player to have moved since the click,
+ * and, when `target` is given, to be standing on it.
+ */
+export async function clickAndArrive(page: Page, x: number, y: number, target?: { x: number; y: number }, timeout = 20_000) {
+  const start = (await diag(page)).player;
+  await clickWorld(page, x, y);
+  await expect
+    .poll(
+      async () => {
+        const d = await diag(page);
+        const moved = d.player.x !== start.x || d.player.y !== start.y;
+        const onTarget = !target || Math.hypot(d.player.x - target.x, d.player.y - target.y) < 2;
+        return d.navigationPhase === 'arrived' && moved && onTarget;
+      },
+      { timeout },
+    )
+    .toBe(true);
+}
