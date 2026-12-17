@@ -27,6 +27,12 @@ The reference set (R1–R6) is complete.
 | R6 signal mast | `reference/r6-signal-mast.png` | 2026-12-17 | 40 × 120 units; matches the kit radio tower. |
 | R6 ironwood canopy | `reference/r6-ironwood-canopy.png` | 2026-12-17 | Canopy layer, 192 × 174 canvas. Trunk is a separate layer (next row). |
 | R6 ironwood trunk | `reference/r6-ironwood-trunk.png` | 2026-12-17 | Trunk layer on the same 1316 × 1195 canvas as the canopy. Branches end inside the canopy outline (0.3% of trunk pixels outside, edge softening only), so it reads correctly when the canopy fades for a player behind it. Replaces a rejected first draft whose branches poked out above the canopy. |
+| R7 workshop | `reference/r7-workshop.png` | 2026-12-17 | Separate high-resolution render (the concept-sheet version was the same design). About 230 units wide over the 192 footprint; the workbench is used from the open east end of the lean-to, so its hotspot stays put. |
+| R8 greenhouse | `reference/r8-greenhouse.png` | 2026-12-17 | Drawn at 176 × 122 with the dome over the 144 footprint; the water tank overhangs on the left. The door is on the front face, so its hotspot moves from the east wall to in front of the door (approved the same day). |
+| R9 Standing Wave mast | `reference/r9-mast-basic.png`, `r9-mast-upgraded.png`, `r9-pennant-{rust,sage,gold}.png` | 2026-12-17 | Five layers on the basic mast's 720 × 1080 canvas; pennants sit on the finial. The upgraded mast was a separate render on a 1024 × 1536 canvas: the art script scales it by 0.606 and aligns it by its finial and base. The first upgraded render had a cropped base and was rejected. |
+| R10 sandstone outcrops | `reference/r10-sandstone-outcrops.png` | 2026-12-17 | Two outcrops in one file, cropped at a shared scale: the low one (108 × 42) is the north-east rock, the tall one (132 × 74) the south-east rock. Footprints unchanged. |
+| R11 boundary fence | `reference/r11-fence.png` | 2026-12-17 | Three pieces in one file (horizontal run, vertical run, L corner), 24 units tall; a lone post is cut from the vertical run. Laid out in `ranchFence.ts` so rail ends tuck under the next post; the boundary bands keep their colliders. The first attempt (diagonal vertical run, arrowhead corner, doubled posts) was rejected. |
+| R12 plants and path | `reference/r12-desert-plants.png`, `r12-path-dirt.png` | 2026-12-17 | Plants: three yuccas, two flowering barrel cacti, two sagebrush shrubs, cropped at one shared scale. The sheet had a painted checkerboard instead of transparency; the art script keys it out (the dark outlines stop the fill). Path: seamless red dirt, 256 world units a repeat, drawn inside the path shapes at 0.9 opacity. Ground: seamless sand (`reference/r12-ground-sand.png`), same repeat, blended at 0.6 over the flat tan, which it replaces as the tile grain. |
 
 All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 
@@ -90,6 +96,43 @@ Each prop is a separate image, at the same angle and scale, with transparent bac
 - ironwood tree in **two layers on identical canvases**: trunk with roots, and canopy only (192×174, as in the existing ironwood)
 
 **Aspect:** match each size given.
+
+### Ranch benchmark round (GUG-037): R7–R12
+
+These replace the remaining placeholders on the ranch. Attach the approved cabin (`r4-ranch-cabin.png`) and Wayfarer (`r5-wayfarer-and-pad.png`) as references as well as the workshop comparison. Sizes are world units, as before.
+
+#### R7. Workshop
+- **Subject:** the ranch's working shed, clearly **not a second cabin**. Industrial: a steel-framed shed with **corrugated steel walls** (weathered orbit-blue or sage paint over bare metal), a **roll-up door** on the front, and an open-sided **workbench under a lean-to awning on the right-hand (east) side**, where the player uses it: vise, tool board, soldering gear, a receiver chassis on the bench. Cable reels, a welding tank, crates.
+- **Avoid** the cabin's motifs: no stucco, no green porch posts, no strip of high windows, no rooftop turbine vent, no beacon mast.
+- **Footprint** 192 × 128; the image may overhang up and to the right. **Aspect** 3:2.
+
+#### R8. Sun-Dome greenhouse
+- **Subject:** a **glass geodesic dome** (triangular panes in a brass or oxidized-steel frame) on a low sandstone ring wall, packed with desert sage and tomato vines. The **door faces right (east)**, on the visible side, because the player approaches from the east. A small vent fan and water tank.
+- **Footprint** 144 × 144; the dome is roughly as tall as it is wide. **Aspect** 1:1.
+
+#### R9. Standing Wave mast, in layers
+The mast changes in play: the player chooses a pennant colour (rust, sage or gold) and later installs an upgrade dish. Deliver **five images on identical canvases** (same size, same framing), so they stack:
+- mast, basic: a lattice radio mast on a sandstone footing with a small equipment box, about 128 tall on an 80 × 80 base;
+- mast, upgraded: the same mast with a mid-mast dish added and nothing else changed;
+- pennant rust (#AD5035), pennant sage (#6E856B), pennant gold (#D6A050): only the pennant, flying from the masthead, on otherwise transparent canvases.
+
+**Aspect** 2:3.
+
+#### R10. Sandstone outcrops (two)
+- **Subject:** two low, layered red-sandstone outcrops, different shapes, with a little grass at the base. Like the kit's `sandstone-formation`, but **without its white edge line or a baked dirt patch**.
+- **Footprints** 96 × 64 and 112 × 64; about 50 tall. **Aspect** 3:2 each.
+
+#### R11. Ranch boundary
+The ranch is enclosed on all four sides. Deliver a **post-and-rail timber fence** in pieces that repeat seamlessly:
+- a horizontal run, 64 wide, which must tile left to right;
+- a vertical run (seen end-on, receding up the screen), 64 long;
+- a corner post.
+
+Same timber as the kit `fence-horizontal`, with **no ground patch, grass or shadow**.
+
+#### R12. Desert plants and ground
+- **Plants:** three Joshua-tree variations (about 44 × 52), two barrel cacti (about 24 × 30), two sagebrush clumps (about 32 × 20).
+- **Ground:** one **seamlessly tiling** dry red-dirt ground texture, 256 × 256, low contrast and almost flat, so the art stays readable on top of it. One seamlessly tiling packed-dirt **path** texture, 128 × 128. Both are flat, seen from directly above, with no shadows, objects or lighting direction.
 
 ## How to keep the set consistent
 - Generate the whole set in **one session**, with the same reference images attached and the same style block. If the tool supports it, reuse the seed or a saved style reference.

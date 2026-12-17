@@ -16,6 +16,7 @@ import {
   WorldMapDefinitionSchema,
   actorDepth,
   buildRenderPlan,
+  evaluateCondition,
   collidersAt,
   createWorldGeometryQueries,
   depthFor,
@@ -415,7 +416,9 @@ describe('artwork replacement demonstration (ranch workshop, geometry kit)', () 
   it('uses replacement art with different visual dimensions', () => {
     const before = visualRect(workshop(original).position, workshop(original).visuals[0]!);
     const after = visualRect(workshop(preview).position, workshop(preview).visuals[0]!);
-    expect(before).toEqual({ x: 224, y: 704, width: 192, height: 128 });
+    // Since GUG-037 the canonical workshop is itself production art (R7), drawn larger than its
+    // 192 x 128 footprint; the kit preview still swaps in art of different dimensions.
+    expect([before.width, before.height]).toEqual([230, 110]);
     expect(after.width).toBeGreaterThan(before.width);
     expect(after.y).toBeLessThan(before.y); // roof overhang extends beyond the footprint
   });
@@ -444,5 +447,68 @@ describe('artwork replacement demonstration (ranch workshop, geometry kit)', () 
         expect(ASSETS.get(asset.id)?.hasFallback).toBe(true);
       }
     }
+  });
+});
+
+// ---------- GUG-037: state-selected visual layers ----------
+
+describe('visibleWhen on visuals (GUG-037)', () => {
+  const layered: WorldObjectInput = {
+    ...box,
+    visuals: [
+      { assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'upgrade-installed', equals: false } },
+      { assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'pennant', equals: 'sage' } },
+    ],
+  };
+
+  it('carries the condition into the render plan and binds its state key, so changes repaint', () => {
+    const plan = buildRenderPlan(parse(mapInput([layered])), []);
+    const visuals = plan.filter((i) => i.kind === 'visual');
+    expect(visuals.map((v) => v.visibleWhen)).toEqual([
+      { key: 'upgrade-installed', equals: false },
+      { key: 'pennant', equals: 'sage' },
+    ]);
+    expect(visuals[0]!.bindings).toEqual([{ key: 'upgrade-installed' }]);
+    expect(visuals[1]!.bindings).toEqual([{ key: 'pennant' }]);
+  });
+
+  it('rejects unknown keys and impossible values', () => {
+    const bad: WorldObjectInput = {
+      ...box,
+      visuals: [{ assetId: 'placeholder.structure', displaySize: { width: 100, height: 60 }, visibleWhen: { key: 'pennant', equals: 'plaid' } }],
+    };
+    expect(reasons(mapInput([bad])).some((r) => r.includes('visibleWhen'))).toBe(true);
+  });
+
+  it('shows exactly one mast and one pennant on the ranch for every state', () => {
+    const plan = buildRenderPlan(WORLD_MAPS.ranch, []).filter((i) => i.kind === 'visual' && i.objectId === 'ranch-antenna');
+    for (const upgraded of [false, true]) {
+      for (const pennant of ['rust', 'sage', 'gold'] as const) {
+        const state = { ...createInitialState(), upgradeInstalled: upgraded, pennant };
+        const shown = plan.filter((i) => i.kind === 'visual' && (!i.visibleWhen || evaluateCondition(state, i.visibleWhen)));
+        expect(shown.map((i) => (i.kind === 'visual' ? i.assetId : '')).sort()).toEqual(
+          [upgraded ? 'art.mast-upgraded' : 'art.mast-basic', `art.pennant-${pennant}`].sort(),
+        );
+      }
+    }
+  });
+});
+
+describe('terrain textures (GUG-037)', () => {
+  const terrain = (assetId: string) => ({
+    palette: { ground: '#000000', groundAlt: '#000000', path: '#000000', cliff: '#000000', accent: '#000000' },
+    paths: [],
+    pathTexture: { assetId, tileSize: 256 },
+  });
+
+  it('accepts a registered texture and defaults its opacity to 1', () => {
+    expect(reasons(mapInput([box], { terrain: terrain('art.path-dirt') }))).toEqual([]);
+    expect(parse(mapInput([box], { terrain: terrain('art.path-dirt') })).terrain.pathTexture?.opacity).toBe(1);
+  });
+
+  it('rejects an unknown texture', () => {
+    expect(reasons(mapInput([box], { terrain: terrain('art.nope') })).some((r) => r.includes('terrain.pathTexture'))).toBe(true);
+    const ground = { ...terrain('art.path-dirt'), groundTexture: { assetId: 'art.nope', tileSize: 256 } };
+    expect(reasons(mapInput([box], { terrain: ground })).some((r) => r.includes('terrain.groundTexture'))).toBe(true);
   });
 });

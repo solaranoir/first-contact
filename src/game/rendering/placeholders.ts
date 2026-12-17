@@ -148,6 +148,8 @@ export const PAINTERS: Record<PainterId, Painter> = {
       g.lineStyle(2, 0xeadcc3, 0.85);
       g.strokeRoundedRect(r.x, r.y, r.width, r.height, 8);
     }),
+  // Overlay layers (e.g. a pennant) whose base layer's fallback already paints them.
+  blank: (scene, r) => scene.add.zone(r.x, r.y, r.width, r.height).setOrigin(0, 0),
   'debug-missing': (scene, r) =>
     graphics(scene, (g) => {
       g.lineStyle(2, 0xeadcc3, 0.9);
@@ -165,17 +167,21 @@ export function paintTerrain(
   width: number,
   height: number,
   tileSize: number,
+  /** A ground texture will be drawn over the fill (GUG-037): skip the tile grain. */
+  textured = false,
 ): Phaser.GameObjects.Graphics {
   return graphics(scene, (g) => {
     g.fillStyle(hex(terrain.palette.ground), 1);
     g.fillRect(0, 0, width, height);
-    g.fillStyle(hex(terrain.palette.groundAlt), 0.45);
-    const cols = Math.ceil(width / tileSize);
-    const rows = Math.ceil(height / tileSize);
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        if ((row * 7 + col * 13) % 5 === 0) {
-          g.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
+    if (!textured) {
+      g.fillStyle(hex(terrain.palette.groundAlt), 0.45);
+      const cols = Math.ceil(width / tileSize);
+      const rows = Math.ceil(height / tileSize);
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if ((row * 7 + col * 13) % 5 === 0) {
+            g.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
+          }
         }
       }
     }

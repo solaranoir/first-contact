@@ -75,6 +75,11 @@ export const VisualDefinitionSchema = z.object({
   flipX: z.boolean().default(false),
   opacity: z.number().min(0).max(1).default(1),
   variantId: z.string().min(1).optional(),
+  /**
+   * GUG-037: drawn only while the condition holds, e.g. one layer per pennant colour. The renderer
+   * repaints when the condition's state changes. Never affects geometry or interaction.
+   */
+  visibleWhen: StateConditionSchema.optional(),
   /** Overrides the object's render layer for this visual, e.g. a ground shadow. */
   layer: RenderLayerSchema.optional(),
   /** Added to the sort value (world units for world-object, ordering offset for other layers). */
@@ -191,6 +196,12 @@ export const TransitionDefinitionSchema = z.object({
 });
 export type TransitionDefinition = z.infer<typeof TransitionDefinitionSchema>;
 
+const TerrainTextureSchema = z.object({
+  assetId: z.string(),
+  tileSize: z.number().positive(),
+  opacity: z.number().min(0).max(1).default(1),
+});
+
 export const TerrainDefinitionSchema = z.object({
   palette: z.object({
     ground: z.string(),
@@ -200,6 +211,13 @@ export const TerrainDefinitionSchema = z.object({
     accent: z.string(),
   }),
   paths: z.array(WorldRectSchema),
+  /**
+   * GUG-037: a seamless image drawn inside the path shapes, over the flat path colour (which
+   * stays as its fallback). tileSize is the world size of one repeat. Visual only.
+   */
+  pathTexture: TerrainTextureSchema.optional(),
+  /** GUG-037: the same for the whole ground, under the paths; replaces the tile grain when drawn. */
+  groundTexture: TerrainTextureSchema.optional(),
 });
 export type TerrainDefinition = z.infer<typeof TerrainDefinitionSchema>;
 

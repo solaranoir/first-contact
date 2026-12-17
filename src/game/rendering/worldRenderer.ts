@@ -4,6 +4,7 @@ import { TILE_SIZE, type GameState } from '../../domain/index.ts';
 import {
   LAYER_BASE,
   buildRenderPlan,
+  evaluateCondition,
   occluderTargetOpacity,
   readWorldState,
   stateRefKey,
@@ -41,6 +42,8 @@ export class WorldRenderer {
   private readonly live: LiveItem[] = [];
   private readonly rings = new Map<string, Phaser.GameObjects.Arc>();
   private terrain: Phaser.GameObjects.Graphics | null = null;
+  /** Ground and path textures painted into one canvas, and its texture key (GUG-037). */
+  private terrainFill: { image: Phaser.GameObjects.Image; key: string } | null = null;
   private readonly extraRegistry: ReadonlyMap<string, AssetDefinition>;
 
   constructor(
@@ -56,9 +59,10 @@ export class WorldRenderer {
   }
 
   build(state: GameState): void {
-    this.terrain = paintTerrain(this.scene, this.map.terrain, this.map.bounds.width, this.map.bounds.height, TILE_SIZE).setDepth(
-      LAYER_BASE.terrain,
-    );
+    const { width, height } = this.map.bounds;
+    const textured = this.terrainTexture('groundTexture') !== null;
+    this.terrain = paintTerrain(this.scene, this.map.terrain, width, height, TILE_SIZE, textured).setDepth(LAYER_BASE.terrain);
+    this.paintTerrainTextures();
     for (const item of this.plan) {
       const signature = this.signature(item, state);
       this.live.push({ item, signature, objects: this.instantiate(item, state) });
@@ -97,7 +101,7 @@ export class WorldRenderer {
 
   /** Number of live display objects (for cleanup diagnostics). */
   get displayObjectCount(): number {
-    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0);
+    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0) + (this.terrainFill ? 1 : 0);
   }
 
   destroy(): void {
@@ -106,6 +110,72 @@ export class WorldRenderer {
     this.rings.clear();
     this.terrain?.destroy();
     this.terrain = null;
+    if (this.terrainFill) {
+      this.terrainFill.image.destroy();
+      this.scene.textures.remove(this.terrainFill.key);
+    }
+    this.terrainFill = null;
+  }
+
+  /** A terrain texture is defined and loaded; otherwise its flat fallback colour stays. */
+  private terrainTexture(field: 'groundTexture' | 'pathTexture') {
+    const spec = this.map.terrain[field];
+    return spec && this.scene.textures.exists(spec.assetId) ? spec : null;
+  }
+
+  /**
+   * Paints the ground texture over the whole map and the path texture inside the path shapes,
+   * over the flat colours (their fallbacks). Painted once into a canvas: the canvas renderer's
+   * geometry masks keep only one shape, and a single clipped fill avoids darker seams where
+   * path shapes overlap. The ground is cleared under the paths so it doesn't tint them.
+   */
+  private paintTerrainTextures(): void {
+    const ground = this.terrainTexture('groundTexture');
+    const path = this.terrainTexture('pathTexture');
+    if (!ground && !path) return;
+    const { width, height } = this.map.bounds;
+    const key = `terrain-fill:${this.map.id}`;
+    if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
+    const canvas = this.scene.textures.createCanvas(key, width, height);
+    if (!canvas) return;
+    const ctx = canvas.context;
+    const pattern = (assetId: string, size: number) => {
+      const tile = document.createElement('canvas');
+      tile.width = size;
+      tile.height = size;
+      tile.getContext('2d')?.drawImage(this.scene.textures.get(assetId).getSourceImage() as CanvasImageSource, 0, 0, size, size);
+      return ctx.createPattern(tile, 'repeat');
+    };
+    const pathShape = () => {
+      ctx.beginPath();
+      for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
+    };
+    if (ground) {
+      const fill = pattern(ground.assetId, ground.tileSize);
+      if (fill) {
+        ctx.globalAlpha = ground.opacity;
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'destination-out';
+        pathShape();
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    if (path) {
+      const fill = pattern(path.assetId, path.tileSize);
+      if (fill) {
+        ctx.globalAlpha = path.opacity;
+        ctx.fillStyle = fill;
+        pathShape();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    canvas.refresh();
+    const image = this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(LAYER_BASE.terrain + 0.5);
+    this.terrainFill = { image, key };
   }
 
   private stateFor(bindings: readonly StateRef[], state: GameState): Record<string, boolean | string> {
@@ -152,6 +222,7 @@ export class WorldRenderer {
       case 'visual': {
         const obj = this.paintAsset(item.assetId, item.rect, ctx) as Phaser.GameObjects.Image;
         obj.setDepth(item.depth).setAlpha(item.opacity);
+        if (item.visibleWhen && !evaluateCondition(state, item.visibleWhen)) obj.setVisible(false);
         if (item.flipX && 'setFlipX' in obj) obj.setFlipX(true);
         return [obj];
       }

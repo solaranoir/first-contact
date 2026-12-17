@@ -62,6 +62,13 @@ export function validateWorldMap(
   const geometry = resolveWorldGeometry(map, null); // conditional colliders treated as solid
   const { width: W, height: H } = map.bounds;
 
+  for (const field of ['groundTexture', 'pathTexture'] as const) {
+    const texture = map.terrain[field];
+    if (texture && !ctx.assets.get(texture.assetId)) {
+      push({ component: `terrain.${field}`, ref: texture.assetId, reason: 'unknown asset id (not in asset registry)' });
+    }
+  }
+
   // Unique object IDs within the map, unique shape / anchor / occlusion IDs within an object.
   const seen = new Set<string>();
   for (const obj of map.objects) {
@@ -89,6 +96,12 @@ export function validateWorldMap(
         const problem = checkStateCondition(c.activeWhen);
         if (problem) push({ objectId: obj.id, component: `colliders[${i}].activeWhen`, ref: c.id, reason: problem });
       }
+    });
+
+    obj.visuals.forEach((v, i) => {
+      if (!v.visibleWhen) return;
+      const problem = checkStateCondition(v.visibleWhen);
+      if (problem) push({ objectId: obj.id, component: `visuals[${i}].visibleWhen`, ref: v.assetId, reason: problem });
     });
 
     // Asset references and fallback policy.

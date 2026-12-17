@@ -1,3 +1,5 @@
+import { RANCH_ART_ASSETS } from './ranchArt.ts';
+
 /**
  * World asset registry (GUG-010 §7, §19). Content refers to assets only by stable ID.
  *
@@ -25,6 +27,7 @@ export const PAINTER_IDS = [
   'moon-window',
   'antenna-mast',
   'trailhead-gate',
+  'blank',
   'debug-missing',
 ] as const;
 export type PainterId = (typeof PAINTER_IDS)[number];
@@ -79,10 +82,13 @@ export const PLACEHOLDER_ASSETS: readonly AssetDefinition[] = [
   procedural('placeholder.moon-window', 'moon-window', 'Observatory desert-moon window.'),
   procedural('placeholder.antenna-mast', 'antenna-mast', 'Standing Wave mast; pennant colour and upgraded dish from state.'),
   procedural('placeholder.trailhead-gate', 'trailhead-gate', 'Observatory trailhead marker; sage when unlocked, rust when locked.'),
+  procedural('placeholder.blank', 'blank', 'Draws nothing: fallback for overlay layers whose base fallback already paints them.'),
   procedural('placeholder.missing', 'debug-missing', 'Hatched box drawn when an asset ID cannot be resolved (development diagnostic).'),
 ];
 
-export const ASSET_REGISTRY: ReadonlyMap<string, AssetDefinition> = new Map(PLACEHOLDER_ASSETS.map((a) => [a.id, a]));
+export const ASSET_REGISTRY: ReadonlyMap<string, AssetDefinition> = new Map(
+  [...PLACEHOLDER_ASSETS, ...RANCH_ART_ASSETS].map((a) => [a.id, a]),
+);
 
 /** Builds the validator's asset view: an asset has a fallback if it is procedural or its fallback is. */
 export function assetValidationView(
