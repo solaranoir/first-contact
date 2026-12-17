@@ -12,7 +12,7 @@ const provenance = {
   creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
   date: '2026-12-17',
   licenseOrUsageRights: 'Commissioned for this project by the repository owner',
-  source: 'docs/design-bible/reference (approved R4–R9), prepared by scripts/prepare-ranch-art.mjs',
+  source: 'docs/design-bible/reference (approved R4–R10), prepared by scripts/prepare-ranch-art.mjs',
 };
 
 const art = (
@@ -32,6 +32,8 @@ const art = (
 });
 
 export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
+  art('outcrop-low', 'placeholder.mesa', 216, 84, 'Low layered sandstone outcrop (R10).'),
+  art('outcrop-tall', 'placeholder.mesa', 264, 148, 'Taller stepped sandstone outcrop (R10).'),
   art('mast-basic', 'placeholder.antenna-mast', 180, 332, 'Standing Wave mast before the upgrade (R9).'),
   art('mast-upgraded', 'placeholder.antenna-mast', 180, 332, 'Standing Wave mast with the upgrade dish; registered to the basic mast (R9).'),
   // The fallback mast already paints the pennant from state, so pennant layers fall back to nothing.

@@ -4,6 +4,8 @@ import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
 import lampPost from '../../assets/art/ranch/lamp-post.png?url';
 import mastBasic from '../../assets/art/ranch/mast-basic.png?url';
 import mastUpgraded from '../../assets/art/ranch/mast-upgraded.png?url';
+import outcropLow from '../../assets/art/ranch/outcrop-low.png?url';
+import outcropTall from '../../assets/art/ranch/outcrop-tall.png?url';
 import pennantGold from '../../assets/art/ranch/pennant-gold.png?url';
 import pennantRust from '../../assets/art/ranch/pennant-rust.png?url';
 import pennantSage from '../../assets/art/ranch/pennant-sage.png?url';
@@ -23,6 +25,8 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.workshop': workshop,
   'art.greenhouse': greenhouse,
   'art.mast-basic': mastBasic,
+  'art.outcrop-low': outcropLow,
+  'art.outcrop-tall': outcropTall,
   'art.mast-upgraded': mastUpgraded,
   'art.pennant-rust': pennantRust,
   'art.pennant-sage': pennantSage,

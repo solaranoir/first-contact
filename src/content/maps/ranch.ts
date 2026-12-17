@@ -175,7 +175,8 @@ export const RANCH_MAP = {
       id: 'ranch-rock-ne',
       position: { x: 1008, y: 208 },
       visuals: [
-        { assetId: 'placeholder.mesa', displaySize: { width: 96, height: 64 } },
+        // GUG-037 (R10): the low outcrop, 108 wide over the 96-wide footprint.
+        { assetId: 'art.outcrop-low', displaySize: { width: 108, height: 42 }, origin: { x: 0.5, y: 0.976 } },
       ],
       colliders: [{ id: 'ranch-rock-ne', kind: 'rectangle', offset: { x: -48, y: -64 }, width: 96, height: 64 }],
     },
@@ -183,7 +184,8 @@ export const RANCH_MAP = {
       id: 'ranch-rock-se',
       position: { x: 920, y: 816 },
       visuals: [
-        { assetId: 'placeholder.mesa', displaySize: { width: 112, height: 64 } },
+        // GUG-037 (R10): the tall outcrop, 132 wide over the 112-wide footprint.
+        { assetId: 'art.outcrop-tall', displaySize: { width: 132, height: 74 }, origin: { x: 0.5, y: 0.973 } },
       ],
       colliders: [{ id: 'ranch-rock-se', kind: 'rectangle', offset: { x: -56, y: -64 }, width: 112, height: 64 }],
     },

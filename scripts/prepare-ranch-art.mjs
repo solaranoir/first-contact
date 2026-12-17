@@ -24,6 +24,9 @@ const OUT = 'src/assets/art/ranch';
 const MAST_CROP = [60, 100, 480, 890];
 const MAST_SIZE = [180, 332];
 export const RANCH_ART = [
+  // One file, two outcrops, cropped at a shared 0.142 units per pixel.
+  { out: 'outcrop-low', src: 'r10-sandstone-outcrops', crop: [124, 256, 760, 296], size: [216, 84] },
+  { out: 'outcrop-tall', src: 'r10-sandstone-outcrops', crop: [46, 704, 926, 524], size: [264, 148] },
   { out: 'mast-basic', src: 'r9-mast-basic', crop: MAST_CROP, size: MAST_SIZE },
   {
     out: 'mast-upgraded',
