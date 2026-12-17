@@ -44,74 +44,119 @@ function prop(
   };
 }
 
-/** V2 environmental dressing organised by functional district & natural desert clusters. */
-const RANCH_V2_DRESSING: WorldObjectInput[] = [
-  // ── 1. CENTRAL COURTYARD (gathering point, Scout's bowl, bench, warm lantern) ──
-  prop('ranch-courtyard-bench', 548, 480, 'art.kit-bench', 76, 25),
-  prop('ranch-scout-bowl', 534, 526, 'art.kit-scout-bowl', 44, 22),
-  prop('ranch-courtyard-lantern', 676, 498, 'art.kit-courtyard-lantern', 24, 33),
-  prop('ranch-courtyard-patch', 654, 578, 'art.kit-ground-patch-a', 62, 18, { layer: 'ground-detail', originY: 0.5 }),
+/** V3 environmental storytelling & terrain variation organized by functional district and natural desert pockets. */
+const RANCH_V3_DRESSING: WorldObjectInput[] = [
+  // ── 1. SUBTLE TERRAIN VARIATION DECALS (windblown sand, gravel scatter, boot footprint trails) ──
+  // Open desert windblown sand ripples (low opacity so they blend naturally into the sand base)
+  prop('ranch-sand-nw', 392, 166, 'art.v3-sand-a', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.48 }),
+  prop('ranch-sand-ne', 874, 176, 'art.v3-sand-b', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.46 }),
+  prop('ranch-sand-e', 1118, 356, 'art.v3-sand-c', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.46 }),
+  prop('ranch-sand-w', 116, 368, 'art.v3-sand-b', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.45, flipX: true }),
+  prop('ranch-sand-se', 824, 774, 'art.v3-sand-a', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.44 }),
+  prop('ranch-sand-sw', 488, 868, 'art.v3-sand-c', 96, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.42 }),
+  // Irregular desert gravel pockets near outcrops and yard transitions
+  prop('ranch-gravel-nw', 148, 314, 'art.v3-gravel-a', 48, 32, { layer: 'ground-detail', originY: 0.5, opacity: 0.62 }),
+  prop('ranch-gravel-ne', 976, 252, 'art.v3-gravel-b', 48, 32, { layer: 'ground-detail', originY: 0.5, opacity: 0.6 }),
+  prop('ranch-gravel-mid', 724, 566, 'art.v3-gravel-c', 48, 32, { layer: 'ground-detail', originY: 0.5, opacity: 0.54 }),
+  prop('ranch-gravel-se', 968, 760, 'art.v3-gravel-a', 48, 32, { layer: 'ground-detail', originY: 0.5, opacity: 0.58, flipX: true }),
+  prop('ranch-gravel-gate', 558, 858, 'art.v3-gravel-b', 48, 32, { layer: 'ground-detail', originY: 0.5, opacity: 0.56 }),
+  // Boot footprint trails along the gently curved arrival spine & garden path
+  prop('ranch-prints-gate', 628, 842, 'art.v3-footprints-a', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.72 }),
+  prop('ranch-prints-spine', 592, 622, 'art.v3-footprints-b', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.68 }),
+  prop('ranch-prints-porch', 614, 428, 'art.v3-footprints-c', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.64 }),
+  prop('ranch-prints-garden', 354, 498, 'art.v3-footprints-b', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.62, flipX: true }),
 
-  // ── 2. HOMESTEAD (cabin porch supplies, ironwood shade seating, wired solar array) ──
-  prop('ranch-porch-crates', 436, 288, 'art.kit-crates-pair', 46, 27),
-  prop('ranch-porch-table', 796, 326, 'art.kit-work-table', 62, 25),
-  prop('ranch-shade-bench', 852, 466, 'art.kit-bench', 76, 25),
-  prop('ranch-solar-cable', 794, 274, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
-  prop('ranch-solar-elec', 764, 266, 'art.kit-elec-box', 30, 48),
-  prop('ranch-porch-grass-w', 462, 314, 'art.kit-grass-tuft-a', 28, 23),
-  prop('ranch-porch-grass-e', 754, 314, 'art.kit-grass-tuft-b', 26, 27),
+  // ── 2. HOMESTEAD DOMESTIC YARD (cabin porch supplies, Scout's water bowl, wired solar array) ──
+  prop('ranch-porch-crates', 442, 296, 'art.kit-crates-pair', 46, 27),
+  prop('ranch-scout-bowl', 746, 324, 'art.kit-scout-bowl', 44, 22),
+  prop('ranch-porch-table', 798, 324, 'art.kit-work-table', 62, 25),
+  prop('ranch-solar-cable', 814, 276, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-solar-conn', 782, 274, 'art.v3-conn-elec-a', 24, 10, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-solar-elec', 768, 268, 'art.kit-elec-box', 30, 48),
+  prop('ranch-porch-lantern', 678, 366, 'art.kit-courtyard-lantern', 24, 33),
+  prop('ranch-porch-grass-w', 462, 316, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-porch-grass-e', 724, 310, 'art.kit-grass-tuft-b', 26, 27),
 
-  // ── 3. RADIO YARD (cable runs from mast to cabin, equipment boxes, test bench, reels) ──
-  prop('ranch-radio-cable-1', 308, 262, 'art.kit-cable-run-a', 96, 22, { layer: 'ground-detail', originY: 0.5 }),
-  prop('ranch-radio-cable-2', 394, 276, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
-  prop('ranch-radio-cable-3', 466, 294, 'art.kit-cable-run-corner', 104, 27, { layer: 'ground-detail', originY: 0.5 }),
-  prop('ranch-radio-elec', 178, 262, 'art.kit-elec-box', 30, 48),
-  prop('ranch-radio-sensor', 162, 206, 'art.kit-sensor-post', 24, 58),
-  prop('ranch-radio-dish', 332, 178, 'art.kit-ground-dish', 38, 58),
-  prop('ranch-radio-bench', 348, 232, 'art.kit-radio-bench', 62, 39),
-  prop('ranch-radio-reel', 290, 296, 'art.kit-cable-reel-a', 44, 34),
-  prop('ranch-radio-coil', 252, 310, 'art.kit-cable-coil', 34, 20, { layer: 'ground-detail', originY: 0.65 }),
+  // ── 3. IRONWOOD SHADED RESTING NOOK (quiet seat tucked deep under canopy, separate from flight ops) ──
+  prop('ranch-shade-bench', 864, 448, 'art.kit-bench', 76, 25),
+  prop('ranch-shade-lantern', 812, 452, 'art.kit-courtyard-lantern', 24, 33),
+  prop('ranch-shade-grass-w', 824, 466, 'art.kit-grass-tuft-a', 28, 23),
+  prop('ranch-shade-grass-e', 926, 456, 'art.kit-grass-tuft-b', 26, 27),
 
-  // ── 4. GROWING YARD (tomatoes, greens, sage & succulent beds, water storage, tools) ──
-  prop('ranch-bed-tomatoes', 142, 628, 'art.kit-bed-tomatoes', 72, 35),
-  prop('ranch-bed-greens', 220, 654, 'art.kit-bed-greens', 68, 34),
-  prop('ranch-bed-sage', 144, 412, 'art.kit-bed-sage', 62, 37),
-  prop('ranch-bed-succulents', 226, 404, 'art.kit-bed-succulents', 64, 30),
-  prop('ranch-garden-barrels', 108, 566, 'art.kit-fuel-barrels', 52, 34),
-  prop('ranch-garden-tools', 284, 548, 'art.kit-toolbox-open', 30, 21),
-  prop('ranch-garden-grass-1', 106, 636, 'art.kit-grass-tuft-a', 28, 23),
-  prop('ranch-garden-grass-2', 268, 656, 'art.kit-grass-tuft-b', 26, 27),
+  // ── 4. CONSOLIDATED RADIO YARD (equipment clustered at mast; unbroken cables terminating at endpoints) ──
+  prop('ranch-radio-conn-mast', 208, 268, 'art.v3-conn-elec-elbow', 20, 14, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-cable-1', 264, 270, 'art.kit-cable-run-a', 96, 22, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-cable-2', 342, 276, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-cable-3', 416, 286, 'art.kit-cable-run-corner', 104, 27, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-conn-cabin', 446, 290, 'art.v3-conn-elec-a', 24, 10, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-radio-elec', 192, 266, 'art.kit-elec-box', 30, 48),
+  prop('ranch-radio-sensor', 184, 214, 'art.kit-sensor-post', 24, 58),
+  prop('ranch-radio-dish', 292, 216, 'art.kit-ground-dish', 38, 58),
+  prop('ranch-radio-bench', 310, 248, 'art.kit-radio-bench', 62, 39),
+  prop('ranch-radio-reel', 266, 290, 'art.kit-cable-reel-a', 44, 34),
+  prop('ranch-radio-coil', 236, 294, 'art.kit-cable-coil', 34, 20, { layer: 'ground-detail', originY: 0.65 }),
 
-  // ── 5. MAINTENANCE YARD (crates, cable spools, tool chest, gas tanks, spare parts) ──
-  prop('ranch-maint-chest', 442, 720, 'art.kit-tool-chest', 48, 36),
-  prop('ranch-maint-rack', 208, 728, 'art.kit-storage-rack', 40, 40),
-  prop('ranch-maint-tanks', 204, 826, 'art.kit-gas-tanks', 32, 41),
-  prop('ranch-maint-spool', 466, 822, 'art.kit-cable-reel-spool', 54, 27),
-  prop('ranch-maint-parts', 396, 860, 'art.kit-parts-crate', 38, 29),
-  prop('ranch-maint-crates', 252, 864, 'art.kit-crates-stack', 52, 28),
-  prop('ranch-maint-cart', 332, 864, 'art.kit-service-cart', 42, 37),
-  prop('ranch-maint-box', 488, 782, 'art.kit-toolbox-closed', 32, 19),
+  // ── 5. SUN-DOME KITCHEN GARDEN (coherent 2x2 beds with narrow aisles, edging, and tank hose) ──
+  // Irrigation hose terminating at greenhouse water tank
+  prop('ranch-garden-hose-elbow', 116, 566, 'art.v3-conn-hose-elbow', 18, 14, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-garden-hose-end', 132, 578, 'art.v3-conn-hose-a', 24, 10, { layer: 'ground-detail', originY: 0.5 }),
+  // North stone border (leaving east entry aisle clear from greenhouse door)
+  prop('ranch-garden-edge-nw', 90, 594, 'art.v3-edge-stone-corner', 20, 16),
+  prop('ranch-garden-edge-n1', 124, 592, 'art.v3-edge-stone-straight', 36, 16),
+  prop('ranch-garden-edge-n2', 162, 592, 'art.v3-edge-stone-straight', 36, 16),
+  prop('ranch-garden-edge-n3', 194, 592, 'art.v3-edge-stone-single', 14, 14),
+  // Organized 2x2 raised planting beds with narrow central aisle
+  prop('ranch-bed-tomatoes', 134, 626, 'art.kit-bed-tomatoes', 72, 35),
+  prop('ranch-bed-sage', 218, 626, 'art.kit-bed-sage', 62, 37),
+  prop('ranch-bed-greens', 134, 670, 'art.kit-bed-greens', 68, 34),
+  prop('ranch-bed-succulents', 218, 670, 'art.kit-bed-succulents', 64, 30),
+  // South timber border & east stone accent framing the enclosed kitchen garden
+  prop('ranch-garden-edge-sw', 90, 684, 'art.v3-edge-wood-corner', 20, 16),
+  prop('ranch-garden-edge-s1', 124, 686, 'art.v3-edge-wood-straight', 36, 14),
+  prop('ranch-garden-edge-s2', 166, 686, 'art.v3-edge-wood-straight', 36, 14),
+  prop('ranch-garden-edge-s3', 208, 686, 'art.v3-edge-wood-straight', 36, 14),
+  prop('ranch-garden-edge-se', 252, 684, 'art.v3-edge-wood-post', 12, 16),
+  prop('ranch-garden-edge-e1', 260, 628, 'art.v3-edge-stone-single', 14, 14),
+  prop('ranch-garden-edge-e2', 260, 658, 'art.v3-edge-stone-single', 14, 14),
+  // Garden water barrels & hand tools tucked beside greenhouse
+  prop('ranch-garden-barrels', 96, 548, 'art.kit-fuel-barrels', 52, 34),
+  prop('ranch-garden-tools', 274, 568, 'art.kit-toolbox-open', 30, 21),
+  prop('ranch-garden-grass-1', 86, 644, 'art.kit-grass-tuft-a', 28, 23),
 
-  // ── 6. FLIGHT OPERATIONS (landing lights, windsock, weather post, cargo, fuel barrels) ──
-  prop('ranch-pad-light-nw', 880, 536, 'art.kit-light-beacon', 26, 33),
-  prop('ranch-pad-light-ne', 1178, 536, 'art.kit-light-beacon', 26, 33),
-  prop('ranch-pad-light-sw', 884, 650, 'art.kit-light-dome', 26, 13, { layer: 'ground-detail', originY: 0.6 }),
-  prop('ranch-pad-light-se', 1174, 650, 'art.kit-light-dome', 26, 13, { layer: 'ground-detail', originY: 0.6 }),
-  prop('ranch-pad-light-ramp', 954, 646, 'art.kit-light-amber', 24, 18),
-  prop('ranch-windsock', 1172, 466, 'art.kit-windsock', 42, 59),
-  prop('ranch-weather-post', 1120, 452, 'art.kit-weather-post', 30, 46),
-  prop('ranch-flight-cargo', 922, 678, 'art.kit-crates-tarp', 54, 33),
-  prop('ranch-flight-barrels', 1126, 682, 'art.kit-fuel-barrels', 52, 34),
-  prop('ranch-flight-jerry', 1176, 672, 'art.kit-crates-tall', 40, 27),
-  prop('ranch-flight-reel', 886, 604, 'art.kit-cable-reel-b', 44, 34),
+  // ── 6. WORKSHOP MAINTENANCE APRON (worn ground decal + tightly grouped repair equipment) ──
+  prop('ranch-workshop-apron', 448, 804, 'art.v3-workshop-apron', 160, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.88 }),
+  prop('ranch-maint-rack', 216, 822, 'art.kit-storage-rack', 40, 40),
+  prop('ranch-maint-tanks', 254, 846, 'art.kit-gas-tanks', 32, 41),
+  prop('ranch-maint-crates', 320, 852, 'art.kit-crates-stack', 52, 28),
+  prop('ranch-maint-parts', 386, 848, 'art.kit-parts-crate', 38, 29),
+  prop('ranch-maint-chest', 442, 774, 'art.kit-tool-chest', 48, 36),
+  prop('ranch-maint-cart', 486, 796, 'art.kit-service-cart', 42, 37),
+  prop('ranch-maint-spool', 444, 834, 'art.kit-cable-reel-spool', 54, 27),
+  prop('ranch-maint-box', 490, 828, 'art.kit-toolbox-closed', 32, 19),
 
-  // ── 7. SOUTHERN ARRIVAL GATE & WEATHERED RANCH SIGN ──
+  // ── 7. WAYFARER FLIGHT OPERATIONS (clear pad perimeter, balanced guidance lights, designated loading zone) ──
+  prop('ranch-pad-light-nw', 872, 536, 'art.kit-light-beacon', 26, 33),
+  prop('ranch-pad-light-n', 1026, 518, 'art.kit-light-dome', 26, 13, { layer: 'ground-detail', originY: 0.6 }),
+  prop('ranch-pad-light-ne', 1184, 536, 'art.kit-light-beacon', 26, 33),
+  prop('ranch-pad-light-sw', 876, 646, 'art.kit-light-amber', 24, 18),
+  prop('ranch-pad-light-ramp', 964, 658, 'art.kit-light-amber', 24, 18),
+  prop('ranch-pad-light-se', 1176, 646, 'art.kit-light-amber', 24, 18),
+  prop('ranch-windsock', 1182, 466, 'art.kit-windsock', 42, 59),
+  prop('ranch-weather-post', 1134, 456, 'art.kit-weather-post', 30, 46),
+  // Designated cargo loading area outside the southern pad perimeter
+  prop('ranch-flight-conn', 1004, 710, 'art.v3-conn-elec-a', 24, 10, { layer: 'ground-detail', originY: 0.5 }),
+  prop('ranch-flight-reel', 1026, 714, 'art.kit-cable-reel-b', 44, 34),
+  prop('ranch-flight-cargo', 1076, 708, 'art.kit-crates-tarp', 54, 33),
+  prop('ranch-flight-barrels', 1132, 710, 'art.kit-fuel-barrels', 52, 34),
+  prop('ranch-flight-jerry', 1176, 702, 'art.kit-crates-tall', 40, 27),
+
+  // ── 8. SOUTHERN ARRIVAL GATE & WEATHERED RANCH SIGN ──
   prop('ranch-entrance-gate', 622, 922, 'art.kit-ranch-gate', 196, 72, { originY: 0.92 }),
-  prop('ranch-entrance-sign', 762, 888, 'art.kit-ranch-sign', 118, 53),
-  prop('ranch-gate-rock-w', 514, 896, 'art.kit-rock-agave', 48, 27),
-  prop('ranch-gate-grass-e', 704, 896, 'art.kit-grass-wide', 42, 27),
+  prop('ranch-entrance-sign', 756, 892, 'art.kit-ranch-sign', 118, 53),
+  prop('ranch-gate-rock-w', 512, 900, 'art.kit-rock-agave', 48, 27),
+  prop('ranch-gate-grass-e', 706, 900, 'art.kit-grass-wide', 42, 27),
 
-  // ── 8. NATURAL DESERT CLUSTERS (grouped pockets with open breathing room between them) ──
+  // ── 9. NATURAL DESERT CLUSTERS (irregular pockets with open negative space between them) ──
   // NW Mesa Pocket
   prop('ranch-nw-rock', 112, 166, 'art.kit-rock-scatter-b', 58, 28),
   prop('ranch-nw-shrub', 94, 212, 'art.kit-desert-shrub-b', 34, 35),
@@ -126,7 +171,7 @@ const RANCH_V2_DRESSING: WorldObjectInput[] = [
   prop('ranch-sw-rock', 112, 838, 'art.kit-rock-scatter-c', 52, 30),
   prop('ranch-sw-shrub', 162, 858, 'art.kit-desert-shrub-a', 44, 39),
   prop('ranch-sw-grass', 142, 790, 'art.kit-grass-wide', 42, 27),
-  // SE Tall-Outcrop Pocket (framing ranch-rock-se)
+  // SE Tall-Outcrop Pocket (modeled as signature desert cluster around ranch-rock-se)
   prop('ranch-se-rock-2', 996, 834, 'art.kit-rock-scatter-b', 58, 28, { flipX: true }),
   prop('ranch-se-agave', 874, 836, 'art.kit-rock-agave', 48, 27),
   prop('ranch-se-grass-1', 946, 846, 'art.kit-grass-wide', 42, 27),
@@ -139,88 +184,76 @@ export const RANCH_MAP = {
   name: 'Standing Wave Ranch',
   regionLabel: 'Standing Wave Territory · Homestead',
   ambientDescription:
-    'A lived-in desert homestead arranged around a cozy worn-dirt courtyard with Scout’s water bowl, connecting organic footpaths to the radio cabin porch, northwest radio yard, west growing yard, southwest maintenance workshop, east Wayfarer flight pad, and southern timber arrival gate.',
+    'A lived-in desert homestead connected by a natural hierarchy of boot-worn trails: a primary spine from the southern arrival gate to the cabin porch and Scout’s water bowl, a direct kitchen-garden path to the Sun-Dome greenhouse, a cable-lined service track to the consolidated radio yard, and a workshop-to-Wayfarer equipment route.',
   // Bounds and default spawn are owned by the domain (single source of truth).
   bounds: { width: GEO.widthPx, height: GEO.heightPx },
   spawns: [{ id: 'default', purpose: 'default', position: GEO.spawn }],
   terrain: {
-    palette: { ground: '#D8B98E', groundAlt: '#CCA97C', path: '#C08A5E', cliff: '#8C442E', accent: '#929F87' },
-    // Fallback rectangles kept compact; V2 organicPaths takes visual precedence on ranch.
+    palette: { ground: '#D8B98E', groundAlt: '#CCA97C', path: '#B89068', cliff: '#8C442E', accent: '#929F87' },
+    // Fallback rectangles kept compact; V3 organicPaths takes visual precedence on ranch.
     paths: [
       { x: 528, y: 484, width: 160, height: 112 },
     ],
     organicPaths: [
-      // Cozy central ranch courtyard & porch apron
-      { kind: 'courtyard', x: 608, y: 534, rx: 86, ry: 58, rotation: -0.06 },
-      { kind: 'courtyard', x: 610, y: 326, rx: 108, ry: 34, rotation: 0 },
-      // Primary footpath: Courtyard -> Cabin Porch (Radio & Locker)
+      // Primary Spine: Southern Ranch Gate -> Ranch Cabin Porch (gentle hand-worn S-curve)
       {
         kind: 'spline',
-        width: 68,
+        width: 58,
         points: [
-          { x: 608, y: 524 },
-          { x: 602, y: 432 },
-          { x: 612, y: 332 },
+          { x: 622, y: 912 },
+          { x: 636, y: 804 },
+          { x: 604, y: 696 },
+          { x: 586, y: 568 },
+          { x: 620, y: 442 },
+          { x: 608, y: 326 },
         ],
       },
-      // Primary footpath: Courtyard -> Wayfarer Boarding Ramp (gently skirts Ironwood tree)
-      {
-        kind: 'spline',
-        width: 66,
-        points: [
-          { x: 656, y: 542 },
-          { x: 760, y: 552 },
-          { x: 874, y: 586 },
-          { x: 998, y: 626 },
-        ],
-      },
-      // Primary footpath: Courtyard -> Frontier Workshop Maintenance Yard
-      {
-        kind: 'spline',
-        width: 62,
-        points: [
-          { x: 582, y: 562 },
-          { x: 534, y: 642 },
-          { x: 482, y: 726 },
-          { x: 452, y: 760 },
-        ],
-      },
-      // Primary arrival trail: Southern Ranch Gate -> Central Courtyard
-      {
-        kind: 'spline',
-        width: 66,
-        points: [
-          { x: 622, y: 906 },
-          { x: 618, y: 760 },
-          { x: 606, y: 648 },
-          { x: 608, y: 558 },
-        ],
-      },
-      // Secondary garden footpath: Courtyard -> Sun-Dome Greenhouse Door
+      // Cabin Porch Apron & Domestic Yard Stoop
+      { kind: 'courtyard', x: 608, y: 324, rx: 102, ry: 28, rotation: 0 },
+      { kind: 'courtyard', x: 742, y: 332, rx: 44, ry: 20, rotation: 0.08 },
+      // Secondary Equipment Route: Workshop Maintenance Apron -> Wayfarer Loading Zone & Boarding Ramp
       {
         kind: 'spline',
         width: 44,
         points: [
-          { x: 544, y: 538 },
-          { x: 422, y: 554 },
-          { x: 322, y: 584 },
-          { x: 248, y: 594 },
+          { x: 466, y: 774 },
+          { x: 562, y: 736 },
+          { x: 680, y: 694 },
+          { x: 810, y: 676 },
+          { x: 926, y: 656 },
+          { x: 1002, y: 628 },
         ],
       },
-      // Secondary utility footpath: Cabin Porch -> Standing Wave Radio Yard
+      // Modest worn turning patch where arrival spine meets workshop-to-pad route
+      { kind: 'courtyard', x: 610, y: 716, rx: 38, ry: 22, rotation: -0.14 },
+      // Garden Trail: Homestead West Porch directly -> Sun-Dome Greenhouse & Kitchen Garden
       {
         kind: 'spline',
-        width: 40,
+        width: 34,
         points: [
-          { x: 518, y: 322 },
-          { x: 426, y: 312 },
-          { x: 344, y: 284 },
-          { x: 304, y: 256 },
+          { x: 482, y: 336 },
+          { x: 454, y: 416 },
+          { x: 376, y: 468 },
+          { x: 326, y: 548 },
+          { x: 252, y: 594 },
         ],
       },
+      // Radio Service Trail: Cabin West Porch following utility conduit -> Standing Wave Mast
+      {
+        kind: 'spline',
+        width: 28,
+        points: [
+          { x: 482, y: 310 },
+          { x: 410, y: 294 },
+          { x: 342, y: 276 },
+          { x: 292, y: 258 },
+        ],
+      },
+      // Informal worn ground beneath the shaded Ironwood resting bench
+      { kind: 'courtyard', x: 862, y: 462, rx: 46, ry: 18, rotation: 0.08 },
     ],
     groundTexture: { assetId: 'art.ground-sand', tileSize: 256, opacity: 0.6 },
-    pathTexture: { assetId: 'art.path-dirt', tileSize: 256, opacity: 0.9 },
+    pathTexture: { assetId: 'art.path-dirt', tileSize: 256, opacity: 0.78 },
   },
   objects: [
     {
@@ -460,7 +493,7 @@ export const RANCH_MAP = {
       position: { x: 1126, y: 204 },
       visuals: [{ assetId: 'art.sage-shrub-low', displaySize: { width: 58, height: 32 }, origin: { x: 0.5, y: 0.98 } }],
     },
-    ...RANCH_V2_DRESSING,
+    ...RANCH_V3_DRESSING,
     ...ranchFence(),
   ],
   transitions: [

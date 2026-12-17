@@ -79,8 +79,39 @@ import kitGroundDish from '../../assets/art/ranch/kit-ground-dish.png?url';
 import kitFuelBarrels from '../../assets/art/ranch/kit-fuel-barrels.png?url';
 import kitWeatherPost from '../../assets/art/ranch/kit-weather-post.png?url';
 
+import cowgirlFront from '../../assets/art/characters/cowgirl-front.png?url';
+import cowgirlRight from '../../assets/art/characters/cowgirl-right.png?url';
+import cowgirlBack from '../../assets/art/characters/cowgirl-back.png?url';
+import cowgirlLeft from '../../assets/art/characters/cowgirl-left.png?url';
+import scoutFront from '../../assets/art/characters/scout-front.png?url';
+import scoutRight from '../../assets/art/characters/scout-right.png?url';
+import scoutBack from '../../assets/art/characters/scout-back.png?url';
+import scoutLeft from '../../assets/art/characters/scout-left.png?url';
+
+import v3GravelA from '../../assets/art/ranch/v3-gravel-a.png?url';
+import v3GravelB from '../../assets/art/ranch/v3-gravel-b.png?url';
+import v3GravelC from '../../assets/art/ranch/v3-gravel-c.png?url';
+import v3SandA from '../../assets/art/ranch/v3-sand-a.png?url';
+import v3SandB from '../../assets/art/ranch/v3-sand-b.png?url';
+import v3SandC from '../../assets/art/ranch/v3-sand-c.png?url';
+import v3WorkshopApron from '../../assets/art/ranch/v3-workshop-apron.png?url';
+import v3EdgeWoodStraight from '../../assets/art/ranch/v3-edge-wood-straight.png?url';
+import v3EdgeWoodCorner from '../../assets/art/ranch/v3-edge-wood-corner.png?url';
+import v3EdgeWoodPost from '../../assets/art/ranch/v3-edge-wood-post.png?url';
+import v3EdgeStoneStraight from '../../assets/art/ranch/v3-edge-stone-straight.png?url';
+import v3EdgeStoneCorner from '../../assets/art/ranch/v3-edge-stone-corner.png?url';
+import v3EdgeStoneSingle from '../../assets/art/ranch/v3-edge-stone-single.png?url';
+import v3ConnHoseA from '../../assets/art/ranch/v3-conn-hose-a.png?url';
+import v3ConnHoseElbow from '../../assets/art/ranch/v3-conn-hose-elbow.png?url';
+import v3ConnElecA from '../../assets/art/ranch/v3-conn-elec-a.png?url';
+import v3ConnElecElbow from '../../assets/art/ranch/v3-conn-elec-elbow.png?url';
+import v3FootprintsA from '../../assets/art/ranch/v3-footprints-a.png?url';
+import v3FootprintsB from '../../assets/art/ranch/v3-footprints-b.png?url';
+import v3FootprintsC from '../../assets/art/ranch/v3-footprints-c.png?url';
+
 /**
- * GUG-037 + V2 Ranch Kit: runtime URLs for production image assets, keyed by asset ID.
+ * GUG-037 + V2/V3 Ranch Art & Approved R2/R3 Characters:
+ * Runtime URLs for production image assets, keyed by asset ID.
  * FrontierScene.preload queues them once so they are ready before the first world build.
  */
 export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
@@ -163,4 +194,32 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.kit-ground-dish': kitGroundDish,
   'art.kit-fuel-barrels': kitFuelBarrels,
   'art.kit-weather-post': kitWeatherPost,
+  'art.cowgirl-front': cowgirlFront,
+  'art.cowgirl-right': cowgirlRight,
+  'art.cowgirl-back': cowgirlBack,
+  'art.cowgirl-left': cowgirlLeft,
+  'art.scout-front': scoutFront,
+  'art.scout-right': scoutRight,
+  'art.scout-back': scoutBack,
+  'art.scout-left': scoutLeft,
+  'art.v3-gravel-a': v3GravelA,
+  'art.v3-gravel-b': v3GravelB,
+  'art.v3-gravel-c': v3GravelC,
+  'art.v3-sand-a': v3SandA,
+  'art.v3-sand-b': v3SandB,
+  'art.v3-sand-c': v3SandC,
+  'art.v3-workshop-apron': v3WorkshopApron,
+  'art.v3-edge-wood-straight': v3EdgeWoodStraight,
+  'art.v3-edge-wood-corner': v3EdgeWoodCorner,
+  'art.v3-edge-wood-post': v3EdgeWoodPost,
+  'art.v3-edge-stone-straight': v3EdgeStoneStraight,
+  'art.v3-edge-stone-corner': v3EdgeStoneCorner,
+  'art.v3-edge-stone-single': v3EdgeStoneSingle,
+  'art.v3-conn-hose-a': v3ConnHoseA,
+  'art.v3-conn-hose-elbow': v3ConnHoseElbow,
+  'art.v3-conn-elec-a': v3ConnElecA,
+  'art.v3-conn-elec-elbow': v3ConnElecElbow,
+  'art.v3-footprints-a': v3FootprintsA,
+  'art.v3-footprints-b': v3FootprintsB,
+  'art.v3-footprints-c': v3FootprintsC,
 };

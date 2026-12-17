@@ -5,8 +5,19 @@ import { expect, type Page } from '@playwright/test';
 export type Diagnostics = {
   location: string;
   player: { x: number; y: number };
-  camera: { scrollX: number; scrollY: number; zoom: number; worldViewX?: number; worldViewY?: number };
+  camera: {
+    scrollX: number;
+    scrollY: number;
+    zoom: number;
+    worldViewX?: number;
+    worldViewY?: number;
+    worldViewWidth?: number;
+    worldViewHeight?: number;
+  };
   navigationPhase: string;
+  cameraMode?: string;
+  playerTexture?: string;
+  dogTexture?: string;
 };
 
 export async function diag(page: Page): Promise<Diagnostics> {

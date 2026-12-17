@@ -230,7 +230,8 @@ async function returnHomeAndFinish(page: Page) {
   await clickObject(page, 480, 680);
   await travelFromNavigationPanel(page, 'ranch', 'Standing Wave Ranch');
 
-  // Beat 11: walk to the workshop and install the upgrade.
+  // Beat 11: walk down the southern trail toward the workshop and install the upgrade.
+  await clickAndArrive(page, 540, 660);
   await walkToAndInteract(page, 456, 752);
   await expect(page.getByTestId('workshop-panel')).toBeVisible();
   await page.getByTestId('install-upgrade-btn').click();

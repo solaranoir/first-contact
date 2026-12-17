@@ -22,20 +22,31 @@ function memoryStorage(): StorageLike {
   };
 }
 
-describe('V2 Ranch environmental composition & settings', () => {
-  it('defines organic curved footpaths and cozy courtyard on Standing Wave Ranch', () => {
+describe('V2/V3 Ranch environmental composition, characters & settings', () => {
+  it('defines a hierarchical non-radial route network and V3 terrain/district dressing on Standing Wave Ranch', () => {
     const ranch = WORLD_MAPS.ranch;
     const organic = ranch.terrain.organicPaths ?? [];
-    expect(organic.length).toBeGreaterThanOrEqual(6);
+    expect(organic.length).toBeGreaterThanOrEqual(7);
     const courtyards = organic.filter((e) => e.kind === 'courtyard');
     const splines = organic.filter((e) => e.kind === 'spline');
-    expect(courtyards.length).toBeGreaterThanOrEqual(1);
-    expect(splines.length).toBeGreaterThanOrEqual(5);
-    // Primary paths ~62-68, secondary ~40-44 (never oversized 160+ highways)
+    expect(courtyards.length).toBeGreaterThanOrEqual(3);
+    expect(splines.length).toBeGreaterThanOrEqual(4);
+    // Primary spine ~58, secondary equipment route ~44, garden ~34, radio service ~28
     for (const s of splines) {
-      expect(s.width).toBeGreaterThanOrEqual(32);
+      expect(s.width).toBeGreaterThanOrEqual(24);
       expect(s.width).toBeLessThanOrEqual(80);
     }
+    const widths = splines.map((s) => s.width);
+    expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths) + 15);
+    // Scout's water bowl resides at the cabin homestead domestic yard, not central spawn
+    const scoutBowl = ranch.objects.find((o) => o.id === 'ranch-scout-bowl');
+    expect(scoutBowl).toBeDefined();
+    expect(scoutBowl!.position.y).toBeLessThan(360);
+    // Workshop worn maintenance apron & V3 terrain decals present
+    expect(ranch.objects.some((o) => o.id === 'ranch-workshop-apron')).toBe(true);
+    expect(ranch.objects.some((o) => o.id === 'ranch-sand-nw')).toBe(true);
+    expect(ranch.objects.some((o) => o.id === 'ranch-gravel-nw')).toBe(true);
+    expect(ranch.objects.some((o) => o.id === 'ranch-prints-gate')).toBe(true);
   });
 
   it('defaults cameraView to closeup (1.5x) and persistentLabels to false, preserving pre-V2 settings', () => {

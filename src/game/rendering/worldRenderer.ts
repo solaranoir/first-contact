@@ -36,8 +36,9 @@ interface MarkerVisuals {
 
 interface AmbientSwayItem {
   obj: Phaser.GameObjects.Image;
-  kind: 'pennant' | 'vegetation';
+  kind: 'pennant' | 'vegetation' | 'canopy';
   baseScaleX: number;
+  baseScaleY: number;
   phase: number;
 }
 
@@ -46,6 +47,12 @@ interface AmbientGlowItem {
   baseAlpha: number;
   speed: number;
   phase: number;
+  mode?: 'smooth' | 'blink';
+}
+
+interface AmbientSpinItem {
+  obj: Phaser.GameObjects.Container;
+  speed: number;
 }
 
 interface DustMote {
@@ -58,15 +65,21 @@ interface DustMote {
 
 const warnedAssets = new Set<string>();
 
-/** Assets that represent ground decals, fences, or overlays and should not cast a contact shadow. */
+/** Assets that represent ground decals, fences, or overlays and should never cast a separate shadow. */
 function shouldCastContactShadow(assetId: string, layer: string): boolean {
   if (layer !== 'world-object') return false;
+  if (assetId === 'art.landing-pad') return false;
   if (assetId.startsWith('art.fence-')) return false;
   if (assetId.startsWith('art.pennant-')) return false;
   if (assetId.startsWith('art.kit-cable-run')) return false;
   if (assetId.startsWith('art.kit-ground-patch')) return false;
   if (assetId.startsWith('art.kit-grass-')) return false;
   if (assetId === 'art.kit-light-dome') return false;
+  if (assetId.startsWith('art.v3-gravel-')) return false;
+  if (assetId.startsWith('art.v3-sand-')) return false;
+  if (assetId === 'art.v3-workshop-apron') return false;
+  if (assetId.startsWith('art.v3-footprints-')) return false;
+  if (assetId.startsWith('art.v3-conn-')) return false;
   return true;
 }
 
@@ -108,7 +121,7 @@ function paintOrganicElements(
 }
 
 /**
- * Phaser adapter for a WorldMapDefinition (GUG-010 §3.4 + V2 Ranch Atmosphere).
+ * Phaser adapter for a WorldMapDefinition (GUG-010 §3.4 + V2/V3 Ranch Atmosphere).
  * Consumes the pure render plan and never feeds back into geometry, interaction, or progression.
  */
 export class WorldRenderer {
@@ -118,6 +131,7 @@ export class WorldRenderer {
   private readonly markers = new Map<string, MarkerVisuals>();
   private readonly ambientSway: AmbientSwayItem[] = [];
   private readonly ambientGlows: AmbientGlowItem[] = [];
+  private readonly ambientSpins: AmbientSpinItem[] = [];
   private readonly dustMotes: DustMote[] = [];
   private terrain: Phaser.GameObjects.Graphics | null = null;
   private contactShadows: Phaser.GameObjects.Graphics | null = null;
@@ -207,8 +221,8 @@ export class WorldRenderer {
   updateAmbient(dtSeconds: number, reducedMotion: boolean): void {
     if (reducedMotion) {
       for (const sway of this.ambientSway) {
-        if (sway.kind === 'pennant') sway.obj.setScale(sway.baseScaleX, sway.obj.scaleY);
-        else sway.obj.setRotation(0);
+        sway.obj.setScale(sway.baseScaleX, sway.baseScaleY);
+        sway.obj.setRotation(0);
       }
       for (const g of this.ambientGlows) g.glow.setAlpha(g.baseAlpha);
       for (const m of this.markers.values()) {
@@ -225,15 +239,31 @@ export class WorldRenderer {
       if (!sway.obj.visible) continue;
       if (sway.kind === 'pennant') {
         const flutter = 1 + Math.sin(t * 2.8 + sway.phase) * 0.032;
-        sway.obj.setScale(sway.baseScaleX * flutter, sway.obj.scaleY);
+        sway.obj.setScale(sway.baseScaleX * flutter, sway.baseScaleY);
+      } else if (sway.kind === 'canopy') {
+        // Very restrained outer-leaf rustle for the Ironwood canopy
+        sway.obj.setRotation(Math.sin(t * 0.85 + sway.phase) * 0.0055);
+        const leafBreath = 1 + Math.sin(t * 1.1 + sway.phase) * 0.006;
+        sway.obj.setScale(sway.baseScaleX * leafBreath, sway.baseScaleY);
       } else {
-        sway.obj.setRotation(Math.sin(t * 1.15 + sway.phase) * 0.014);
+        sway.obj.setRotation(Math.sin(t * 1.15 + sway.phase) * 0.012);
       }
     }
 
+    for (const spin of this.ambientSpins) {
+      spin.obj.rotation += spin.speed * dtSeconds;
+    }
+
     for (const g of this.ambientGlows) {
-      const pulse = 0.55 + 0.45 * Math.sin(t * g.speed + g.phase);
-      g.glow.setAlpha(g.baseAlpha * pulse);
+      if (g.mode === 'blink') {
+        // Occasional soft amber status pulse on radio equipment
+        const cycle = (t * g.speed + g.phase) % 4.2;
+        const pulse = cycle < 0.75 ? 0.35 + 0.65 * Math.sin((cycle / 0.75) * Math.PI) : 0.25;
+        g.glow.setAlpha(g.baseAlpha * pulse);
+      } else {
+        const pulse = 0.5 + 0.5 * Math.sin(t * g.speed + g.phase);
+        g.glow.setAlpha(g.baseAlpha * (0.35 + 0.65 * pulse));
+      }
     }
 
     for (const m of this.markers.values()) {
@@ -275,6 +305,7 @@ export class WorldRenderer {
       (this.terrainFill ? 1 : 0) +
       (this.contactShadows ? 1 : 0) +
       this.ambientGlows.length +
+      this.ambientSpins.length +
       this.dustMotes.length
     );
   }
@@ -287,6 +318,8 @@ export class WorldRenderer {
     this.ambientSway.length = 0;
     for (const g of this.ambientGlows) g.glow.destroy();
     this.ambientGlows.length = 0;
+    for (const s of this.ambientSpins) s.obj.destroy();
+    this.ambientSpins.length = 0;
     for (const m of this.dustMotes) m.dot.destroy();
     this.dustMotes.length = 0;
     this.terrain?.destroy();
@@ -307,7 +340,7 @@ export class WorldRenderer {
   }
 
   /**
-   * Paints seamless ground sand and either V2 feathered organic footpaths/courtyard
+   * Paints seamless ground sand and either V3 feathered, muted compacted-earth footpaths
    * or legacy rounded-rect paths (canyon/observatory).
    */
   private paintTerrainTextures(): void {
@@ -323,11 +356,23 @@ export class WorldRenderer {
     if (!canvas) return;
     const ctx = canvas.context;
 
-    const pattern = (assetId: string, size: number) => {
+    const pattern = (assetId: string, size: number, desaturateDirt = false) => {
       const tile = document.createElement('canvas');
       tile.width = size;
       tile.height = size;
-      tile.getContext('2d')?.drawImage(this.scene.textures.get(assetId).getSourceImage() as CanvasImageSource, 0, 0, size, size);
+      const tctx = tile.getContext('2d');
+      if (tctx) {
+        if (desaturateDirt) {
+          // Mute saturation so paths read as boot-worn compacted desert earth rather than orange paint
+          tctx.filter = 'saturate(0.58) brightness(0.96) contrast(0.94)';
+        }
+        tctx.drawImage(this.scene.textures.get(assetId).getSourceImage() as CanvasImageSource, 0, 0, size, size);
+        if (desaturateDirt) {
+          tctx.filter = 'none';
+          tctx.fillStyle = 'rgba(206, 179, 142, 0.28)';
+          tctx.fillRect(0, 0, size, size);
+        }
+      }
       return ctx.createPattern(tile, 'repeat');
     };
 
@@ -351,36 +396,36 @@ export class WorldRenderer {
       if (mctx) {
         // Pass A: wide soft sandy-dust shoulder feather
         mctx.save();
-        mctx.filter = 'blur(8px)';
-        mctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-        mctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-        paintOrganicElements(mctx, organic, 20);
+        mctx.filter = 'blur(9px)';
+        mctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+        paintOrganicElements(mctx, organic, 18);
         mctx.restore();
 
-        // Pass B: intermediate compacted soil edge
+        // Pass B: intermediate compacted earth edge
         mctx.save();
-        mctx.filter = 'blur(3.5px)';
-        mctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-        mctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
-        paintOrganicElements(mctx, organic, 6);
+        mctx.filter = 'blur(4px)';
+        mctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+        paintOrganicElements(mctx, organic, 5);
         mctx.restore();
 
-        // Pass C: warm worn red-dirt footpath core
+        // Pass C: worn trail core
         mctx.save();
-        mctx.filter = 'blur(1px)';
-        mctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        mctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        mctx.filter = 'blur(1.5px)';
+        mctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
         paintOrganicElements(mctx, organic, -4);
         mctx.restore();
 
-        // Fill mask with seamless path-dirt texture (or fallback flat path color)
+        // Fill mask with muted compacted-earth dirt texture
         mctx.globalCompositeOperation = 'source-in';
-        const dirtFill = path ? pattern(path.assetId, path.tileSize) : null;
-        mctx.fillStyle = dirtFill ?? this.map.terrain.palette.path;
+        const dirtFill = path ? pattern(path.assetId, path.tileSize, true) : null;
+        mctx.fillStyle = dirtFill ?? '#BA966F';
         mctx.fillRect(0, 0, width, height);
 
-        // Stamp feathered organic paths onto the sand canvas
-        ctx.globalAlpha = path?.opacity ?? 0.9;
+        // Stamp feathered organic paths onto the sand canvas at restrained earth opacity
+        ctx.globalAlpha = path?.opacity ?? 0.76;
         ctx.drawImage(maskCanvas, 0, 0);
         ctx.globalAlpha = 1;
       }
@@ -421,71 +466,196 @@ export class WorldRenderer {
   }
 
   /**
-   * Restrained runtime contact shadows anchored beneath buildings, trees, rocks, and props,
-   * shifted subtly down-right to match the upper-left key light (Critique §8).
+   * V3 object-type-specific contact shadows sharing a consistent upper-left light direction
+   * (down-right cast) without uniform elliptical ovals (Critique §6).
    */
   private paintContactShadows(): void {
     if (this.map.id !== 'ranch') return;
     const g = this.scene.add.graphics().setDepth(LAYER_BASE['ground-detail'] + 0.2);
+
     for (const item of this.plan) {
       if (item.kind !== 'visual') continue;
       if (!shouldCastContactShadow(item.assetId, item.layer)) continue;
 
-      const cx = item.rect.x + item.rect.width * 0.5 + 5;
-      const baseY = item.rect.y + item.rect.height * 0.93 + 2;
-      const w = item.rect.width * 0.84;
-      const h = Math.max(8, Math.min(34, item.rect.height * 0.19));
+      const { x, y, width, height } = item.rect;
+      const cx = x + width * 0.5;
+      const bottomY = y + height;
 
-      // Two-pass soft elliptical contact shadow (outer penumbra + tighter contact core)
-      g.fillStyle(0x1c1712, 0.12);
-      g.fillEllipse(cx + 2, baseY + 1, w * 1.06, h * 1.18);
-      g.fillStyle(0x1c1712, 0.18);
-      g.fillEllipse(cx, baseY, w * 0.86, h * 0.78);
+      if (item.assetId === 'art.ranch-cabin' || item.assetId === 'art.workshop') {
+        // Soft footprint-shaped rectangular shadow shifted slightly down-right
+        const padX = width * 0.05;
+        const footH = item.assetId === 'art.ranch-cabin' ? 42 : 34;
+        const footY = bottomY - footH + 4;
+        g.fillStyle(0x1c1712, 0.1);
+        g.fillRoundedRect(x + padX + 8, footY + 4, width - padX * 2 + 4, footH + 4, 14);
+        g.fillStyle(0x1c1712, 0.16);
+        g.fillRoundedRect(x + padX + 4, footY + 1, width - padX * 2 - 2, footH - 2, 10);
+      } else if (item.assetId === 'art.greenhouse') {
+        // Dome + brick-base footprint shadow
+        g.fillStyle(0x1c1712, 0.1);
+        g.fillRoundedRect(x + 14, bottomY - 26, width - 16, 30, 14);
+        g.fillStyle(0x1c1712, 0.16);
+        g.fillRoundedRect(x + 18, bottomY - 22, width - 26, 22, 10);
+      } else if (item.assetId === 'art.ironwood-trunk') {
+        // Irregular feathered multi-lobe canopy dappled shadow + small trunk footing (no flat oval)
+        const baseX = cx + 10;
+        const baseY = bottomY - 12;
+        const lobes = [
+          { dx: -44, dy: -6, rx: 56, ry: 24, a: 0.065 },
+          { dx: 36, dy: -2, rx: 62, ry: 26, a: 0.07 },
+          { dx: -12, dy: 12, rx: 68, ry: 22, a: 0.065 },
+          { dx: 18, dy: -16, rx: 52, ry: 22, a: 0.055 },
+          { dx: -26, dy: 4, rx: 40, ry: 18, a: 0.06 },
+        ];
+        for (const l of lobes) {
+          g.fillStyle(0x1c1712, l.a);
+          g.fillEllipse(baseX + l.dx, baseY + l.dy, l.rx * 2, l.ry * 2);
+        }
+        // Tight shadow right around the trunk roots
+        g.fillStyle(0x1c1712, 0.17);
+        g.fillEllipse(cx + 3, bottomY - 16, 34, 12);
+      } else if (item.assetId.startsWith('art.mast-')) {
+        // Small tight contact shadow strictly around the mast concrete footing
+        g.fillStyle(0x1c1712, 0.14);
+        g.fillEllipse(cx + 4, bottomY - 3, 48, 15);
+        g.fillStyle(0x1c1712, 0.22);
+        g.fillEllipse(cx + 2, bottomY - 4, 34, 10);
+      } else if (item.assetId === 'art.wayfarer-ship') {
+        // Soft shadow tucked beneath landing struts and fuselage (landing pad casts no separate shadow)
+        g.fillStyle(0x1c1712, 0.13);
+        g.fillEllipse(cx + 8, bottomY - 14, width * 0.72, 34);
+        g.fillStyle(0x1c1712, 0.17);
+        g.fillEllipse(cx + 4, bottomY - 15, width * 0.58, 22);
+      } else if (
+        item.assetId.startsWith('art.yucca-') ||
+        item.assetId.startsWith('art.barrel-cactus-') ||
+        item.assetId.startsWith('art.sage-shrub-') ||
+        item.assetId.startsWith('art.kit-desert-shrub') ||
+        item.assetId === 'art.kit-rock-agave'
+      ) {
+        // Minimal, irregular vegetation grounding
+        g.fillStyle(0x1c1712, 0.085);
+        g.fillEllipse(cx + 4, bottomY - 3, width * 0.62, Math.max(7, height * 0.14));
+        g.fillEllipse(cx - 4, bottomY - 1, width * 0.44, Math.max(6, height * 0.11));
+      } else if (item.assetId.startsWith('art.outcrop-') || item.assetId.startsWith('art.kit-rock-scatter')) {
+        // Low irregular sandstone base grounding
+        g.fillStyle(0x1c1712, 0.11);
+        g.fillRoundedRect(x + 8, bottomY - 12, width - 8, 14, 7);
+        g.fillStyle(0x1c1712, 0.16);
+        g.fillRoundedRect(x + 12, bottomY - 9, width - 18, 9, 5);
+      } else if (item.assetId === 'art.kit-ranch-gate') {
+        // Twin post footing shadows (not a solid bar across the arrival trail)
+        g.fillStyle(0x1c1712, 0.16);
+        g.fillEllipse(x + 26, bottomY - 5, 34, 12);
+        g.fillEllipse(x + width - 22, bottomY - 5, 34, 12);
+      } else {
+        // Tight contact shadows for crates, benches, garden beds, edging, and equipment
+        const pad = Math.min(6, width * 0.08);
+        const sh = Math.max(6, Math.min(14, height * 0.2));
+        g.fillStyle(0x1c1712, 0.11);
+        g.fillRoundedRect(x + pad + 3, bottomY - sh + 2, width - pad * 2 + 2, sh + 1, sh * 0.45);
+        g.fillStyle(0x1c1712, 0.18);
+        g.fillRoundedRect(x + pad + 1, bottomY - sh * 0.72 + 1, width - pad * 2 - 2, sh * 0.7, sh * 0.35);
+      }
     }
     this.contactShadows = g;
   }
 
-  /** Subtle ranch ambient life: mast beacon, landing lights, greenhouse/lantern glow, dust motes. */
+  /** Subtle ranch ambient life: greenhouse vent fan, alternating pad lights, radio amber pulses, dust motes. */
   private buildAmbientAtmosphere(): void {
     if (this.map.id !== 'ranch') return;
 
-    const addGlow = (x: number, y: number, radius: number, color: number, baseAlpha: number, speed: number, phase: number) => {
+    const addGlow = (
+      x: number,
+      y: number,
+      radius: number,
+      color: number,
+      baseAlpha: number,
+      speed: number,
+      phase: number,
+      mode: 'smooth' | 'blink' = 'smooth',
+    ) => {
       const glow = this.scene.add
         .circle(x, y, radius, color, baseAlpha)
         .setDepth(LAYER_BASE.atmosphere + 2);
-      this.ambientGlows.push({ glow, baseAlpha, speed, phase });
+      this.ambientGlows.push({ glow, baseAlpha, speed, phase, mode });
     };
 
     // Standing Wave antenna finial pulse
-    addGlow(231, 96, 8, 0xe6b86e, 0.48, 2.2, 0);
-    addGlow(231, 96, 3.5, 0xfff0c8, 0.85, 2.2, 0);
+    addGlow(231, 96, 8, 0xe6b86e, 0.44, 2.0, 0);
+    addGlow(231, 96, 3.2, 0xfff0c8, 0.82, 2.0, 0);
 
-    // Wayfarer flight operations landing beacons
-    addGlow(880, 506, 10, 0xd6a050, 0.36, 1.8, 0.4);
-    addGlow(1178, 506, 10, 0xd6a050, 0.36, 1.8, 1.9);
-    addGlow(954, 634, 9, 0xd6a050, 0.34, 2.0, 1.1);
+    // Cabin porch radio console occasional amber indicator pulse
+    addGlow(536, 268, 4.5, 0xe6b86e, 0.55, 1.0, 0.6, 'blink');
 
-    // Warm courtyard & porch lantern halos + subtle greenhouse glass warmth
-    addGlow(676, 476, 18, 0xe6b86e, 0.22, 1.1, 0.8);
-    addGlow(448, 276, 16, 0xe6b86e, 0.2, 1.2, 2.1);
-    addGlow(204, 494, 28, 0x929f87, 0.12, 0.8, 1.4);
+    // Data-driven ambient lights & equipment LEDs aligned directly to placed ranch objects
+    let padLightIdx = 0;
+    for (const item of this.plan) {
+      if (item.kind !== 'visual') continue;
+      const { x, y, width, height } = item.rect;
 
-    // Gentle drifting desert dust motes (deterministic placement)
+      if (item.assetId === 'art.greenhouse') {
+        // Subtle slow-rotating 5-blade ventilation fan aligned to the brick vent housing on R8 greenhouse
+        const fanX = x + width * 0.305;
+        const fanY = y + height * 0.855;
+        const blades = this.scene.add.graphics();
+        blades.fillStyle(0x4c3728, 0.72);
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          const x1 = Math.cos(a - 0.24) * 6.4;
+          const y1 = Math.sin(a - 0.24) * 6.4;
+          const x2 = Math.cos(a + 0.24) * 6.4;
+          const y2 = Math.sin(a + 0.24) * 6.4;
+          blades.fillTriangle(0, 0, x1, y1, x2, y2);
+        }
+        blades.fillStyle(0xb98a5a, 0.9);
+        blades.fillCircle(0, 0, 2.1);
+        const fanContainer = this.scene.add
+          .container(fanX, fanY, [blades])
+          .setDepth(item.depth + 0.05);
+        this.ambientSpins.push({ obj: fanContainer, speed: 1.05 });
+
+        // Soft interior greenhouse warmth
+        addGlow(x + width * 0.58, y + height * 0.42, 26, 0xe6b86e, 0.1, 0.75, 1.2);
+      } else if (
+        item.assetId === 'art.kit-light-beacon' ||
+        item.assetId === 'art.kit-light-amber' ||
+        item.assetId === 'art.kit-light-dome'
+      ) {
+        // Alternating Wayfarer landing guidance lights around pad perimeter
+        const phase = (padLightIdx % 2) * Math.PI + Math.floor(padLightIdx / 2) * 0.45;
+        const ly = item.assetId === 'art.kit-light-beacon' ? y + 6 : y + height * 0.35;
+        addGlow(x + width * 0.5, ly, 8.5, 0xd6a050, 0.32, 1.65, phase);
+        addGlow(x + width * 0.5, ly, 3.0, 0xfff0c8, 0.65, 1.65, phase);
+        padLightIdx += 1;
+      } else if (item.assetId === 'art.kit-radio-bench') {
+        // Oscilloscope amber/sage telemetry flicker
+        addGlow(x + width * 0.36, y + height * 0.38, 4.5, 0xe6b86e, 0.5, 0.9, 1.8, 'blink');
+      } else if (item.assetId === 'art.kit-elec-box') {
+        addGlow(x + width * 0.52, y + height * 0.28, 3.2, 0xe6b86e, 0.48, 0.85, 2.9, 'blink');
+      } else if (item.assetId === 'art.lamp-post') {
+        addGlow(x + width * 0.35, y + 12, 15, 0xe6b86e, 0.18, 1.05, x * 0.01);
+      } else if (item.assetId === 'art.kit-courtyard-lantern') {
+        addGlow(x + width * 0.5, y + 10, 15, 0xe6b86e, 0.2, 1.1, 0.8);
+      }
+    }
+
+    // Occasional restrained drifting desert dust particles (deterministic placement)
     const { width, height } = this.map.bounds;
-    for (let i = 0; i < 14; i++) {
-      const x = ((i * 197 + 83) % width);
-      const y = ((i * 131 + 110) % (height - 120)) + 60;
-      const radius = i % 3 === 0 ? 2 : 1.35;
-      const baseAlpha = i % 2 === 0 ? 0.24 : 0.16;
+    for (let i = 0; i < 12; i++) {
+      const x = (i * 211 + 83) % width;
+      const y = ((i * 137 + 110) % (height - 120)) + 60;
+      const radius = i % 3 === 0 ? 1.8 : 1.25;
+      const baseAlpha = i % 2 === 0 ? 0.2 : 0.14;
       const dot = this.scene.add
         .circle(x, y, radius, 0xf4ead6, baseAlpha)
         .setDepth(LAYER_BASE.atmosphere + 1);
       this.dustMotes.push({
         dot,
-        vx: 8 + (i % 5) * 3.5,
-        vy: -1.5 + (i % 3) * 1.5,
+        vx: 7 + (i % 4) * 3.0,
+        vy: -1.2 + (i % 3) * 1.2,
         baseAlpha,
-        phase: i * 0.73,
+        phase: i * 0.79,
       });
     }
   }
@@ -544,6 +714,7 @@ export class WorldRenderer {
               obj,
               kind: 'pennant',
               baseScaleX: obj.scaleX,
+              baseScaleY: obj.scaleY,
               phase: item.rect.x * 0.01,
             });
           } else if (
@@ -557,6 +728,7 @@ export class WorldRenderer {
               obj,
               kind: 'vegetation',
               baseScaleX: obj.scaleX,
+              baseScaleY: obj.scaleY,
               phase: (item.rect.x + item.rect.y) * 0.013,
             });
           }
@@ -590,7 +762,13 @@ export class WorldRenderer {
     obj.setDepth(item.depth);
     if (item.assetId === 'art.ironwood-canopy') {
       obj.setOrigin(0.5, 0.895).setPosition(item.rect.x + item.rect.width * 0.5, item.rect.y + item.rect.height * 0.895);
-      this.ambientSway.push({ obj, kind: 'vegetation', baseScaleX: obj.scaleX, phase: 0.7 });
+      this.ambientSway.push({
+        obj,
+        kind: 'canopy',
+        baseScaleX: obj.scaleX,
+        baseScaleY: obj.scaleY,
+        phase: 0.7,
+      });
     }
     return [obj];
   }
