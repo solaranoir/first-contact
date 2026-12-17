@@ -121,8 +121,19 @@ async function closePanel(page: Page) {
 
 async function travelFromNavigationPanel(page: Page, destination: 'canyon' | 'observatory' | 'ranch', name: string) {
   await expect(page.getByTestId(`travel-${destination}`)).toBeEnabled();
+  const before = (await diag(page)).player;
   await page.getByTestId(`travel-${destination}`).click();
   await expect(page.getByTestId('hud-location')).toHaveText(name);
+  // The HUD updates before Phaser restarts the scene. Clicking in that gap converts world points
+  // with the previous map's camera (seen on Linux WebKit), so wait until the new scene has placed
+  // the player at its arrival point, then for its camera to settle.
+  await expect
+    .poll(async () => {
+      const { player } = await diag(page);
+      return player.x !== before.x || player.y !== before.y;
+    })
+    .toBe(true);
+  await waitForSceneReady(page);
 }
 
 async function playRanchToCanyon(page: Page) {
