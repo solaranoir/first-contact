@@ -1,3 +1,4 @@
+import { CHARACTER_ART_ASSETS } from './characterArt.ts';
 import { RANCH_ART_ASSETS } from './ranchArt.ts';
 
 /**
@@ -87,7 +88,7 @@ export const PLACEHOLDER_ASSETS: readonly AssetDefinition[] = [
 ];
 
 export const ASSET_REGISTRY: ReadonlyMap<string, AssetDefinition> = new Map(
-  [...PLACEHOLDER_ASSETS, ...RANCH_ART_ASSETS].map((a) => [a.id, a]),
+  [...PLACEHOLDER_ASSETS, ...RANCH_ART_ASSETS, ...CHARACTER_ART_ASSETS].map((a) => [a.id, a]),
 );
 
 /** Builds the validator's asset view: an asset has a fallback if it is procedural or its fallback is. */

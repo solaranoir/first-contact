@@ -39,6 +39,8 @@ import { WorldRenderer } from './rendering/worldRenderer.ts';
 import { PRODUCTION_IMAGE_URLS } from './rendering/productionArt.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { ensurePlayerTexture, ensureSharedSprites } from './sprites.ts';
+import { COWGIRL_DISPLAY, COWGIRL_ORIGIN, PLAYER_SOLE_OFFSET, cowgirlAssetId, facingFor, type Facing } from '../content/assets/characterArt.ts';
+import type { Appearance } from '../domain/index.ts';
 
 export interface FrontierSceneRuntime {
   callbacks: GameBridgeCallbacks;
@@ -78,6 +80,9 @@ export class FrontierScene extends Phaser.Scene {
   private overlay: WorldGeometryOverlay | null = null;
 
   private playerSprite!: Phaser.GameObjects.Image;
+  /** GUG-040: ground shadow under the player (the R2 art has none; the v1.0 sprite baked one in). */
+  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private playerFacing: Facing = 'front';
   private dogSprite!: Phaser.GameObjects.Image;
   private promptContainer!: Phaser.GameObjects.Container;
   private promptText!: Phaser.GameObjects.Text;
@@ -166,11 +171,11 @@ export class FrontierScene extends Phaser.Scene {
       .setDepth(actorDepth(this.dogPos.y))
       .setOrigin(0.5, 0.7);
 
-    const playerKey = ensurePlayerTexture(this, state.appearance ?? { outfit: 'rust', hatBadge: 'star' });
-    this.playerSprite = this.add
-      .image(this.playerPos.x, this.playerPos.y, playerKey)
-      .setDepth(actorDepth(this.playerPos.y))
-      .setOrigin(0.5, 0.78);
+    this.playerFacing = 'front';
+    this.playerShadow = this.add.ellipse(this.playerPos.x, this.playerPos.y + PLAYER_SOLE_OFFSET, 24, 8, 0x192a32, 0.34);
+    this.playerSprite = this.add.image(this.playerPos.x, this.playerPos.y, '__DEFAULT');
+    this.applyPlayerLook(state.appearance);
+    this.placePlayer(0);
 
     this.promptBg = this.add.graphics();
     this.promptText = this.add
@@ -333,7 +338,7 @@ export class FrontierScene extends Phaser.Scene {
     const anchor = selectApproachAnchor({ ...obj, anchors: clearAnchors }, this.playerPos);
     this.stopNavigation();
     this.playerPos = { x: anchor.x, y: anchor.y };
-    this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y).setDepth(actorDepth(this.playerPos.y));
+    this.placePlayer(0);
     this.dogPos = { x: anchor.x - 26, y: anchor.y + 14 };
     this.dogSprite.setPosition(this.dogPos.x, this.dogPos.y).setDepth(actorDepth(this.dogPos.y));
     this.transitionsInside = automaticTransitionsAt(this.world, this.playerPos, PLAYER_FOOTPRINT);
@@ -478,16 +483,42 @@ export class FrontierScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * GUG-040: the R2 cowgirl for the current facing, or the procedural v1.0 sprite if the art
+   * isn't loaded (missing-artwork policy). Cheap when nothing changed.
+   */
+  private applyPlayerLook(appearance: Appearance | undefined): void {
+    const artKey = cowgirlAssetId(this.playerFacing);
+    if (this.textures.exists(artKey)) {
+      if (this.playerSprite.texture.key !== artKey) {
+        this.playerSprite.setTexture(artKey).setDisplaySize(COWGIRL_DISPLAY.width, COWGIRL_DISPLAY.height).setOrigin(COWGIRL_ORIGIN.x, COWGIRL_ORIGIN.y);
+      }
+      return;
+    }
+    const key = ensurePlayerTexture(this, appearance ?? { outfit: 'rust', hatBadge: 'star' });
+    if (this.playerSprite.texture.key !== key) this.playerSprite.setTexture(key).setScale(1).setOrigin(0.5, 0.78);
+  }
+
+  private turnPlayer(dx: number, dy: number): void {
+    const facing = facingFor(dx, dy, this.playerFacing);
+    if (facing === this.playerFacing) return;
+    this.playerFacing = facing;
+    this.applyPlayerLook(gameStore.getSnapshot().appearance);
+  }
+
+  private placePlayer(bobY: number): void {
+    const depth = actorDepth(this.playerPos.y);
+    this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y + bobY).setDepth(depth);
+    this.playerShadow.setPosition(this.playerPos.x, this.playerPos.y + PLAYER_SOLE_OFFSET).setDepth(depth - 0.5);
+  }
+
   /** Clears held input (pause, blur). An active route is suspended while paused, not discarded. */
   public clearKeys(): void {
     this.keysDown.clear();
   }
 
   private syncVisualState(state: GameState): void {
-    const desiredPlayerKey = ensurePlayerTexture(this, state.appearance ?? { outfit: 'rust', hatBadge: 'star' });
-    if (this.playerSprite && this.playerSprite.texture.key !== desiredPlayerKey) {
-      this.playerSprite.setTexture(desiredPlayerKey);
-    }
+    if (this.playerSprite) this.applyPlayerLook(state.appearance);
     this.worldRenderer?.sync(state);
 
     // Geometry invalidation: only when a collider's activeWhen condition changes.
@@ -565,6 +596,8 @@ export class FrontierScene extends Phaser.Scene {
       // Manual input always wins and cancels automated travel.
       if (this.navController.active) this.handleNavigationEvents(this.navController.cancel('manual-input'));
       const len = Math.hypot(vx, vy);
+      // Face the input direction, even when a collider stops the step.
+      this.turnPlayer(vx, vy);
       const next = resolveMovement(this.playerPos, (vx / len) * PLAYER_SPEED * dt, (vy / len) * PLAYER_SPEED * dt, this.geometry);
       moved = next.x !== this.playerPos.x || next.y !== this.playerPos.y;
       this.playerPos = next;
@@ -577,6 +610,7 @@ export class FrontierScene extends Phaser.Scene {
         (from, dx, dy) => resolveMovement(from, dx, dy, this.geometry),
         this.replanRoute,
       );
+      this.turnPlayer(step.position.x - this.playerPos.x, step.position.y - this.playerPos.y);
       this.playerPos = step.position;
       moved = step.moved;
       if (this.navController.active) this.redrawTrail();
@@ -588,7 +622,7 @@ export class FrontierScene extends Phaser.Scene {
       this.walkAnimTime += dt * 12;
       bobY = Math.abs(Math.sin(this.walkAnimTime)) * -2.5;
     }
-    this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y + bobY).setDepth(actorDepth(this.playerPos.y));
+    this.placePlayer(bobY);
 
     this.dogPos = stepCompanionFollow(this.dogPos, this.playerPos, this.geometry, dt);
     this.dogSprite.setPosition(this.dogPos.x, this.dogPos.y).setDepth(actorDepth(this.dogPos.y));

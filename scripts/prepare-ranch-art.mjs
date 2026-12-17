@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = 'docs/design-bible/reference';
-const OUT = 'src/assets/art/ranch';
+const OUT = 'src/assets/art';
 
 /**
  * crop: [x, y, w, h] in source pixels (omit for the whole canvas); size: texture size in pixels.
@@ -23,12 +23,31 @@ const OUT = 'src/assets/art/ranch';
  * Near-white, near-grey pixels reachable from the border are cleared, as are enclosed pockets
  * of them larger than KEY_POCKET pixels (gaps between branches); every subject is outlined in
  * a dark line, so the fill stops there. One pass then clears the light fringe left on the edge.
+ * groundLine: the sheet paints a ground line that the figures stand on (R2, R3). From row
+ * `from` down, only pixels under the figures' feet are kept: the columns opaque on row
+ * `from - 1`, widened by `pad`. Crop at the soles to drop the rest of the line.
  */
 const KEY_POCKET = 150;
 // All R9 layers share the basic mast's 720 × 1080 canvas and this crop.
 const MAST_CROP = [60, 100, 480, 890];
 const MAST_SIZE = [180, 332];
+// R2 cowgirl turnaround: four views, each cropped 348 × 726 centred on the feet (0.0634 units
+// per pixel: 22 × 46 on screen), down to the soles at row 796.
+const COWGIRL_LINE = { from: 787, pad: 6 };
+const cowgirl = (view, feetX) => ({
+  out: `cowgirl-${view}`,
+  src: 'r2-cowgirl-turnaround',
+  groundLine: COWGIRL_LINE,
+  crop: [feetX - 174, 70, 348, 726],
+  size: [44, 92],
+  dir: 'characters',
+});
+
 export const RANCH_ART = [
+  cowgirl('front', 270),
+  cowgirl('right', 688),
+  cowgirl('back', 1098),
+  cowgirl('left', 1520),
   // R11 fence pieces, one file, cropped at a shared 0.1076 units per pixel (24 units tall).
   { out: 'fence-horizontal', src: 'r11-fence', crop: [41, 305, 938, 223], size: [202, 48] },
   { out: 'fence-vertical', src: 'r11-fence', crop: [1155, 12, 120, 694], size: [26, 150] },
@@ -74,13 +93,12 @@ export const RANCH_ART = [
 const OPAQUE_FROM = 248;
 
 async function main() {
-  fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage();
   for (const item of RANCH_ART) {
     const src = fs.readFileSync(path.join(SRC, `${item.src}.png`)).toString('base64');
     const dataUrl = await page.evaluate(
-      async ({ src, crop, size, place, keyBackground, pocket, opaqueFrom }) => {
+      async ({ src, crop, size, place, keyBackground, groundLine, pocket, opaqueFrom }) => {
         let img = new Image();
         img.src = `data:image/png;base64,${src}`;
         await img.decode();
@@ -144,6 +162,24 @@ async function main() {
           kg.putImageData(data, 0, 0);
           img = kc;
         }
+        if (groundLine) {
+          const gc = document.createElement('canvas');
+          gc.width = img.width;
+          gc.height = img.height;
+          const gg = gc.getContext('2d');
+          gg.drawImage(img, 0, 0);
+          const W = img.width;
+          const data = gg.getImageData(0, 0, W, img.height);
+          const D = data.data;
+          const keep = new Uint8Array(W);
+          for (let x = 0; x < W; x++) {
+            if (D[((groundLine.from - 1) * W + x) * 4 + 3] <= 128) continue;
+            for (let k = Math.max(0, x - groundLine.pad); k <= Math.min(W - 1, x + groundLine.pad); k++) keep[k] = 1;
+          }
+          for (let y = groundLine.from; y < img.height; y++) for (let x = 0; x < W; x++) if (!keep[x]) D[(y * W + x) * 4 + 3] = 0;
+          gg.putImageData(data, 0, 0);
+          img = gc;
+        }
         const [cx, cy, cw, ch] = crop ?? [0, 0, img.width, img.height];
         let canvas = document.createElement('canvas');
         canvas.width = cw;
@@ -170,9 +206,10 @@ async function main() {
         g.putImageData(data, 0, 0);
         return out.toDataURL('image/png');
       },
-      { src, crop: item.crop, size: item.size, place: item.place, keyBackground: item.keyBackground, pocket: KEY_POCKET, opaqueFrom: OPAQUE_FROM },
+      { src, crop: item.crop, size: item.size, place: item.place, keyBackground: item.keyBackground, groundLine: item.groundLine, pocket: KEY_POCKET, opaqueFrom: OPAQUE_FROM },
     );
-    const file = path.join(OUT, `${item.out}.png`);
+    fs.mkdirSync(path.join(OUT, item.dir ?? 'ranch'), { recursive: true });
+    const file = path.join(OUT, item.dir ?? 'ranch', `${item.out}.png`);
     fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));
     console.log(`${file}  ${item.size[0]}x${item.size[1]}`);
   }
