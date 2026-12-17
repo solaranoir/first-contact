@@ -93,10 +93,13 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-workshop',
-      label: "Workshop",
+      // No caption: the GUG-037 art reads as the workshop, and its hotspot is labelled.
       position: { x: 320, y: 832 },
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 192, height: 128 } },
+        // GUG-037 (R7): 230 wide over the 192 footprint (crates and plants overhang). The building
+        // is centred 48.3% across, and its posts touch the ground 96.7% of the way down. The
+        // player uses the bench from the open east end of the lean-to, so the hotspot is unchanged.
+        { assetId: 'art.workshop', displaySize: { width: 230, height: 110 }, origin: { x: 0.483, y: 0.967 } },
       ],
       colliders: [{ id: 'ranch-workshop-body', kind: 'rectangle', offset: { x: -96, y: -128 }, width: 192, height: 128 }],
       interaction: {

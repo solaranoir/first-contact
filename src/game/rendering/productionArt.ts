@@ -6,6 +6,7 @@ import ranchCabin from '../../assets/art/ranch/ranch-cabin.png?url';
 import solarPanel from '../../assets/art/ranch/solar-panel.png?url';
 import waterBarrel from '../../assets/art/ranch/water-barrel.png?url';
 import wayfarerShip from '../../assets/art/ranch/wayfarer-ship.png?url';
+import workshop from '../../assets/art/ranch/workshop.png?url';
 
 /**
  * GUG-037: runtime URLs for production image assets, keyed by asset ID (the Phaser texture key).
@@ -13,6 +14,7 @@ import wayfarerShip from '../../assets/art/ranch/wayfarer-ship.png?url';
  */
 export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.ranch-cabin': ranchCabin,
+  'art.workshop': workshop,
   'art.wayfarer-ship': wayfarerShip,
   'art.landing-pad': landingPad,
   'art.ironwood-trunk': ironwoodTrunk,

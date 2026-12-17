@@ -10,7 +10,7 @@ The ranch is the first scene built to the [perspective and sprite standards](../
 | Wayfarer and landing pad | R5 | Integrated, true scale |
 | Solar panel, water barrel, two lamp posts | R6 | Integrated |
 | Ironwood (trunk, fading canopy) | R6 | Integrated |
-| Workshop | R7 | Art requested |
+| Workshop | R7 | Integrated |
 | Greenhouse | R8 | Art requested |
 | Standing Wave mast (pennant and upgrade states) | R9 | Art requested |
 | Sandstone outcrops | R10 | Art requested |

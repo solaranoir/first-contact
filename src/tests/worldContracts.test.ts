@@ -415,7 +415,9 @@ describe('artwork replacement demonstration (ranch workshop, geometry kit)', () 
   it('uses replacement art with different visual dimensions', () => {
     const before = visualRect(workshop(original).position, workshop(original).visuals[0]!);
     const after = visualRect(workshop(preview).position, workshop(preview).visuals[0]!);
-    expect(before).toEqual({ x: 224, y: 704, width: 192, height: 128 });
+    // Since GUG-037 the canonical workshop is itself production art (R7), drawn larger than its
+    // 192 x 128 footprint; the kit preview still swaps in art of different dimensions.
+    expect([before.width, before.height]).toEqual([230, 110]);
     expect(after.width).toBeGreaterThan(before.width);
     expect(after.y).toBeLessThan(before.y); // roof overhang extends beyond the footprint
   });
