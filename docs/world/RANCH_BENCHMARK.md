@@ -15,7 +15,9 @@ The ranch is the first scene built to the [perspective and sprite standards](../
 | Standing Wave mast (pennant and upgrade states) | R9 | Integrated: five layers chosen by state (`visibleWhen`) |
 | Sandstone outcrops | R10 | Integrated |
 | Boundary fence | R11 | Integrated (`ranchFence.ts`); colliders unchanged |
-| Joshua trees, cacti, ground, paths | R12 | Art requested |
+| Yuccas, barrel cacti, sagebrush | R12 | Integrated (background keyed out by the art script) |
+| Path texture | R12 | Integrated (`terrain.pathTexture`) |
+| Ground texture (tan) | R12 | Art requested |
 | Cowgirl and Scout in-game sprites | R2, R3 | GUG-040 to 043 |
 
 The art requests are in the [art brief](../design-bible/GUG-036-ART-BRIEF.md).

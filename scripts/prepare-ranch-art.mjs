@@ -19,7 +19,12 @@ const OUT = 'src/assets/art/ranch';
  * place: first redraw the source onto a canvas of another layer's size, scaled and offset, so
  * separately generated layers register (the upgraded mast is aligned to the basic mast by its
  * finial and base); crop then applies to that canvas.
+ * keyBackground: the source has a painted checkerboard instead of transparency (R12 plants).
+ * Near-white, near-grey pixels reachable from the border are cleared, as are enclosed pockets
+ * of them larger than KEY_POCKET pixels (gaps between branches); every subject is outlined in
+ * a dark line, so the fill stops there. One pass then clears the light fringe left on the edge.
  */
+const KEY_POCKET = 150;
 // All R9 layers share the basic mast's 720 × 1080 canvas and this crop.
 const MAST_CROP = [60, 100, 480, 890];
 const MAST_SIZE = [180, 332];
@@ -32,6 +37,16 @@ export const RANCH_ART = [
   // One file, two outcrops, cropped at a shared 0.142 units per pixel.
   { out: 'outcrop-low', src: 'r10-sandstone-outcrops', crop: [124, 256, 760, 296], size: [216, 84] },
   { out: 'outcrop-tall', src: 'r10-sandstone-outcrops', crop: [46, 704, 926, 524], size: [264, 148] },
+  // R12 plants: one sheet with a painted checkerboard, keyed out; shared 0.143 units per pixel.
+  { out: 'yucca-a', src: 'r12-desert-plants', keyBackground: true, crop: [32, 72, 452, 564], size: [130, 162] },
+  { out: 'yucca-b', src: 'r12-desert-plants', keyBackground: true, crop: [492, 16, 544, 624], size: [156, 180] },
+  { out: 'yucca-c', src: 'r12-desert-plants', keyBackground: true, crop: [1040, 28, 476, 612], size: [136, 176] },
+  { out: 'barrel-cactus-gold', src: 'r12-desert-plants', keyBackground: true, crop: [40, 696, 276, 268], size: [80, 78] },
+  { out: 'barrel-cactus-red', src: 'r12-desert-plants', keyBackground: true, crop: [344, 684, 324, 280], size: [92, 80] },
+  { out: 'sage-shrub-tall', src: 'r12-desert-plants', keyBackground: true, crop: [692, 684, 384, 280], size: [110, 80] },
+  { out: 'sage-shrub-low', src: 'r12-desert-plants', keyBackground: true, crop: [1092, 732, 404, 224], size: [116, 64] },
+  // R12 path: seamless; resampled whole, so it still tiles. Shown at 256 world units a repeat.
+  { out: 'path-dirt', src: 'r12-path-dirt', size: [512, 512] },
   { out: 'mast-basic', src: 'r9-mast-basic', crop: MAST_CROP, size: MAST_SIZE },
   {
     out: 'mast-upgraded',
@@ -64,7 +79,7 @@ async function main() {
   for (const item of RANCH_ART) {
     const src = fs.readFileSync(path.join(SRC, `${item.src}.png`)).toString('base64');
     const dataUrl = await page.evaluate(
-      async ({ src, crop, size, place, opaqueFrom }) => {
+      async ({ src, crop, size, place, keyBackground, pocket, opaqueFrom }) => {
         let img = new Image();
         img.src = `data:image/png;base64,${src}`;
         await img.decode();
@@ -76,6 +91,57 @@ async function main() {
           pg.imageSmoothingQuality = 'high';
           pg.drawImage(img, place.dx, place.dy, img.width * place.scale, img.height * place.scale);
           img = placed;
+        }
+        if (keyBackground) {
+          const W = img.width, H = img.height;
+          const kc = document.createElement('canvas');
+          kc.width = W;
+          kc.height = H;
+          const kg = kc.getContext('2d');
+          kg.drawImage(img, 0, 0);
+          const data = kg.getImageData(0, 0, W, H);
+          const D = data.data;
+          const isBg = (q, min) => {
+            const k = q * 4, r = D[k], g = D[k + 1], b = D[k + 2];
+            return Math.max(r, g, b) - Math.min(r, g, b) < 16 && Math.min(r, g, b) > min;
+          };
+          const label = new Int32Array(W * H);
+          const fill = (start, id) => {
+            const stack = [start], cells = [];
+            while (stack.length) {
+              const q = stack.pop();
+              if (label[q] || !isBg(q, 200)) continue;
+              label[q] = id;
+              cells.push(q);
+              const x = q % W, y = (q - x) / W;
+              if (x) stack.push(q - 1);
+              if (x < W - 1) stack.push(q + 1);
+              if (y) stack.push(q - W);
+              if (y < H - 1) stack.push(q + W);
+            }
+            return cells;
+          };
+          const clear = (q) => { D[q * 4 + 3] = 0; };
+          for (let x = 0; x < W; x++) { fill(x, 1); fill((H - 1) * W + x, 1); }
+          for (let y = 0; y < H; y++) { fill(y * W, 1); fill(y * W + W - 1, 1); }
+          for (let q = 0; q < W * H; q++) if (label[q] === 1) clear(q);
+          let id = 2;
+          for (let q = 0; q < W * H; q++) {
+            if (label[q] || !isBg(q, 200)) continue;
+            const cells = fill(q, id++);
+            if (cells.length > pocket) cells.forEach(clear);
+          }
+          // Defringe: light, grey pixels touching a cleared pixel.
+          const fringe = [];
+          for (let q = 0; q < W * H; q++) {
+            if (D[q * 4 + 3] === 0 || !isBg(q, 150)) continue;
+            const x = q % W;
+            const near = [q - 1, q + 1, q - W, q + W].some((n) => n >= 0 && n < W * H && Math.abs((n % W) - x) <= 1 && D[n * 4 + 3] === 0);
+            if (near) fringe.push(q);
+          }
+          fringe.forEach(clear);
+          kg.putImageData(data, 0, 0);
+          img = kc;
         }
         const [cx, cy, cw, ch] = crop ?? [0, 0, img.width, img.height];
         let canvas = document.createElement('canvas');
@@ -103,7 +169,7 @@ async function main() {
         g.putImageData(data, 0, 0);
         return out.toDataURL('image/png');
       },
-      { src, crop: item.crop, size: item.size, place: item.place, opaqueFrom: OPAQUE_FROM },
+      { src, crop: item.crop, size: item.size, place: item.place, keyBackground: item.keyBackground, pocket: KEY_POCKET, opaqueFrom: OPAQUE_FROM },
     );
     const file = path.join(OUT, `${item.out}.png`);
     fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));

@@ -493,3 +493,20 @@ describe('visibleWhen on visuals (GUG-037)', () => {
     }
   });
 });
+
+describe('terrain path texture (GUG-037)', () => {
+  const terrain = (assetId: string) => ({
+    palette: { ground: '#000000', groundAlt: '#000000', path: '#000000', cliff: '#000000', accent: '#000000' },
+    paths: [],
+    pathTexture: { assetId, tileSize: 256 },
+  });
+
+  it('accepts a registered texture and defaults its opacity to 1', () => {
+    expect(reasons(mapInput([box], { terrain: terrain('art.path-dirt') }))).toEqual([]);
+    expect(parse(mapInput([box], { terrain: terrain('art.path-dirt') })).terrain.pathTexture?.opacity).toBe(1);
+  });
+
+  it('rejects an unknown texture', () => {
+    expect(reasons(mapInput([box], { terrain: terrain('art.nope') })).some((r) => r.includes('terrain.pathTexture'))).toBe(true);
+  });
+});

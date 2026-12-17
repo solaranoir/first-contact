@@ -12,7 +12,7 @@ const provenance = {
   creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
   date: '2026-12-17',
   licenseOrUsageRights: 'Commissioned for this project by the repository owner',
-  source: 'docs/design-bible/reference (approved R4–R11), prepared by scripts/prepare-ranch-art.mjs',
+  source: 'docs/design-bible/reference (approved R4–R12), prepared by scripts/prepare-ranch-art.mjs',
 };
 
 const art = (
@@ -32,6 +32,15 @@ const art = (
 });
 
 export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
+  art('yucca-a', 'placeholder.joshua-tree', 130, 162, 'Branching yucca tree, trunk right of centre (R12).'),
+  art('yucca-b', 'placeholder.joshua-tree', 156, 180, 'Large branching yucca tree (R12).'),
+  art('yucca-c', 'placeholder.joshua-tree', 136, 176, 'Leaning yucca tree (R12).'),
+  art('barrel-cactus-gold', 'placeholder.cactus', 80, 78, 'Barrel cactus with gold flowers (R12).'),
+  art('barrel-cactus-red', 'placeholder.cactus', 92, 80, 'Barrel cactus with red flowers (R12).'),
+  art('sage-shrub-tall', 'placeholder.cactus', 110, 80, 'Tall sagebrush shrub (R12).'),
+  art('sage-shrub-low', 'placeholder.cactus', 116, 64, 'Low sagebrush shrub (R12).'),
+  // Drawn as a terrain fill; without it the flat path colour stays (that is its fallback).
+  art('path-dirt', 'placeholder.blank', 512, 512, 'Seamless red-dirt path texture, 256 world units a repeat (R12).'),
   art('fence-horizontal', 'placeholder.blank', 202, 48, 'Fence run, west-east: post on the left, rails to the right edge (R11).'),
   art('fence-vertical', 'placeholder.blank', 26, 150, 'Fence run, north-south: post at the bottom, rails to the top edge (R11).'),
   art('fence-post', 'placeholder.blank', 26, 48, 'Lone fence post, cut from the vertical run (R11).'),

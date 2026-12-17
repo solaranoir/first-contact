@@ -2,6 +2,14 @@ import fenceCorner from '../../assets/art/ranch/fence-corner.png?url';
 import fenceHorizontal from '../../assets/art/ranch/fence-horizontal.png?url';
 import fencePost from '../../assets/art/ranch/fence-post.png?url';
 import fenceVertical from '../../assets/art/ranch/fence-vertical.png?url';
+import yuccaA from '../../assets/art/ranch/yucca-a.png?url';
+import yuccaB from '../../assets/art/ranch/yucca-b.png?url';
+import yuccaC from '../../assets/art/ranch/yucca-c.png?url';
+import barrelCactusGold from '../../assets/art/ranch/barrel-cactus-gold.png?url';
+import barrelCactusRed from '../../assets/art/ranch/barrel-cactus-red.png?url';
+import sageShrubTall from '../../assets/art/ranch/sage-shrub-tall.png?url';
+import sageShrubLow from '../../assets/art/ranch/sage-shrub-low.png?url';
+import pathDirt from '../../assets/art/ranch/path-dirt.png?url';
 import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
@@ -28,6 +36,14 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.ranch-cabin': ranchCabin,
   'art.workshop': workshop,
   'art.greenhouse': greenhouse,
+  'art.yucca-a': yuccaA,
+  'art.yucca-b': yuccaB,
+  'art.yucca-c': yuccaC,
+  'art.barrel-cactus-gold': barrelCactusGold,
+  'art.barrel-cactus-red': barrelCactusRed,
+  'art.sage-shrub-tall': sageShrubTall,
+  'art.sage-shrub-low': sageShrubLow,
+  'art.path-dirt': pathDirt,
   'art.fence-horizontal': fenceHorizontal,
   'art.fence-vertical': fenceVertical,
   'art.fence-post': fencePost,

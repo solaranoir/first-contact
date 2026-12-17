@@ -62,6 +62,11 @@ export function validateWorldMap(
   const geometry = resolveWorldGeometry(map, null); // conditional colliders treated as solid
   const { width: W, height: H } = map.bounds;
 
+  const pathTexture = map.terrain.pathTexture;
+  if (pathTexture && !ctx.assets.get(pathTexture.assetId)) {
+    push({ component: 'terrain.pathTexture', ref: pathTexture.assetId, reason: 'unknown asset id (not in asset registry)' });
+  }
+
   // Unique object IDs within the map, unique shape / anchor / occlusion IDs within an object.
   const seen = new Set<string>();
   for (const obj of map.objects) {

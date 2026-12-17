@@ -28,6 +28,7 @@ export const RANCH_MAP = {
       { x: 352, y: 608, width: 224, height: 160 },
       { x: 304, y: 272, width: 240, height: 80 },
     ],
+    pathTexture: { assetId: 'art.path-dirt', tileSize: 256, opacity: 0.9 },
   },
   objects: [
     {
@@ -215,22 +216,22 @@ export const RANCH_MAP = {
     {
       id: 'ranch-tree-1',
       position: { x: 128, y: 154 },
-      visuals: [{ assetId: 'placeholder.joshua-tree', displaySize: { width: 44, height: 52 } }],
+      visuals: [{ assetId: 'art.yucca-a', displaySize: { width: 65, height: 81 }, origin: { x: 0.555, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-2',
       position: { x: 864, y: 188.6 },
-      visuals: [{ assetId: 'placeholder.joshua-tree', displaySize: { width: 48.4, height: 57.2 } }],
+      visuals: [{ assetId: 'art.yucca-c', displaySize: { width: 68, height: 88 }, origin: { x: 0.34, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-3',
       position: { x: 144, y: 808.7 },
-      visuals: [{ assetId: 'placeholder.joshua-tree', displaySize: { width: 41.8, height: 49.4 } }],
+      visuals: [{ assetId: 'art.yucca-b', displaySize: { width: 78, height: 90 }, origin: { x: 0.44, y: 0.985 } }],
     },
     {
       id: 'ranch-tree-4',
       position: { x: 1088, y: 795.3 },
-      visuals: [{ assetId: 'placeholder.joshua-tree', displaySize: { width: 46.2, height: 54.6 } }],
+      visuals: [{ assetId: 'art.yucca-a', displaySize: { width: 65, height: 81 }, origin: { x: 0.445, y: 0.985 }, flipX: true }],
     },
     {
       id: 'ranch-solar-1',
@@ -273,12 +274,23 @@ export const RANCH_MAP = {
     {
       id: 'ranch-cactus-1',
       position: { x: 640, y: 799 },
-      visuals: [{ assetId: 'placeholder.cactus', displaySize: { width: 24, height: 30 } }],
+      visuals: [{ assetId: 'art.barrel-cactus-red', displaySize: { width: 46, height: 40 }, origin: { x: 0.5, y: 0.98 } }],
     },
     {
       id: 'ranch-cactus-2',
       position: { x: 352, y: 381.5 },
-      visuals: [{ assetId: 'placeholder.cactus', displaySize: { width: 21.6, height: 27 } }],
+      visuals: [{ assetId: 'art.barrel-cactus-gold', displaySize: { width: 40, height: 39 }, origin: { x: 0.5, y: 0.98 } }],
+    },
+    // GUG-037 (R12): sagebrush. Decoration only: no colliders.
+    {
+      id: 'ranch-shrub-1',
+      position: { x: 760, y: 860 },
+      visuals: [{ assetId: 'art.sage-shrub-tall', displaySize: { width: 55, height: 40 }, origin: { x: 0.5, y: 0.98 } }],
+    },
+    {
+      id: 'ranch-shrub-2',
+      position: { x: 1150, y: 340 },
+      visuals: [{ assetId: 'art.sage-shrub-low', displaySize: { width: 58, height: 32 }, origin: { x: 0.5, y: 0.98 } }],
     },
     ...ranchFence(),
   ],

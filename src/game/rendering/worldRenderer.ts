@@ -42,6 +42,8 @@ export class WorldRenderer {
   private readonly live: LiveItem[] = [];
   private readonly rings = new Map<string, Phaser.GameObjects.Arc>();
   private terrain: Phaser.GameObjects.Graphics | null = null;
+  /** Path texture painted inside the path shapes, and its canvas texture key (GUG-037). */
+  private pathFill: { image: Phaser.GameObjects.Image; key: string } | null = null;
   private readonly extraRegistry: ReadonlyMap<string, AssetDefinition>;
 
   constructor(
@@ -60,6 +62,7 @@ export class WorldRenderer {
     this.terrain = paintTerrain(this.scene, this.map.terrain, this.map.bounds.width, this.map.bounds.height, TILE_SIZE).setDepth(
       LAYER_BASE.terrain,
     );
+    this.paintPathTexture();
     for (const item of this.plan) {
       const signature = this.signature(item, state);
       this.live.push({ item, signature, objects: this.instantiate(item, state) });
@@ -98,7 +101,7 @@ export class WorldRenderer {
 
   /** Number of live display objects (for cleanup diagnostics). */
   get displayObjectCount(): number {
-    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0);
+    return this.live.reduce((n, e) => n + e.objects.length, 0) + (this.terrain ? 1 : 0) + (this.pathFill ? 1 : 0);
   }
 
   destroy(): void {
@@ -107,6 +110,41 @@ export class WorldRenderer {
     this.rings.clear();
     this.terrain?.destroy();
     this.terrain = null;
+    if (this.pathFill) {
+      this.pathFill.image.destroy();
+      this.scene.textures.remove(this.pathFill.key);
+    }
+    this.pathFill = null;
+  }
+
+  /**
+   * Draws the map's path texture inside the path shapes, over the flat path colour. Without
+   * the texture (missing file, dev preview still loading) the flat colour simply stays.
+   * Painted once into a canvas as a single clipped fill: the canvas renderer's geometry masks
+   * keep only one shape, and one fill also avoids darker seams where path shapes overlap.
+   */
+  private paintPathTexture(): void {
+    const spec = this.map.terrain.pathTexture;
+    if (!spec || !this.scene.textures.exists(spec.assetId)) return;
+    const { width, height } = this.map.bounds;
+    const key = `path-fill:${this.map.id}`;
+    if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
+    const canvas = this.scene.textures.createCanvas(key, width, height);
+    if (!canvas) return;
+    const tile = document.createElement('canvas');
+    tile.width = spec.tileSize;
+    tile.height = spec.tileSize;
+    const tileCtx = tile.getContext('2d');
+    const pattern = tileCtx && (tileCtx.drawImage(this.scene.textures.get(spec.assetId).getSourceImage() as CanvasImageSource, 0, 0, spec.tileSize, spec.tileSize), canvas.context.createPattern(tile, 'repeat'));
+    if (!pattern) return;
+    const ctx = canvas.context;
+    ctx.beginPath();
+    for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
+    ctx.fillStyle = pattern;
+    ctx.fill();
+    canvas.refresh();
+    const image = this.scene.add.image(0, 0, key).setOrigin(0, 0).setAlpha(spec.opacity).setDepth(LAYER_BASE.terrain + 0.5);
+    this.pathFill = { image, key };
   }
 
   private stateFor(bindings: readonly StateRef[], state: GameState): Record<string, boolean | string> {

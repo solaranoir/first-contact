@@ -205,6 +205,13 @@ export const TerrainDefinitionSchema = z.object({
     accent: z.string(),
   }),
   paths: z.array(WorldRectSchema),
+  /**
+   * GUG-037: a seamless image drawn inside the path shapes, over the flat path colour (which
+   * stays as its fallback). tileSize is the world size of one repeat. Visual only.
+   */
+  pathTexture: z
+    .object({ assetId: z.string(), tileSize: z.number().positive(), opacity: z.number().min(0).max(1).default(1) })
+    .optional(),
 });
 export type TerrainDefinition = z.infer<typeof TerrainDefinitionSchema>;
 
