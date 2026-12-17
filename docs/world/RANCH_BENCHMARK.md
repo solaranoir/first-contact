@@ -11,7 +11,7 @@ The ranch is the first scene built to the [perspective and sprite standards](../
 | Solar panel, water barrel, two lamp posts | R6 | Integrated |
 | Ironwood (trunk, fading canopy) | R6 | Integrated |
 | Workshop | R7 | Integrated |
-| Greenhouse | R8 | Art requested |
+| Greenhouse | R8 | Integrated |
 | Standing Wave mast (pennant and upgrade states) | R9 | Art requested |
 | Sandstone outcrops | R10 | Art requested |
 | Boundary | R11 | Art requested |
@@ -40,6 +40,7 @@ Three changes move geometry or hotspots. Each was approved on 2026-12-17 (issue 
 | Wayfarer boarding point | (968, 512) | (1002, 628), the foot of the ramp |
 | Radio hotspot | x 560 | x 536 |
 | Locker hotspot | x 704 | x 684 |
+| Greenhouse hotspot | (312, 496), east wall | (244, 592), in front of the door |
 | Ironwood trunk collider | none | 24 × 10 at (880, 440) |
 
 `worldMigration.test.ts` still compares the whole ranch against the frozen v1.0 golden. It allows differences only inside the rectangles declared in `APPROVED_MIGRATIONS`, and separate tests check the new behaviour. New decoration (lamps, barrel) has no colliders, so walkability elsewhere is unchanged.

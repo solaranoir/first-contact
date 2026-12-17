@@ -1,3 +1,4 @@
+import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
 import lampPost from '../../assets/art/ranch/lamp-post.png?url';
@@ -15,6 +16,7 @@ import workshop from '../../assets/art/ranch/workshop.png?url';
 export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.ranch-cabin': ranchCabin,
   'art.workshop': workshop,
+  'art.greenhouse': greenhouse,
   'art.wayfarer-ship': wayfarerShip,
   'art.landing-pad': landingPad,
   'art.ironwood-trunk': ironwoodTrunk,

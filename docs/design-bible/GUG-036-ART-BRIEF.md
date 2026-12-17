@@ -28,6 +28,7 @@ The reference set (R1–R6) is complete.
 | R6 ironwood canopy | `reference/r6-ironwood-canopy.png` | 2026-12-17 | Canopy layer, 192 × 174 canvas. Trunk is a separate layer (next row). |
 | R6 ironwood trunk | `reference/r6-ironwood-trunk.png` | 2026-12-17 | Trunk layer on the same 1316 × 1195 canvas as the canopy. Branches end inside the canopy outline (0.3% of trunk pixels outside, edge softening only), so it reads correctly when the canopy fades for a player behind it. Replaces a rejected first draft whose branches poked out above the canopy. |
 | R7 workshop | `reference/r7-workshop.png` | 2026-12-17 | Separate high-resolution render (the concept-sheet version was the same design). About 230 units wide over the 192 footprint; the workbench is used from the open east end of the lean-to, so its hotspot stays put. |
+| R8 greenhouse | `reference/r8-greenhouse.png` | 2026-12-17 | Drawn at 176 × 122 with the dome over the 144 footprint; the water tank overhangs on the left. The door is on the front face, so its hotspot moves from the east wall to in front of the door (approved the same day). |
 
 All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 

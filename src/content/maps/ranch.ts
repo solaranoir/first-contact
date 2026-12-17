@@ -74,10 +74,12 @@ export const RANCH_MAP = {
     },
     {
       id: 'ranch-greenhouse',
-      label: "Greenhouse",
+      // No caption: the GUG-037 art reads as the greenhouse, and its hotspot is labelled.
       position: { x: 200, y: 560 },
       visuals: [
-        { assetId: 'placeholder.greenhouse', displaySize: { width: 144, height: 144 } },
+        // GUG-037 (R8): the dome spans the 144-wide footprint; the water tank overhangs on the
+        // left. The dome is centred 54.7% across and its wall meets the ground 96.3% down.
+        { assetId: 'art.greenhouse', displaySize: { width: 176, height: 122 }, origin: { x: 0.547, y: 0.963 } },
       ],
       colliders: [{ id: 'ranch-greenhouse-body', kind: 'rectangle', offset: { x: -72, y: -144 }, width: 144, height: 144 }],
       interaction: {
@@ -86,8 +88,10 @@ export const RANCH_MAP = {
         name: "Sun-Dome Greenhouse",
         actionLabel: "Inspect Greenhouse",
         description: "Glass geodesic dome filled with hardy desert sage and tomatoes.",
-        focus: { x: 88, y: -64 },
-        anchors: [{ id: 'approach', position: { x: 112, y: -64 } }],
+        // GUG-037 (approved 2026-12-17): in front of the door on the dome's front face, at
+        // (244, 592), instead of beside the east wall at (312, 496).
+        focus: { x: 44, y: 16 },
+        anchors: [{ id: 'approach', position: { x: 44, y: 32 } }],
         activationRange: DEFAULT_ACTIVATION_RANGE,
       },
     },

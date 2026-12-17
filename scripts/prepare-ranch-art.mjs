@@ -16,6 +16,7 @@ const OUT = 'src/assets/art/ranch';
 
 /** crop: [x, y, w, h] in source pixels (omit for the whole canvas); size: texture size in pixels. */
 export const RANCH_ART = [
+  { out: 'greenhouse', src: 'r8-greenhouse', crop: [14, 177, 1235, 855], size: [352, 244] },
   { out: 'workshop', src: 'r7-workshop', crop: [10, 150, 1514, 724], size: [460, 220] },
   { out: 'ranch-cabin', src: 'r4-ranch-cabin', crop: [30, 70, 1396, 924], size: [640, 424] },
   { out: 'wayfarer-ship', src: 'r5-wayfarer-and-pad', crop: [324, 24, 920, 632], size: [656, 452] },

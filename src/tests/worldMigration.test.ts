@@ -33,6 +33,8 @@ const APPROVED_MIGRATIONS: Record<'ranch' | 'canyon' | 'observatory', { why: str
     // GUG-037: radio and locker hotspots move onto the console and locker painted on the porch.
     { why: 'radio hotspot', x: 488, y: 248, width: 128, height: 144 },
     { why: 'locker hotspot', x: 632, y: 248, width: 128, height: 144 },
+    // GUG-037: the greenhouse hotspot moves from its east wall to in front of the painted door.
+    { why: 'greenhouse hotspot', x: 200, y: 440, width: 160, height: 192 },
   ],
   canyon: [],
   observatory: [],
@@ -115,6 +117,11 @@ describe('GUG-037 ranch migration', () => {
   it('puts the radio and locker hotspots in front of the painted console and locker', () => {
     expect(nearest(536, 336)).toBe('ranch-radio');
     expect(nearest(684, 336)).toBe('ranch-locker');
+  });
+
+  it('uses the greenhouse from in front of its door', () => {
+    expect(nearest(244, 592)).toBe('ranch-greenhouse');
+    expect(isPositionWalkable(244, 592, map.geometry)).toBe(true);
   });
 });
 
