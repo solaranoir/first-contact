@@ -4,9 +4,9 @@ import type { AssetDefinition } from './assetRegistry.ts';
  * GUG-037 ranch benchmark: production art from the approved GUG-036 reference set.
  *
  * Textures are produced by `npm run art:ranch` (scripts/prepare-ranch-art.mjs) from
- * docs/design-bible/reference/, at exactly 2× their world display size (S-5). Status stays
- * 'in-engine-review' until the art director signs off the integrated scene, which is also what
- * makes the sprite-standards test enforce their texel density.
+ * docs/design-bible/reference/, at exactly 2× their world display size (S-5). The art director
+ * signed off the integrated scene on 2026-12-17, so all are 'approved'; the sprite-standards
+ * test enforces their texel density.
  */
 const provenance = {
   creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
@@ -27,7 +27,7 @@ const art = (
   fallbackAssetId,
   sourceSize: { width, height },
   provenance,
-  status: 'in-engine-review',
+  status: 'approved',
   description,
 });
 

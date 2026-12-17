@@ -1,6 +1,6 @@
 # Ranch visual benchmark (GUG-037)
 
-The ranch is the first scene built to the [perspective and sprite standards](../design-bible/PERSPECTIVE-AND-SPRITE-STANDARDS.md) with production art. **Other environments wait for the art director's sign-off on it** (issue #37).
+The ranch is the first scene built to the [perspective and sprite standards](../design-bible/PERSPECTIVE-AND-SPRITE-STANDARDS.md) with production art. **The art director signed off the integrated scene on 2026-12-17** (issue #37), so other environments can now follow it.
 
 ## Status
 
@@ -26,11 +26,11 @@ The art requests are in the [art brief](../design-bible/GUG-036-ART-BRIEF.md).
 
 1. Approved images live in `docs/design-bible/reference/`.
 2. `npm run art:ranch` (`scripts/prepare-ranch-art.mjs`) crops each one, resamples it to exactly 2× its world size (S-5), and makes the generator's near-opaque pixels fully opaque. The output goes to `src/assets/art/ranch/` and is committed, so builds never run the script.
-3. `src/content/assets/ranchArt.ts` registers each texture as an `image` asset with provenance, a procedural fallback, and status `in-engine-review`. At that status the sprite-standards test enforces its texel density.
+3. `src/content/assets/ranchArt.ts` registers each texture as an `image` asset with provenance, a procedural fallback, and status `approved` (it was `in-engine-review` until sign-off). At either status the sprite-standards test enforces its texel density.
 4. `src/game/rendering/productionArt.ts` maps asset IDs to URLs, and `FrontierScene.preload` loads them before the first world build. A failed load draws the fallback.
 5. `src/content/maps/ranch.ts` points visuals at the assets, with `origin` at each image's ground-contact point.
 
-When the art director approves the scene, change the statuses to `approved`.
+The art director approved the scene on 2026-12-17, and the statuses were changed to `approved`.
 
 ## Approved gameplay migration
 
@@ -61,3 +61,5 @@ When reviewing, look for:
 - ground contact: nothing floats or sinks;
 - the canopy fades cleanly with no cut branch ends;
 - hotspots and labels sit on the objects they name.
+
+**Result:** approved by the art director on 2026-12-17, with R4–R12 integrated as shown in PR #114.
