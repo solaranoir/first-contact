@@ -34,9 +34,11 @@ Sizes are the **world size** each subject is drawn at in game (1 world unit = 1 
 - **Proportions:** cowgirl 48 tall including her hat; Scout 28 tall at the head; door 52 tall; wall eave 76. The cowgirl's head-to-hat-brim must be clearly below the top of the door.
 - **Aspect:** 16:9. A plain flat background is fine here.
 - **Why:** this is the image that locks scale (S-4).
+- **Angle:** a straight front view is acceptable for R1 only, because it makes heights easy to measure. Everything else uses the three-quarter angle.
+- **Cowgirl's jacket:** rust #AD5035, as in R2.
 
 ### R2. Cowgirl turnaround
-- **Identity (protected, bible §8):** wide-brim hat, red bandana, practical utility clothing, radio backpack, boots. A small hat badge in the shape of a **star**.
+- **Identity (protected, bible §8):** wide-brim hat, red bandana, practical utility clothing, radio backpack, boots. A small hat badge in the shape of a **star**. The **jacket is Redshift Rust #AD5035** by default: the game's outfit setting colours the jacket, and rust is the default.
 - **Proportions:** stylised and cozy, about 3.5–4 heads tall. Big readable hat and silhouette. Detail must survive being shown just **48 px tall**.
 - **Content:** four standing poses on one sheet, **facing south (towards the camera), north, east and west**. Same height and the same ground line, evenly spaced, with no overlap.
 - **Aspect:** 2:1.
@@ -78,7 +80,7 @@ Each prop is a separate image, at the same angle and scale, with transparent bac
 - [ ] Palette, outline weight, grain and detail match the reference workshop.
 - [ ] Scale matches R1. The cowgirl, Scout, doors and props are consistent.
 - [ ] Readable when shrunk to game size: cowgirl 48 px, Scout 28 px, props at their listed size.
-- [ ] Transparent (or flat #00FF00) background. No halo, white edge, text, logo or watermark. Nothing cropped.
+- [ ] Transparent (or flat #00FF00) background. No halo, white edge, text, logo or watermark. Nothing cropped. **A checkerboard you can see is not transparency:** many generators paint one. Check the file, for example by opening it over a coloured background, and use the tool's transparent-background option or the flat #00FF00 fallback.
 - [ ] Protected identity details are present: hat, red bandana, backpack, badge; Scout's markings and bandana.
 - [ ] Provenance recorded: tool and model, date, prompt, and the usage rights of the output (needed for the asset manifest).
 
