@@ -19,6 +19,11 @@
 | R3 Scout turnaround | `reference/r3-scout-turnaround.png` | 2026-12-17 | Canonical Scout design, standing in all four views, with a radio antenna on his pack. Side views about 1.6:1 wide. The first attempt (side and back views sitting) was rejected. |
 | R4 ranch cabin | `reference/r4-ranch-cabin.png` | 2026-12-17 | At door = 52 the cabin is 321 × 212 units: matches the 320-wide slot; display height becomes 212 (overhang up-screen clears the north wall). Radio console and locker are painted in (they have no state art). Integration moves the radio hotspot about 32 units left and the locker about 16 left to sit on the art. Shares several motifs with `workshop-expanded`; differentiate the workshop when it is produced. |
 | R5 Wayfarer and landing pad | `reference/r5-wayfarer-and-pad.png` | 2026-12-17 | Ship and pad share one file without overlapping; integration splits them. **True scale chosen:** the hatch must clear the 48-unit cowgirl, so the ship is about 320 units wide (cabin-sized) and the pad about 310 across, replacing the 144 × 192 placeholder slot. GUG-037 moves the ship and pad about 45 units west, between the NE and SE rocks, and moves the boarding hotspot to the foot of the ramp. The pad is a ground-detail decal. |
+| R6 lamp post | `reference/r6-lamp-post.png` | 2026-12-17 | 16 × 64 units. |
+| R6 solar panel | `reference/r6-solar-panel.png` | 2026-12-17 | 64 × 40 units. |
+| R6 water barrel | `reference/r6-water-barrel.png` | 2026-12-17 | 24 × 32 units. |
+| R6 signal mast | `reference/r6-signal-mast.png` | 2026-12-17 | 40 × 120 units; matches the kit radio tower. |
+| R6 ironwood canopy | `reference/r6-ironwood-canopy.png` | 2026-12-17 | Canopy layer, 192 × 174 canvas. **Trunk layer pending:** the first trunk's branches poked out above the canopy, and trimming them leaves cut ends visible when the canopy fades for a player behind it. Regenerate the trunk with this canopy attached, so every branch ends inside the canopy outline. |
 
 All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 
