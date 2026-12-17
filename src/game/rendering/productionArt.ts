@@ -1,3 +1,7 @@
+import fenceCorner from '../../assets/art/ranch/fence-corner.png?url';
+import fenceHorizontal from '../../assets/art/ranch/fence-horizontal.png?url';
+import fencePost from '../../assets/art/ranch/fence-post.png?url';
+import fenceVertical from '../../assets/art/ranch/fence-vertical.png?url';
 import greenhouse from '../../assets/art/ranch/greenhouse.png?url';
 import ironwoodCanopy from '../../assets/art/ranch/ironwood-canopy.png?url';
 import ironwoodTrunk from '../../assets/art/ranch/ironwood-trunk.png?url';
@@ -24,6 +28,10 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.ranch-cabin': ranchCabin,
   'art.workshop': workshop,
   'art.greenhouse': greenhouse,
+  'art.fence-horizontal': fenceHorizontal,
+  'art.fence-vertical': fenceVertical,
+  'art.fence-post': fencePost,
+  'art.fence-corner': fenceCorner,
   'art.mast-basic': mastBasic,
   'art.outcrop-low': outcropLow,
   'art.outcrop-tall': outcropTall,

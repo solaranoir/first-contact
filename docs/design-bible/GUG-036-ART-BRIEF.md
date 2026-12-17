@@ -31,6 +31,7 @@ The reference set (R1–R6) is complete.
 | R8 greenhouse | `reference/r8-greenhouse.png` | 2026-12-17 | Drawn at 176 × 122 with the dome over the 144 footprint; the water tank overhangs on the left. The door is on the front face, so its hotspot moves from the east wall to in front of the door (approved the same day). |
 | R9 Standing Wave mast | `reference/r9-mast-basic.png`, `r9-mast-upgraded.png`, `r9-pennant-{rust,sage,gold}.png` | 2026-12-17 | Five layers on the basic mast's 720 × 1080 canvas; pennants sit on the finial. The upgraded mast was a separate render on a 1024 × 1536 canvas: the art script scales it by 0.606 and aligns it by its finial and base. The first upgraded render had a cropped base and was rejected. |
 | R10 sandstone outcrops | `reference/r10-sandstone-outcrops.png` | 2026-12-17 | Two outcrops in one file, cropped at a shared scale: the low one (108 × 42) is the north-east rock, the tall one (132 × 74) the south-east rock. Footprints unchanged. |
+| R11 boundary fence | `reference/r11-fence.png` | 2026-12-17 | Three pieces in one file (horizontal run, vertical run, L corner), 24 units tall; a lone post is cut from the vertical run. Laid out in `ranchFence.ts` so rail ends tuck under the next post; the boundary bands keep their colliders. The first attempt (diagonal vertical run, arrowhead corner, doubled posts) was rejected. |
 
 All approved files have subjects at alpha 252–253 rather than 255; integration clamps near-opaque alpha to 255.
 

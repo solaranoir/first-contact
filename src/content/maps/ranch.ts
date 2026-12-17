@@ -2,6 +2,7 @@
 // Object positions are ground-contact points; all offsets are relative to them.
 import { LOCATION_GEOMETRY } from '../../domain/index.ts';
 import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput } from '../../world/index.ts';
+import { ranchFence } from './ranchFence.ts';
 
 const GEO = LOCATION_GEOMETRY.ranch;
 
@@ -32,36 +33,28 @@ export const RANCH_MAP = {
     {
       id: 'ranch-wall-n',
       position: { x: 640, y: 64 },
-      visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 1280, height: 64 } },
-      ],
+      // GUG-037: drawn by the R11 fence (ranchFence.ts); the band keeps its collider.
       colliders: [{ id: 'ranch-wall-n', kind: 'rectangle', offset: { x: -640, y: -64 }, width: 1280, height: 64 }],
       depth: { layer: 'terrain', sortOffset: 10 },
     },
     {
       id: 'ranch-wall-s',
       position: { x: 640, y: 960 },
-      visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 1280, height: 64 } },
-      ],
+      // GUG-037: drawn by the R11 fence (ranchFence.ts); the band keeps its collider.
       colliders: [{ id: 'ranch-wall-s', kind: 'rectangle', offset: { x: -640, y: -64 }, width: 1280, height: 64 }],
       depth: { layer: 'terrain', sortOffset: 10 },
     },
     {
       id: 'ranch-wall-w',
       position: { x: 32, y: 896 },
-      visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 64, height: 832 } },
-      ],
+      // GUG-037: drawn by the R11 fence (ranchFence.ts); the band keeps its collider.
       colliders: [{ id: 'ranch-wall-w', kind: 'rectangle', offset: { x: -32, y: -832 }, width: 64, height: 832 }],
       depth: { layer: 'terrain', sortOffset: 10 },
     },
     {
       id: 'ranch-wall-e',
       position: { x: 1248, y: 896 },
-      visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 64, height: 832 } },
-      ],
+      // GUG-037: drawn by the R11 fence (ranchFence.ts); the band keeps its collider.
       colliders: [{ id: 'ranch-wall-e', kind: 'rectangle', offset: { x: -32, y: -832 }, width: 64, height: 832 }],
       depth: { layer: 'terrain', sortOffset: 10 },
     },
@@ -287,6 +280,7 @@ export const RANCH_MAP = {
       position: { x: 352, y: 381.5 },
       visuals: [{ assetId: 'placeholder.cactus', displaySize: { width: 21.6, height: 27 } }],
     },
+    ...ranchFence(),
   ],
   transitions: [
     // GUG-037: regions follow the Wayfarer's new approach anchor (1002, 628).

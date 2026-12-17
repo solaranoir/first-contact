@@ -12,7 +12,7 @@ const provenance = {
   creatorOrTool: 'Image-generation model, directed by the project art director (GUG-036 art brief)',
   date: '2026-12-17',
   licenseOrUsageRights: 'Commissioned for this project by the repository owner',
-  source: 'docs/design-bible/reference (approved R4–R10), prepared by scripts/prepare-ranch-art.mjs',
+  source: 'docs/design-bible/reference (approved R4–R11), prepared by scripts/prepare-ranch-art.mjs',
 };
 
 const art = (
@@ -32,6 +32,10 @@ const art = (
 });
 
 export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
+  art('fence-horizontal', 'placeholder.blank', 202, 48, 'Fence run, west-east: post on the left, rails to the right edge (R11).'),
+  art('fence-vertical', 'placeholder.blank', 26, 150, 'Fence run, north-south: post at the bottom, rails to the top edge (R11).'),
+  art('fence-post', 'placeholder.blank', 26, 48, 'Lone fence post, cut from the vertical run (R11).'),
+  art('fence-corner', 'placeholder.blank', 136, 140, 'Fence corner: rails up and to the right (R11). Mirrored for the other side.'),
   art('outcrop-low', 'placeholder.mesa', 216, 84, 'Low layered sandstone outcrop (R10).'),
   art('outcrop-tall', 'placeholder.mesa', 264, 148, 'Taller stepped sandstone outcrop (R10).'),
   art('mast-basic', 'placeholder.antenna-mast', 180, 332, 'Standing Wave mast before the upgrade (R9).'),

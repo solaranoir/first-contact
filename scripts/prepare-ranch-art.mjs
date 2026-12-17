@@ -24,6 +24,11 @@ const OUT = 'src/assets/art/ranch';
 const MAST_CROP = [60, 100, 480, 890];
 const MAST_SIZE = [180, 332];
 export const RANCH_ART = [
+  // R11 fence pieces, one file, cropped at a shared 0.1076 units per pixel (24 units tall).
+  { out: 'fence-horizontal', src: 'r11-fence', crop: [41, 305, 938, 223], size: [202, 48] },
+  { out: 'fence-vertical', src: 'r11-fence', crop: [1155, 12, 120, 694], size: [26, 150] },
+  { out: 'fence-post', src: 'r11-fence', crop: [1155, 483, 120, 223], size: [26, 48] },
+  { out: 'fence-corner', src: 'r11-fence', crop: [1526, 12, 634, 646], size: [136, 140] },
   // One file, two outcrops, cropped at a shared 0.142 units per pixel.
   { out: 'outcrop-low', src: 'r10-sandstone-outcrops', crop: [124, 256, 760, 296], size: [216, 84] },
   { out: 'outcrop-tall', src: 'r10-sandstone-outcrops', crop: [46, 704, 926, 524], size: [264, 148] },
