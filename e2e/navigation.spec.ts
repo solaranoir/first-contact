@@ -86,6 +86,28 @@ async function continueFrom(page: Page, state: Record<string, unknown>, settings
   await page.getByTestId('continue-game-btn').click();
 }
 
+/** Consistent progress (GUG-003) for a canyon save at `survey`. */
+const CANYON_SURVEY = {
+  location: 'canyon',
+  position: { x: 192, y: 512 },
+  step: 'survey',
+  collectedSources: ['ranch-locker-kit', 'ranch-locker-fuse'],
+  inventory: { 'repair-kit': 1, 'spare-fuse': 1 },
+  discoveries: ['ranch-radio-log', 'signal-7113'],
+};
+
+/** Consistent progress (GUG-003) for an observatory save at `power`. */
+const OBSERVATORY_POWER = {
+  ...CANYON_SURVEY,
+  location: 'observatory',
+  position: { x: 480, y: 640 },
+  step: 'power',
+  surveyPosts: ['survey-post-north', 'survey-post-ridge', 'survey-post-basin'],
+  cableFound: true,
+  badges: ['signal-wrangler'],
+  discoveries: ['ranch-radio-log', 'signal-7113', 'observatory-bearing', 'buried-conduit'],
+};
+
 async function guidedTo(page: Page, interactableId: string) {
   await page.getByTestId('hud-landmarks-btn').click();
   await page.getByTestId(`landmark-go-${interactableId}`).click();
@@ -173,7 +195,7 @@ test('guided landmark travel walks there, can be interrupted, and persists as a 
 });
 
 test('guided travel crosses the Redshift Badlands around the mesas', async ({ page }) => {
-  await continueFrom(page, { location: 'canyon', position: { x: 192, y: 512 }, step: 'survey' }, { landmarkTravel: 'guided' });
+  await continueFrom(page, CANYON_SURVEY, { landmarkTravel: 'guided' });
   await expect(page.getByTestId('hud-location')).toHaveText('Redshift Badlands');
 
   await guidedTo(page, 'survey-post-ridge');
@@ -187,7 +209,7 @@ test('guided travel crosses the Redshift Badlands around the mesas', async ({ pa
 });
 
 test('the observatory interaction points are reached on valid routes', async ({ page }) => {
-  await continueFrom(page, { location: 'observatory', position: { x: 480, y: 640 }, step: 'power', cableFound: true }, { landmarkTravel: 'guided' });
+  await continueFrom(page, OBSERVATORY_POWER, { landmarkTravel: 'guided' });
   await expect(page.getByTestId('hud-location')).toHaveText('Redshift Observatory');
 
   await guidedTo(page, 'observatory-relay');

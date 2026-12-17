@@ -48,6 +48,28 @@ const at = (location: Location, x: number, y: number): GameState => ({
   position: { x, y },
 });
 
+/** A state the reducer can produce at `location` (survey for the canyon, relay for the observatory). */
+function consistentAt(location: Location, x: number, y: number): GameState {
+  const base = at(location, x, y);
+  const survey: GameState = {
+    ...base,
+    step: 'survey',
+    radioIdentified: true,
+    collectedSources: ['ranch-locker-kit', 'ranch-locker-fuse'],
+    inventory: { 'repair-kit': 1, 'spare-fuse': 1 },
+    discoveries: ['ranch-radio-log', 'signal-7113'],
+  };
+  if (location !== 'observatory') return survey;
+  return {
+    ...survey,
+    step: 'power',
+    surveyPosts: ['survey-post-north', 'survey-post-ridge', 'survey-post-basin'],
+    cableFound: true,
+    badges: ['signal-wrangler'],
+    discoveries: [...survey.discoveries, 'observatory-bearing', 'buried-conduit'],
+  };
+}
+
 describe('GUG-002 validateRestoredPosition: footprint and bounds', () => {
   it('accepts a clear position unchanged', () => {
     expect(validateRestoredPosition(RANCH, null, { x: 640, y: 560 })).toEqual({
@@ -213,17 +235,25 @@ describe('GUG-002 shipped maps', () => {
 describe('GUG-002 save repository integration', () => {
   it('loads a valid saved position without a recovery notice', () => {
     const storage = memoryStorage();
-    storage.setItem(SAVE_PRIMARY_KEY, envelope(at('canyon', 192, 512)));
+    storage.setItem(SAVE_PRIMARY_KEY, envelope(consistentAt('canyon', 192, 512)));
     const res = createSaveRepository(storage).inspect();
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
     expect(res.envelope.state.position).toEqual({ x: 192, y: 512 });
     expect(res.positionRecovery).toBeUndefined();
+    expect(res.stateRepair).toBeUndefined();
   });
 
   it('recovers a blocked primary save, keeps progress, and explains why', () => {
     const storage = memoryStorage();
-    const saved: GameState = { ...at('ranch', 608, 200), step: 'prepare', inventory: { 'repair-kit': 1 } };
+    const saved: GameState = {
+      ...at('ranch', 608, 200),
+      step: 'prepare',
+      radioIdentified: true,
+      discoveries: ['ranch-radio-log', 'signal-7113'],
+      collectedSources: ['ranch-locker-kit'],
+      inventory: { 'repair-kit': 1 },
+    };
     storage.setItem(SAVE_PRIMARY_KEY, envelope(saved));
     const res = createSaveRepository(storage).inspect();
     expect(res.status).toBe('ok');
@@ -248,7 +278,7 @@ describe('GUG-002 save repository integration', () => {
   it('recovers the position in a backup save as well', () => {
     const storage = memoryStorage();
     storage.setItem(SAVE_PRIMARY_KEY, '{broken');
-    storage.setItem(SAVE_BACKUP_KEY, envelope(at('observatory', 1, 1)));
+    storage.setItem(SAVE_BACKUP_KEY, envelope(consistentAt('observatory', 1, 1)));
     const res = createSaveRepository(storage).inspect();
     expect(res.status).toBe('recovered');
     if (res.status !== 'recovered') return;
@@ -258,7 +288,7 @@ describe('GUG-002 save repository integration', () => {
 
   it('recovers positions in imported JSON', () => {
     const repo = createSaveRepository(memoryStorage());
-    const res = repo.importJson(envelope(at('canyon', 0, 0)));
+    const res = repo.importJson(envelope(consistentAt('canyon', 0, 0)));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.envelope.state.position).toEqual(LOCATION_GEOMETRY.canyon.spawn);
