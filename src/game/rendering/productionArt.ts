@@ -160,6 +160,42 @@ import canyonGrassRocks from '../../assets/art/canyon/canyon-grass-rocks.png?url
 import canyonGrassClump from '../../assets/art/canyon/canyon-grass-clump.png?url';
 import canyonGrassWind from '../../assets/art/canyon/canyon-grass-wind.png?url';
 
+import canyonV2Ground from '../../assets/art/canyon/canyon-v2-ground.png?url';
+import canyonV2Trail from '../../assets/art/canyon/canyon-v2-trail.png?url';
+import canyonV2Sandstone from '../../assets/art/canyon/canyon-v2-sandstone.png?url';
+import canyonV2SedimentA from '../../assets/art/canyon/canyon-v2-sediment-a.png?url';
+import canyonV2SedimentB from '../../assets/art/canyon/canyon-v2-sediment-b.png?url';
+import canyonV2SedimentC from '../../assets/art/canyon/canyon-v2-sediment-c.png?url';
+import canyonV2SedimentD from '../../assets/art/canyon/canyon-v2-sediment-d.png?url';
+import canyonV2TalusA from '../../assets/art/canyon/canyon-v2-talus-a.png?url';
+import canyonV2TalusB from '../../assets/art/canyon/canyon-v2-talus-b.png?url';
+import canyonV2TalusC from '../../assets/art/canyon/canyon-v2-talus-c.png?url';
+import canyonV2CliffExtA from '../../assets/art/canyon/canyon-v2-cliff-ext-a.png?url';
+import canyonV2CliffExtB from '../../assets/art/canyon/canyon-v2-cliff-ext-b.png?url';
+import canyonV2CliffExtC from '../../assets/art/canyon/canyon-v2-cliff-ext-c.png?url';
+import canyonV2CliffExtD from '../../assets/art/canyon/canyon-v2-cliff-ext-d.png?url';
+import canyonV2CliffEndA from '../../assets/art/canyon/canyon-v2-cliff-end-a.png?url';
+import canyonV2CliffEndB from '../../assets/art/canyon/canyon-v2-cliff-end-b.png?url';
+import canyonV2CliffEndC from '../../assets/art/canyon/canyon-v2-cliff-end-c.png?url';
+import canyonV2CliffEndD from '../../assets/art/canyon/canyon-v2-cliff-end-d.png?url';
+import canyonV2ShelfA from '../../assets/art/canyon/canyon-v2-shelf-a.png?url';
+import canyonV2ShelfB from '../../assets/art/canyon/canyon-v2-shelf-b.png?url';
+import canyonV2ShelfC from '../../assets/art/canyon/canyon-v2-shelf-c.png?url';
+import canyonV2WashA from '../../assets/art/canyon/canyon-v2-wash-a.png?url';
+import canyonV2WashB from '../../assets/art/canyon/canyon-v2-wash-b.png?url';
+import canyonV2WashC from '../../assets/art/canyon/canyon-v2-wash-c.png?url';
+import canyonV2LandingClearing from '../../assets/art/canyon/canyon-v2-landing-clearing.png?url';
+import canyonV2LegMarks from '../../assets/art/canyon/canyon-v2-leg-marks.png?url';
+import canyonV2PassWest from '../../assets/art/canyon/canyon-v2-pass-west.png?url';
+import canyonV2PassEast from '../../assets/art/canyon/canyon-v2-pass-east.png?url';
+import canyonV2OccluderA from '../../assets/art/canyon/canyon-v2-occluder-a.png?url';
+import canyonV2OccluderB from '../../assets/art/canyon/canyon-v2-occluder-b.png?url';
+import canyonV2OccluderC from '../../assets/art/canyon/canyon-v2-occluder-c.png?url';
+import canyonV2FloraA from '../../assets/art/canyon/canyon-v2-flora-a.png?url';
+import canyonV2FloraB from '../../assets/art/canyon/canyon-v2-flora-b.png?url';
+import canyonV2FloraC from '../../assets/art/canyon/canyon-v2-flora-c.png?url';
+import canyonWayfarerShip from '../../assets/art/canyon/canyon-wayfarer-ship.png?url';
+
 /**
  * GUG-037 + V2/V3 Ranch Art, Redshift Badlands Production Art & Approved R2/R3 Characters:
  * Runtime URLs for production image assets, keyed by asset ID.
@@ -323,4 +359,39 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-grass-rocks': canyonGrassRocks,
   'art.canyon-grass-clump': canyonGrassClump,
   'art.canyon-grass-wind': canyonGrassWind,
+  'art.canyon-v2-ground': canyonV2Ground,
+  'art.canyon-v2-trail': canyonV2Trail,
+  'art.canyon-v2-sandstone': canyonV2Sandstone,
+  'art.canyon-v2-sediment-a': canyonV2SedimentA,
+  'art.canyon-v2-sediment-b': canyonV2SedimentB,
+  'art.canyon-v2-sediment-c': canyonV2SedimentC,
+  'art.canyon-v2-sediment-d': canyonV2SedimentD,
+  'art.canyon-v2-talus-a': canyonV2TalusA,
+  'art.canyon-v2-talus-b': canyonV2TalusB,
+  'art.canyon-v2-talus-c': canyonV2TalusC,
+  'art.canyon-v2-cliff-ext-a': canyonV2CliffExtA,
+  'art.canyon-v2-cliff-ext-b': canyonV2CliffExtB,
+  'art.canyon-v2-cliff-ext-c': canyonV2CliffExtC,
+  'art.canyon-v2-cliff-ext-d': canyonV2CliffExtD,
+  'art.canyon-v2-cliff-end-a': canyonV2CliffEndA,
+  'art.canyon-v2-cliff-end-b': canyonV2CliffEndB,
+  'art.canyon-v2-cliff-end-c': canyonV2CliffEndC,
+  'art.canyon-v2-cliff-end-d': canyonV2CliffEndD,
+  'art.canyon-v2-shelf-a': canyonV2ShelfA,
+  'art.canyon-v2-shelf-b': canyonV2ShelfB,
+  'art.canyon-v2-shelf-c': canyonV2ShelfC,
+  'art.canyon-v2-wash-a': canyonV2WashA,
+  'art.canyon-v2-wash-b': canyonV2WashB,
+  'art.canyon-v2-wash-c': canyonV2WashC,
+  'art.canyon-v2-landing-clearing': canyonV2LandingClearing,
+  'art.canyon-v2-leg-marks': canyonV2LegMarks,
+  'art.canyon-v2-pass-west': canyonV2PassWest,
+  'art.canyon-v2-pass-east': canyonV2PassEast,
+  'art.canyon-v2-occluder-a': canyonV2OccluderA,
+  'art.canyon-v2-occluder-b': canyonV2OccluderB,
+  'art.canyon-v2-occluder-c': canyonV2OccluderC,
+  'art.canyon-v2-flora-a': canyonV2FloraA,
+  'art.canyon-v2-flora-b': canyonV2FloraB,
+  'art.canyon-v2-flora-c': canyonV2FloraC,
+  'art.canyon-wayfarer-ship': canyonWayfarerShip,
 };

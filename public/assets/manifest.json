@@ -128,6 +128,15 @@
       "status": "final",
       "license": "Commissioned for this project by the repository owner",
       "attribution": "Prepared from feat/redshift_assets art/ (B1-B4 briefs, terrain tiles, and Badlands prop sheets) at 2x texel density via scripts/prepare-canyon-art.py"
+    },
+    {
+      "id": "redshift-badlands-v2-b8-pack",
+      "path": "src/assets/art/canyon/canyon-v2-*.png",
+      "type": "image/png",
+      "origin": "commissioned-atlas",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from B8.01-B8.14 Redshift Badlands V2 terrain, cliff, dry wash, landing clearing, occlusion, and flora atlases at 2x texel density via scripts/prepare-canyon-v2.py"
     }
   ]
 }

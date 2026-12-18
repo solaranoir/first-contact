@@ -96,4 +96,52 @@ export const CANYON_ART_ASSETS: readonly AssetDefinition[] = [
   art('canyon-grass-rocks', 'placeholder.blank', 128, 92, 'Dry Badlands grass tuft anchored by sandstone pebbles.'),
   art('canyon-grass-clump', 'placeholder.blank', 112, 88, 'Sparse dry desert grass clump.'),
   art('canyon-grass-wind', 'placeholder.blank', 112, 88, 'Wind-bent dry Badlands grass tuft.'),
+
+  // ── Redshift Badlands V2 (B8.01–B8.14) Geology, Terrain, Clearing & Occlusion Pack ──
+  art('canyon-v2-ground', 'placeholder.blank', 512, 512, 'Muted dusty terracotta seamless Badlands ground tile (B8.01).'),
+  art('canyon-v2-trail', 'placeholder.blank', 512, 512, 'Pale compacted weathered sandstone seamless trail tile (B8.02).'),
+  art('canyon-v2-sandstone', 'placeholder.blank', 512, 512, 'Exposed stratified sandstone seamless terrain tile (B8.03).'),
+
+  art('canyon-v2-sediment-a', 'placeholder.blank', 288, 192, 'Irregular rust-clay sediment transition decal A (B8.04).'),
+  art('canyon-v2-sediment-b', 'placeholder.blank', 288, 192, 'Irregular pale sand drift transition decal B (B8.04).'),
+  art('canyon-v2-sediment-c', 'placeholder.blank', 288, 192, 'Irregular fractured sandstone shelf sediment decal C (B8.04).'),
+  art('canyon-v2-sediment-d', 'placeholder.blank', 288, 192, 'Irregular windswept ochre sediment transition decal D (B8.04).'),
+
+  art('canyon-v2-talus-a', 'placeholder.blank', 360, 128, 'Mesa-base scree and talus transition decal A (B8.05).'),
+  art('canyon-v2-talus-b', 'placeholder.blank', 360, 128, 'Mesa-base scree and talus transition decal B (B8.05).'),
+  art('canyon-v2-talus-c', 'placeholder.blank', 440, 144, 'Broad mesa-base boulder talus transition decal C (B8.05).'),
+
+  art('canyon-v2-cliff-ext-a', 'placeholder.mesa', 480, 216, 'Continuous layered sandstone cliff extension module A (B8.06).'),
+  art('canyon-v2-cliff-ext-b', 'placeholder.mesa', 480, 216, 'Continuous layered sandstone cliff extension module B (B8.06).'),
+  art('canyon-v2-cliff-ext-c', 'placeholder.mesa', 480, 216, 'Continuous stepped sandstone cliff extension module C (B8.06).'),
+  art('canyon-v2-cliff-ext-d', 'placeholder.mesa', 480, 216, 'Continuous eroded sandstone cliff extension module D (B8.06).'),
+
+  art('canyon-v2-cliff-end-a', 'placeholder.mesa', 264, 232, 'Stepped cliff termination & corner formation A (B8.07).'),
+  art('canyon-v2-cliff-end-b', 'placeholder.mesa', 264, 224, 'Rising ridge cliff termination & corner formation B (B8.07).'),
+  art('canyon-v2-cliff-end-c', 'placeholder.mesa', 264, 224, 'Broad buttress cliff termination & corner formation C (B8.07).'),
+  art('canyon-v2-cliff-end-d', 'placeholder.mesa', 240, 232, 'Sloping ridge cliff termination & corner formation D (B8.07).'),
+
+  art('canyon-v2-shelf-a', 'placeholder.stone-block', 304, 120, 'Low-profile flat sandstone shelf outcrop A (B8.08).'),
+  art('canyon-v2-shelf-b', 'placeholder.stone-block', 256, 120, 'Low-profile stepped sandstone shelf outcrop B (B8.08).'),
+  art('canyon-v2-shelf-c', 'placeholder.stone-block', 256, 104, 'Low-profile eroded sandstone shelf outcrop C (B8.08).'),
+
+  art('canyon-v2-wash-a', 'placeholder.blank', 320, 144, 'Flat eroded dry wash ground channel decal A (B8.09).'),
+  art('canyon-v2-wash-b', 'placeholder.blank', 320, 144, 'Flat winding dry wash ground channel decal B (B8.09).'),
+  art('canyon-v2-wash-c', 'placeholder.blank', 352, 168, 'Flat braided dry wash ground channel decal C (B8.09).'),
+
+  art('canyon-v2-landing-clearing', 'placeholder.blank', 600, 280, 'Informal disturbed-sediment Wayfarer expedition landing clearing (B8.10).'),
+  art('canyon-v2-leg-marks', 'placeholder.blank', 448, 192, 'Circular Wayfarer thruster and landing-leg impression overlay (B8.11).'),
+
+  art('canyon-v2-pass-west', 'placeholder.mesa', 336, 272, 'Observatory Pass western canyon wall extension (B8.12).'),
+  art('canyon-v2-pass-east', 'placeholder.mesa', 336, 272, 'Observatory Pass eastern canyon wall extension (B8.12).'),
+
+  art('canyon-v2-occluder-a', 'placeholder.mesa', 288, 216, 'Foreground overhanging sandstone rock occlusion piece A (B8.13).'),
+  art('canyon-v2-occluder-b', 'placeholder.mesa', 272, 192, 'Foreground terraced sandstone rock occlusion piece B (B8.13).'),
+  art('canyon-v2-occluder-c', 'placeholder.mesa', 288, 216, 'Foreground arched sandstone rock occlusion piece C (B8.13).'),
+
+  art('canyon-v2-flora-a', 'placeholder.blank', 96, 88, 'Small sparse desert bunchgrass tuft (B8.14).'),
+  art('canyon-v2-flora-b', 'placeholder.blank', 92, 88, 'Small sparse desert sagebrush clump (B8.14).'),
+  art('canyon-v2-flora-c', 'placeholder.blank', 88, 104, 'Small sparse flowering desert agave tuft (B8.14).'),
+
+  art('canyon-wayfarer-ship', 'placeholder.wayfarer-ship', 512, 352, 'Expedition-scaled Wayfarer spacecraft for Redshift Badlands clearing.'),
 ];
