@@ -1,15 +1,12 @@
 import type { WorldObjectInput } from '../../world/index.ts';
 
 /**
- * GUG-037 (R11): the ranch boundary fence, built from three pieces. Decoration only: the
- * boundary bands keep their colliders (ranch.ts), so walkability is unchanged.
+ * GUG-037 (R11) + V2 Ranch Entrance Opening:
+ * The ranch boundary fence built from three pieces. Decoration only: the boundary bands keep
+ * their colliders (ranch.ts), so walkability is unchanged.
  *
- * Every piece is registered at its post's ground contact. Spacing keeps each run's rail ends
- * tucked under the next post:
- * - horizontal piece: rails reach 100.8 units right of the post, so posts sit 89.6–100.8 apart;
- * - vertical piece: rails reach 74.6 above the post and the post is 23.4 tall, so 51.2–74.6;
- * - corner: rails reach 69.4 up and 61.9 right of its post.
- * North and west runs sit behind actors; the south run is drawn in front of them.
+ * In V2, two south-central runs (indices 4 & 5, around x = 522..724) are opened to frame the
+ * timber Ranch Entrance Gate, breaking the enclosed-box perimeter feeling.
  */
 const H = { assetId: 'art.fence-horizontal', displaySize: { width: 101, height: 24 }, origin: { x: 0.0554, y: 1 } } as const;
 const V = { assetId: 'art.fence-vertical', displaySize: { width: 13, height: 75 }, origin: { x: 0.5, y: 1 } } as const;
@@ -43,8 +40,14 @@ export function ranchFence(): WorldObjectInput[] {
   });
   out.push(piece('sw', WEST, SOUTH, CORNER));
   out.push(piece('se', EAST, SOUTH, CORNER_SE));
-  // South: the south-west corner's rails end in the first post; the last run ends in the
-  // south-east corner post, which its mirrored rails overlap.
-  steps(WEST + 62, EAST - 96, 11).forEach((x, k) => out.push(piece(`s${k}`, x, SOUTH, H)));
+  // South: open runs 4 and 5 (~522..724) so the timber Ranch Entrance Gate frames the arrival trail.
+  const southPosts = steps(WEST + 62, EAST - 96, 11);
+  southPosts.forEach((x, k) => {
+    if (k === 4 || k === 5) return;
+    out.push(piece(`s${k}`, x, SOUTH, H));
+  });
+  // Cap the west side of the gate opening with a clean end post.
+  const gateWestPost = southPosts[4];
+  if (gateWestPost !== undefined) out.push(piece('s-gate-w', gateWestPost, SOUTH, POST));
   return out;
 }

@@ -185,7 +185,9 @@ export function paintTerrain(
         }
       }
     }
-    g.fillStyle(hex(terrain.palette.path), 0.94);
-    for (const p of terrain.paths) g.fillRoundedRect(p.x, p.y, p.width, p.height, 18);
+    if (!terrain.organicPaths || terrain.organicPaths.length === 0) {
+      g.fillStyle(hex(terrain.palette.path), 0.94);
+      for (const p of terrain.paths) g.fillRoundedRect(p.x, p.y, p.width, p.height, 18);
+    }
   });
 }

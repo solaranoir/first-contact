@@ -159,7 +159,8 @@ async function playRanchToCanyon(page: Page) {
   await page.getByTestId('collect-ranch-locker-fuse').click();
   await closePanel(page);
 
-  // Beat 4: walk to the Wayfarer's boarding point and board with E.
+  // Beat 4: walk down-east from the porch (bringing the ramp into the 1.5x view without clicking the bottom HUD prompt), then board with E.
+  await clickAndArrive(page, 820, 440, { x: 820, y: 440 });
   await walkToAndInteract(page, 1002, 628);
   await travelFromNavigationPanel(page, 'canyon', 'Redshift Badlands');
 }
@@ -229,7 +230,8 @@ async function returnHomeAndFinish(page: Page) {
   await clickObject(page, 480, 680);
   await travelFromNavigationPanel(page, 'ranch', 'Standing Wave Ranch');
 
-  // Beat 11: walk to the workshop and install the upgrade.
+  // Beat 11: walk down the southern trail toward the workshop and install the upgrade.
+  await clickAndArrive(page, 540, 660);
   await walkToAndInteract(page, 456, 752);
   await expect(page.getByTestId('workshop-panel')).toBeVisible();
   await page.getByTestId('install-upgrade-btn').click();

@@ -38,7 +38,18 @@ export interface GameBridge {
     worldDisplayObjects: number;
     geometryRevision: string;
     player: { x: number; y: number };
-    camera: { scrollX: number; scrollY: number; zoom: number };
+    camera: {
+      scrollX: number;
+      scrollY: number;
+      zoom: number;
+      worldViewX: number;
+      worldViewY: number;
+      worldViewWidth?: number;
+      worldViewHeight?: number;
+    };
     navigationPhase: string;
+    cameraMode?: string;
+    playerTexture?: string;
+    dogTexture?: string;
   };
 }

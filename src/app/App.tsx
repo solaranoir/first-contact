@@ -363,11 +363,20 @@ export const App: React.FC = () => {
       } else if (lower === 'l') {
         event.preventDefault();
         setModal({ type: 'directory' });
+      } else if (lower === 'v') {
+        const loc = gameStore.getSnapshot().location;
+        if (loc === 'ranch' || loc === 'canyon') {
+          event.preventDefault();
+          handleUpdateSettings({
+            ...settings,
+            cameraView: settings.cameraView === 'overview' ? 'closeup' : 'overview',
+          });
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, modal]);
+  }, [screen, modal, settings, handleUpdateSettings]);
 
   const handleContinue = () => {
     const inspected = saveRepository.inspect();
@@ -476,6 +485,12 @@ export const App: React.FC = () => {
             onOpenInventory={() => setModal({ type: 'inventory' })}
             onOpenDirectory={() => setModal({ type: 'directory' })}
             onOpenPause={() => setModal({ type: 'pause' })}
+            onToggleCameraView={() =>
+              handleUpdateSettings({
+                ...settings,
+                cameraView: settings.cameraView === 'overview' ? 'closeup' : 'overview',
+              })
+            }
             onVirtualInput={handleVirtualInput}
             guidedTravel={guidedTravel}
             onCancelTravel={() => bridgeRef.current?.cancelNavigation()}

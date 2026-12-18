@@ -213,28 +213,61 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
               onChange={(e) => onUpdateSettings({ ...settings, reducedMotion: e.target.checked })}
               data-testid="setting-reduced-motion"
             />
-            Reduced Motion (disables walking bob, pulsing beacons, and waterfall animation)
+            Reduced Motion (disables walking bob, ambient breeze, pulsing beacons, and waterfall animation)
           </label>
 
-          <div className="field-group" style={{ maxWidth: 320 }}>
-            <label htmlFor="landmark-travel-select" className="field-label">
-              Landmark Directory Travel
-            </label>
-            <select
-              id="landmark-travel-select"
-              className="field-select"
-              value={settings.landmarkTravel}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  landmarkTravel: e.target.value as GameSettings['landmarkTravel'],
-                })
-              }
-              data-testid="setting-landmark-travel"
-            >
-              <option value="direct">Direct (go straight to the landmark)</option>
-              <option value="guided">Guided walk (walk there on foot)</option>
-            </select>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={settings.persistentLabels}
+              onChange={(e) => onUpdateSettings({ ...settings, persistentLabels: e.target.checked })}
+              data-testid="setting-persistent-labels"
+            />
+            Show persistent landmark labels in world (Navigation Assistance)
+          </label>
+
+          <div className="customizer-grid">
+            <div className="field-group">
+              <label htmlFor="camera-view-select" className="field-label">
+                Ranch Camera Framing
+              </label>
+              <select
+                id="camera-view-select"
+                className="field-select"
+                value={settings.cameraView}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    cameraView: e.target.value as GameSettings['cameraView'],
+                  })
+                }
+                data-testid="setting-camera-view"
+              >
+                <option value="closeup">Close-up (1.5× — Recommended)</option>
+                <option value="overview">Full Ranch Overview (1.0×)</option>
+              </select>
+            </div>
+
+            <div className="field-group">
+              <label htmlFor="landmark-travel-select" className="field-label">
+                Landmark Directory Travel
+              </label>
+              <select
+                id="landmark-travel-select"
+                className="field-select"
+                value={settings.landmarkTravel}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    landmarkTravel: e.target.value as GameSettings['landmarkTravel'],
+                  })
+                }
+                data-testid="setting-landmark-travel"
+              >
+                <option value="direct">Direct (go straight to the landmark)</option>
+                <option value="guided">Guided walk (walk there on foot)</option>
+              </select>
+            </div>
           </div>
 
           <div className="field-group" style={{ maxWidth: 260 }}>

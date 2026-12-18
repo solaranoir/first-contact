@@ -54,6 +54,7 @@ export function mountFrontierGame(
     },
     updateSettings(settings: GameSettings) {
       runtime.settings = settings;
+      getScene()?.applySettings(settings);
     },
     triggerInteract() {
       getScene()?.triggerInteract();
@@ -77,7 +78,7 @@ export function mountFrontierGame(
         geometryRevision: runtime.geometryRevision,
         ...(getScene()?.navigationDiagnostics() ?? {
           player: { x: 0, y: 0 },
-          camera: { scrollX: 0, scrollY: 0, zoom: 1 },
+          camera: { scrollX: 0, scrollY: 0, zoom: 1, worldViewX: 0, worldViewY: 0 },
           navigationPhase: 'idle',
         }),
       };
