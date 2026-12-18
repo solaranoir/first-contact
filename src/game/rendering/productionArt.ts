@@ -109,8 +109,59 @@ import v3FootprintsA from '../../assets/art/ranch/v3-footprints-a.png?url';
 import v3FootprintsB from '../../assets/art/ranch/v3-footprints-b.png?url';
 import v3FootprintsC from '../../assets/art/ranch/v3-footprints-c.png?url';
 
+import canyonGroundRust from '../../assets/art/canyon/canyon-ground-rust.png?url';
+import canyonPathOchre from '../../assets/art/canyon/canyon-path-ochre.png?url';
+import canyonCliffRim from '../../assets/art/canyon/canyon-cliff-rim.png?url';
+import canyonWashA from '../../assets/art/canyon/canyon-wash-a.png?url';
+import canyonWashB from '../../assets/art/canyon/canyon-wash-b.png?url';
+import canyonPatchTerracotta from '../../assets/art/canyon/canyon-patch-terracotta.png?url';
+import canyonPatchSoil from '../../assets/art/canyon/canyon-patch-soil.png?url';
+import canyonMesaWest from '../../assets/art/canyon/canyon-mesa-west.png?url';
+import canyonMesaRedButte from '../../assets/art/canyon/canyon-mesa-red-butte.png?url';
+import canyonMesaSouthRim from '../../assets/art/canyon/canyon-mesa-south-rim.png?url';
+import canyonMesaIronWall from '../../assets/art/canyon/canyon-mesa-iron-wall.png?url';
+import canyonMesaEastSpire from '../../assets/art/canyon/canyon-mesa-east-spire.png?url';
+import canyonStationNorth from '../../assets/art/canyon/canyon-station-north.png?url';
+import canyonStationRidge from '../../assets/art/canyon/canyon-station-ridge.png?url';
+import canyonStationBasin from '../../assets/art/canyon/canyon-station-basin.png?url';
+import canyonFlagUnsampled from '../../assets/art/canyon/canyon-flag-unsampled.png?url';
+import canyonFlagSampled from '../../assets/art/canyon/canyon-flag-sampled.png?url';
+import canyonDatacaseClosed from '../../assets/art/canyon/canyon-datacase-closed.png?url';
+import canyonDatacaseOpen from '../../assets/art/canyon/canyon-datacase-open.png?url';
+import canyonTrailBeacon from '../../assets/art/canyon/canyon-trail-beacon.png?url';
+import canyonConduitHidden from '../../assets/art/canyon/canyon-conduit-hidden.png?url';
+import canyonConduitExposed from '../../assets/art/canyon/canyon-conduit-exposed.png?url';
+import canyonPassLocked from '../../assets/art/canyon/canyon-pass-locked.png?url';
+import canyonPassActive from '../../assets/art/canyon/canyon-pass-active.png?url';
+import canyonArch from '../../assets/art/canyon/canyon-arch.png?url';
+import canyonBeaconTower from '../../assets/art/canyon/canyon-beacon-tower.png?url';
+import canyonRadioCamp from '../../assets/art/canyon/canyon-radio-camp.png?url';
+import canyonStargazeCamp from '../../assets/art/canyon/canyon-stargaze-camp.png?url';
+import canyonSatRelay from '../../assets/art/canyon/canyon-sat-relay.png?url';
+import canyonCairn from '../../assets/art/canyon/canyon-cairn.png?url';
+import canyonCairnLow from '../../assets/art/canyon/canyon-cairn-low.png?url';
+import canyonCulvert from '../../assets/art/canyon/canyon-culvert.png?url';
+import canyonSolarSensor from '../../assets/art/canyon/canyon-solar-sensor.png?url';
+import canyonWindVane from '../../assets/art/canyon/canyon-wind-vane.png?url';
+import canyonBoulders from '../../assets/art/canyon/canyon-boulders.png?url';
+import canyonGravelMound from '../../assets/art/canyon/canyon-gravel-mound.png?url';
+import canyonRockCluster from '../../assets/art/canyon/canyon-rock-cluster.png?url';
+import canyonRockSingle from '../../assets/art/canyon/canyon-rock-single.png?url';
+import canyonDriftwoodSage from '../../assets/art/canyon/canyon-driftwood-sage.png?url';
+import canyonDriftwoodBranch from '../../assets/art/canyon/canyon-driftwood-branch.png?url';
+import canyonDriftwoodGrass from '../../assets/art/canyon/canyon-driftwood-grass.png?url';
+import canyonSkull from '../../assets/art/canyon/canyon-skull.png?url';
+import canyonJoshua from '../../assets/art/canyon/canyon-joshua.png?url';
+import canyonYuccaBloom from '../../assets/art/canyon/canyon-yucca-bloom.png?url';
+import canyonOcotillo from '../../assets/art/canyon/canyon-ocotillo.png?url';
+import canyonPricklyPear from '../../assets/art/canyon/canyon-prickly-pear.png?url';
+import canyonPlantCluster from '../../assets/art/canyon/canyon-plant-cluster.png?url';
+import canyonGrassRocks from '../../assets/art/canyon/canyon-grass-rocks.png?url';
+import canyonGrassClump from '../../assets/art/canyon/canyon-grass-clump.png?url';
+import canyonGrassWind from '../../assets/art/canyon/canyon-grass-wind.png?url';
+
 /**
- * GUG-037 + V2/V3 Ranch Art & Approved R2/R3 Characters:
+ * GUG-037 + V2/V3 Ranch Art, Redshift Badlands Production Art & Approved R2/R3 Characters:
  * Runtime URLs for production image assets, keyed by asset ID.
  * FrontierScene.preload queues them once so they are ready before the first world build.
  */
@@ -222,4 +273,54 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.v3-footprints-a': v3FootprintsA,
   'art.v3-footprints-b': v3FootprintsB,
   'art.v3-footprints-c': v3FootprintsC,
+  'art.canyon-ground-rust': canyonGroundRust,
+  'art.canyon-path-ochre': canyonPathOchre,
+  'art.canyon-cliff-rim': canyonCliffRim,
+  'art.canyon-wash-a': canyonWashA,
+  'art.canyon-wash-b': canyonWashB,
+  'art.canyon-patch-terracotta': canyonPatchTerracotta,
+  'art.canyon-patch-soil': canyonPatchSoil,
+  'art.canyon-mesa-west': canyonMesaWest,
+  'art.canyon-mesa-red-butte': canyonMesaRedButte,
+  'art.canyon-mesa-south-rim': canyonMesaSouthRim,
+  'art.canyon-mesa-iron-wall': canyonMesaIronWall,
+  'art.canyon-mesa-east-spire': canyonMesaEastSpire,
+  'art.canyon-station-north': canyonStationNorth,
+  'art.canyon-station-ridge': canyonStationRidge,
+  'art.canyon-station-basin': canyonStationBasin,
+  'art.canyon-flag-unsampled': canyonFlagUnsampled,
+  'art.canyon-flag-sampled': canyonFlagSampled,
+  'art.canyon-datacase-closed': canyonDatacaseClosed,
+  'art.canyon-datacase-open': canyonDatacaseOpen,
+  'art.canyon-trail-beacon': canyonTrailBeacon,
+  'art.canyon-conduit-hidden': canyonConduitHidden,
+  'art.canyon-conduit-exposed': canyonConduitExposed,
+  'art.canyon-pass-locked': canyonPassLocked,
+  'art.canyon-pass-active': canyonPassActive,
+  'art.canyon-arch': canyonArch,
+  'art.canyon-beacon-tower': canyonBeaconTower,
+  'art.canyon-radio-camp': canyonRadioCamp,
+  'art.canyon-stargaze-camp': canyonStargazeCamp,
+  'art.canyon-sat-relay': canyonSatRelay,
+  'art.canyon-cairn': canyonCairn,
+  'art.canyon-cairn-low': canyonCairnLow,
+  'art.canyon-culvert': canyonCulvert,
+  'art.canyon-solar-sensor': canyonSolarSensor,
+  'art.canyon-wind-vane': canyonWindVane,
+  'art.canyon-boulders': canyonBoulders,
+  'art.canyon-gravel-mound': canyonGravelMound,
+  'art.canyon-rock-cluster': canyonRockCluster,
+  'art.canyon-rock-single': canyonRockSingle,
+  'art.canyon-driftwood-sage': canyonDriftwoodSage,
+  'art.canyon-driftwood-branch': canyonDriftwoodBranch,
+  'art.canyon-driftwood-grass': canyonDriftwoodGrass,
+  'art.canyon-skull': canyonSkull,
+  'art.canyon-joshua': canyonJoshua,
+  'art.canyon-yucca-bloom': canyonYuccaBloom,
+  'art.canyon-ocotillo': canyonOcotillo,
+  'art.canyon-prickly-pear': canyonPricklyPear,
+  'art.canyon-plant-cluster': canyonPlantCluster,
+  'art.canyon-grass-rocks': canyonGrassRocks,
+  'art.canyon-grass-clump': canyonGrassClump,
+  'art.canyon-grass-wind': canyonGrassWind,
 };

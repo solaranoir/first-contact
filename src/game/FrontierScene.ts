@@ -164,10 +164,10 @@ export class FrontierScene extends Phaser.Scene {
   }
 
   private isOverviewActive(settings: GameSettings = this.runtime.settings): boolean {
-    return this.location === 'ranch' && settings.cameraView === 'overview';
+    return (this.location === 'ranch' || this.location === 'canyon') && settings.cameraView === 'overview';
   }
 
-  /** Computes a HUD-safe fit zoom so every ranch landmark (mast, cabin, workshop, gate, Wayfarer) stays unclipped. */
+  /** Computes a HUD-safe fit zoom so every landmark stays unclipped in Overview mode. */
   private computeOverviewZoom(): number {
     const cam = this.cameras?.main;
     const viewW = cam?.width ?? 1280;
@@ -179,8 +179,13 @@ export class FrontierScene extends Phaser.Scene {
   }
 
   private desiredZoom(settings: GameSettings): number {
-    if (this.location !== 'ranch') return 1;
-    return settings.cameraView === 'overview' ? this.computeOverviewZoom() : 1.5;
+    if (this.location === 'ranch') {
+      return settings.cameraView === 'overview' ? this.computeOverviewZoom() : 1.5;
+    }
+    if (this.location === 'canyon') {
+      return settings.cameraView === 'overview' ? this.computeOverviewZoom() : 1;
+    }
+    return 1;
   }
 
   private resolveCowgirlTexture(facing: Facing, state: GameState): { key: string; isArt: boolean } {
@@ -204,7 +209,7 @@ export class FrontierScene extends Phaser.Scene {
     if (this.isOverviewActive()) {
       cam.stopFollow();
       cam.removeBounds();
-      // Center the full ranch slightly below the compact top HUD bar so zero landmarks overlap or clip
+      // Center the full map slightly below the compact top HUD bar so zero landmarks overlap or clip
       const centerX = worldW * 0.5;
       const centerY = worldH * 0.5 - 28;
       this.overviewTargetScroll = {

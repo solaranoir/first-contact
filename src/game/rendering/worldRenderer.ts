@@ -80,6 +80,11 @@ function shouldCastContactShadow(assetId: string, layer: string): boolean {
   if (assetId === 'art.v3-workshop-apron') return false;
   if (assetId.startsWith('art.v3-footprints-')) return false;
   if (assetId.startsWith('art.v3-conn-')) return false;
+  if (assetId.startsWith('art.canyon-wash-')) return false;
+  if (assetId.startsWith('art.canyon-patch-')) return false;
+  if (assetId.startsWith('art.canyon-conduit-')) return false;
+  if (assetId.startsWith('art.canyon-pass-')) return false;
+  if (assetId.startsWith('art.canyon-grass-')) return false;
   return true;
 }
 
@@ -328,7 +333,6 @@ export class WorldRenderer {
     this.contactShadows = null;
     if (this.terrainFill) {
       this.terrainFill.image.destroy();
-      this.scene.textures.remove(this.terrainFill.key);
     }
     this.terrainFill = null;
     this.lastObjectiveKey = '';
@@ -341,7 +345,7 @@ export class WorldRenderer {
 
   /**
    * Paints seamless ground sand and either V3 feathered, muted compacted-earth footpaths
-   * or legacy rounded-rect paths (canyon/observatory).
+   * or legacy rounded-rect paths (canyon/observatory). Static per map so cached across transitions.
    */
   private paintTerrainTextures(): void {
     const ground = this.terrainTexture('groundTexture');
@@ -350,8 +354,12 @@ export class WorldRenderer {
     if (!ground && !path && (!organic || organic.length === 0)) return;
 
     const { width, height } = this.map.bounds;
-    const key = `terrain-fill:${this.map.id}`;
-    if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
+    const key = `terrain-fill:${this.map.id}:${ground?.assetId ?? 'none'}:${path?.assetId ?? 'none'}`;
+    if (this.scene.textures.exists(key)) {
+      const image = this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(LAYER_BASE.terrain + 0.5);
+      this.terrainFill = { image, key };
+      return;
+    }
     const canvas = this.scene.textures.createCanvas(key, width, height);
     if (!canvas) return;
     const ctx = canvas.context;
@@ -418,19 +426,57 @@ export class WorldRenderer {
         paintOrganicElements(mctx, organic, -4);
         mctx.restore();
 
-        // Fill mask with muted compacted-earth dirt texture
+        // Fill mask with compacted-earth dirt texture (desaturate Ranch path-dirt; preserve Badlands ochre contrast)
         mctx.globalCompositeOperation = 'source-in';
-        const dirtFill = path ? pattern(path.assetId, path.tileSize, true) : null;
-        mctx.fillStyle = dirtFill ?? '#BA966F';
+        const desaturateDirt = path?.assetId === 'art.path-dirt';
+        const dirtFill = path ? pattern(path.assetId, path.tileSize, desaturateDirt) : null;
+        mctx.fillStyle = dirtFill ?? (this.map.id === 'canyon' ? '#D2956A' : '#BA966F');
         mctx.fillRect(0, 0, width, height);
 
-        // Stamp feathered organic paths onto the sand canvas at restrained earth opacity
+        // Stamp feathered organic paths onto the canyon/ranch ground canvas
         ctx.globalAlpha = path?.opacity ?? 0.76;
         ctx.drawImage(maskCanvas, 0, 0);
         ctx.globalAlpha = 1;
       }
+
+      // 3. Textured perimeter sandstone cliff rims for Redshift Badlands (replaces flat brown wall blocks)
+      if (this.map.id === 'canyon' && this.scene.textures.exists('art.canyon-cliff-rim')) {
+        const rimFill = pattern('art.canyon-cliff-rim', 256);
+        const wall = 64;
+        if (rimFill) {
+          ctx.save();
+          ctx.fillStyle = rimFill;
+          // North, South, West, East canyon walls
+          ctx.fillRect(0, 0, width, wall);
+          ctx.fillRect(0, height - wall, width, wall);
+          ctx.fillRect(0, wall, wall, height - wall * 2);
+          ctx.fillRect(width - wall, wall, wall, height - wall * 2);
+
+          // Soft cliff drop shadow along inner perimeter (upper-left key light -> deeper shadow on N & W walls)
+          const shadowN = ctx.createLinearGradient(0, wall, 0, wall + 22);
+          shadowN.addColorStop(0, 'rgba(28, 16, 12, 0.42)');
+          shadowN.addColorStop(1, 'rgba(28, 16, 12, 0)');
+          ctx.fillStyle = shadowN;
+          ctx.fillRect(wall, wall, width - wall * 2, 22);
+
+          const shadowW = ctx.createLinearGradient(wall, 0, wall + 20, 0);
+          shadowW.addColorStop(0, 'rgba(28, 16, 12, 0.36)');
+          shadowW.addColorStop(1, 'rgba(28, 16, 12, 0)');
+          ctx.fillStyle = shadowW;
+          ctx.fillRect(wall, wall, 20, height - wall * 2);
+
+          // Subtle warm sandstone rim bevel along inner cliff edge
+          ctx.strokeStyle = 'rgba(218, 146, 94, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(wall - 1, wall - 1, width - wall * 2 + 2, height - wall * 2 + 2);
+          ctx.strokeStyle = 'rgba(25, 20, 18, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(wall + 1, wall + 1, width - wall * 2 - 2, height - wall * 2 - 2);
+          ctx.restore();
+        }
+      }
     } else {
-      // Legacy rounded-rect path compositing (canyon & observatory)
+      // Legacy rounded-rect path compositing (observatory & fallback)
       const pathShape = () => {
         ctx.beginPath();
         for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
@@ -466,11 +512,11 @@ export class WorldRenderer {
   }
 
   /**
-   * V3 object-type-specific contact shadows sharing a consistent upper-left light direction
-   * (down-right cast) without uniform elliptical ovals (Critique §6).
+   * Object-type-specific contact shadows sharing a consistent upper-left light direction
+   * (down-right cast) without uniform elliptical ovals across both Ranch and Redshift Badlands.
    */
   private paintContactShadows(): void {
-    if (this.map.id !== 'ranch') return;
+    if (this.map.id !== 'ranch' && this.map.id !== 'canyon') return;
     const g = this.scene.add.graphics().setDepth(LAYER_BASE['ground-detail'] + 0.2);
 
     for (const item of this.plan) {
@@ -482,7 +528,6 @@ export class WorldRenderer {
       const bottomY = y + height;
 
       if (item.assetId === 'art.ranch-cabin' || item.assetId === 'art.workshop') {
-        // Soft footprint-shaped rectangular shadow shifted slightly down-right
         const padX = width * 0.05;
         const footH = item.assetId === 'art.ranch-cabin' ? 42 : 34;
         const footY = bottomY - footH + 4;
@@ -490,14 +535,26 @@ export class WorldRenderer {
         g.fillRoundedRect(x + padX + 8, footY + 4, width - padX * 2 + 4, footH + 4, 14);
         g.fillStyle(0x1c1712, 0.16);
         g.fillRoundedRect(x + padX + 4, footY + 1, width - padX * 2 - 2, footH - 2, 10);
+      } else if (item.assetId.startsWith('art.canyon-mesa-')) {
+        // Broad irregular sandstone cliff base shadow shifted down-right under each Badlands mesa
+        const padX = width * 0.06;
+        const footH = Math.max(26, Math.min(46, height * 0.18));
+        const footY = bottomY - footH + 6;
+        g.fillStyle(0x1c1210, 0.12);
+        g.fillRoundedRect(x + padX + 10, footY + 3, width - padX * 2 + 8, footH + 6, 18);
+        g.fillStyle(0x1c1210, 0.18);
+        g.fillRoundedRect(x + padX + 6, footY, width - padX * 2 - 2, footH - 2, 14);
+      } else if (item.assetId === 'art.canyon-arch') {
+        // Twin sandstone pillar footing shadows (leaving sunlit canyon ground beneath the arch opening)
+        g.fillStyle(0x1c1210, 0.16);
+        g.fillEllipse(x + width * 0.2, bottomY - 6, width * 0.3, 16);
+        g.fillEllipse(x + width * 0.8, bottomY - 6, width * 0.3, 16);
       } else if (item.assetId === 'art.greenhouse') {
-        // Dome + brick-base footprint shadow
         g.fillStyle(0x1c1712, 0.1);
         g.fillRoundedRect(x + 14, bottomY - 26, width - 16, 30, 14);
         g.fillStyle(0x1c1712, 0.16);
         g.fillRoundedRect(x + 18, bottomY - 22, width - 26, 22, 10);
       } else if (item.assetId === 'art.ironwood-trunk') {
-        // Irregular feathered multi-lobe canopy dappled shadow + small trunk footing (no flat oval)
         const baseX = cx + 10;
         const baseY = bottomY - 12;
         const lobes = [
@@ -511,17 +568,14 @@ export class WorldRenderer {
           g.fillStyle(0x1c1712, l.a);
           g.fillEllipse(baseX + l.dx, baseY + l.dy, l.rx * 2, l.ry * 2);
         }
-        // Tight shadow right around the trunk roots
         g.fillStyle(0x1c1712, 0.17);
         g.fillEllipse(cx + 3, bottomY - 16, 34, 12);
-      } else if (item.assetId.startsWith('art.mast-')) {
-        // Small tight contact shadow strictly around the mast concrete footing
+      } else if (item.assetId.startsWith('art.mast-') || item.assetId === 'art.canyon-beacon-tower') {
         g.fillStyle(0x1c1712, 0.14);
         g.fillEllipse(cx + 4, bottomY - 3, 48, 15);
         g.fillStyle(0x1c1712, 0.22);
         g.fillEllipse(cx + 2, bottomY - 4, 34, 10);
       } else if (item.assetId === 'art.wayfarer-ship') {
-        // Soft shadow tucked beneath landing struts and fuselage (landing pad casts no separate shadow)
         g.fillStyle(0x1c1712, 0.13);
         g.fillEllipse(cx + 8, bottomY - 14, width * 0.72, 34);
         g.fillStyle(0x1c1712, 0.17);
@@ -531,25 +585,32 @@ export class WorldRenderer {
         item.assetId.startsWith('art.barrel-cactus-') ||
         item.assetId.startsWith('art.sage-shrub-') ||
         item.assetId.startsWith('art.kit-desert-shrub') ||
-        item.assetId === 'art.kit-rock-agave'
+        item.assetId === 'art.kit-rock-agave' ||
+        item.assetId === 'art.canyon-joshua' ||
+        item.assetId === 'art.canyon-yucca-bloom' ||
+        item.assetId === 'art.canyon-ocotillo' ||
+        item.assetId === 'art.canyon-prickly-pear' ||
+        item.assetId === 'art.canyon-plant-cluster'
       ) {
-        // Minimal, irregular vegetation grounding
         g.fillStyle(0x1c1712, 0.085);
         g.fillEllipse(cx + 4, bottomY - 3, width * 0.62, Math.max(7, height * 0.14));
         g.fillEllipse(cx - 4, bottomY - 1, width * 0.44, Math.max(6, height * 0.11));
-      } else if (item.assetId.startsWith('art.outcrop-') || item.assetId.startsWith('art.kit-rock-scatter')) {
-        // Low irregular sandstone base grounding
+      } else if (
+        item.assetId.startsWith('art.outcrop-') ||
+        item.assetId.startsWith('art.kit-rock-scatter') ||
+        item.assetId === 'art.canyon-boulders' ||
+        item.assetId === 'art.canyon-gravel-mound' ||
+        item.assetId === 'art.canyon-rock-cluster'
+      ) {
         g.fillStyle(0x1c1712, 0.11);
         g.fillRoundedRect(x + 8, bottomY - 12, width - 8, 14, 7);
         g.fillStyle(0x1c1712, 0.16);
         g.fillRoundedRect(x + 12, bottomY - 9, width - 18, 9, 5);
       } else if (item.assetId === 'art.kit-ranch-gate') {
-        // Twin post footing shadows (not a solid bar across the arrival trail)
         g.fillStyle(0x1c1712, 0.16);
         g.fillEllipse(x + 26, bottomY - 5, 34, 12);
         g.fillEllipse(x + width - 22, bottomY - 5, 34, 12);
       } else {
-        // Tight contact shadows for crates, benches, garden beds, edging, and equipment
         const pad = Math.min(6, width * 0.08);
         const sh = Math.max(6, Math.min(14, height * 0.2));
         g.fillStyle(0x1c1712, 0.11);
@@ -561,9 +622,9 @@ export class WorldRenderer {
     this.contactShadows = g;
   }
 
-  /** Subtle ranch ambient life: greenhouse vent fan, alternating pad lights, radio amber pulses, dust motes. */
+  /** Subtle outdoor ambient life for Standing Wave Ranch and Redshift Badlands. */
   private buildAmbientAtmosphere(): void {
-    if (this.map.id !== 'ranch') return;
+    if (this.map.id !== 'ranch' && this.map.id !== 'canyon') return;
 
     const addGlow = (
       x: number,
@@ -581,21 +642,20 @@ export class WorldRenderer {
       this.ambientGlows.push({ glow, baseAlpha, speed, phase, mode });
     };
 
-    // Standing Wave antenna finial pulse
-    addGlow(231, 96, 8, 0xe6b86e, 0.44, 2.0, 0);
-    addGlow(231, 96, 3.2, 0xfff0c8, 0.82, 2.0, 0);
+    if (this.map.id === 'ranch') {
+      // Standing Wave antenna finial pulse & cabin porch radio console indicator
+      addGlow(231, 96, 8, 0xe6b86e, 0.44, 2.0, 0);
+      addGlow(231, 96, 3.2, 0xfff0c8, 0.82, 2.0, 0);
+      addGlow(536, 268, 4.5, 0xe6b86e, 0.55, 1.0, 0.6, 'blink');
+    }
 
-    // Cabin porch radio console occasional amber indicator pulse
-    addGlow(536, 268, 4.5, 0xe6b86e, 0.55, 1.0, 0.6, 'blink');
-
-    // Data-driven ambient lights & equipment LEDs aligned directly to placed ranch objects
+    // Data-driven ambient lights & equipment LEDs aligned directly to placed objects
     let padLightIdx = 0;
     for (const item of this.plan) {
       if (item.kind !== 'visual') continue;
       const { x, y, width, height } = item.rect;
 
       if (item.assetId === 'art.greenhouse') {
-        // Subtle slow-rotating 5-blade ventilation fan aligned to the brick vent housing on R8 greenhouse
         const fanX = x + width * 0.305;
         const fanY = y + height * 0.855;
         const blades = this.scene.add.graphics();
@@ -614,22 +674,18 @@ export class WorldRenderer {
           .container(fanX, fanY, [blades])
           .setDepth(item.depth + 0.05);
         this.ambientSpins.push({ obj: fanContainer, speed: 1.05 });
-
-        // Soft interior greenhouse warmth
         addGlow(x + width * 0.58, y + height * 0.42, 26, 0xe6b86e, 0.1, 0.75, 1.2);
       } else if (
         item.assetId === 'art.kit-light-beacon' ||
         item.assetId === 'art.kit-light-amber' ||
         item.assetId === 'art.kit-light-dome'
       ) {
-        // Alternating Wayfarer landing guidance lights around pad perimeter
         const phase = (padLightIdx % 2) * Math.PI + Math.floor(padLightIdx / 2) * 0.45;
         const ly = item.assetId === 'art.kit-light-beacon' ? y + 6 : y + height * 0.35;
         addGlow(x + width * 0.5, ly, 8.5, 0xd6a050, 0.32, 1.65, phase);
         addGlow(x + width * 0.5, ly, 3.0, 0xfff0c8, 0.65, 1.65, phase);
         padLightIdx += 1;
       } else if (item.assetId === 'art.kit-radio-bench') {
-        // Oscilloscope amber/sage telemetry flicker
         addGlow(x + width * 0.36, y + height * 0.38, 4.5, 0xe6b86e, 0.5, 0.9, 1.8, 'blink');
       } else if (item.assetId === 'art.kit-elec-box') {
         addGlow(x + width * 0.52, y + height * 0.28, 3.2, 0xe6b86e, 0.48, 0.85, 2.9, 'blink');
@@ -637,22 +693,46 @@ export class WorldRenderer {
         addGlow(x + width * 0.35, y + 12, 15, 0xe6b86e, 0.18, 1.05, x * 0.01);
       } else if (item.assetId === 'art.kit-courtyard-lantern') {
         addGlow(x + width * 0.5, y + 10, 15, 0xe6b86e, 0.2, 1.1, 0.8);
+      } else if (item.assetId === 'art.canyon-station-north') {
+        // Survey dish telemetry indicator pulse
+        addGlow(x + width * 0.64, y + height * 0.74, 4.5, 0xe6b86e, 0.5, 1.0, 0.4, 'blink');
+      } else if (item.assetId === 'art.canyon-station-ridge') {
+        // Ironwood Ridge live green-sage oscilloscope screen pulse
+        addGlow(x + width * 0.47, y + height * 0.58, 7.5, 0x929f87, 0.36, 1.4, 1.1);
+      } else if (item.assetId === 'art.canyon-station-basin') {
+        // Dry Wash Basin solar recorder status pulse
+        addGlow(x + width * 0.51, y + height * 0.66, 4.5, 0xe6b86e, 0.52, 0.95, 2.1, 'blink');
+      } else if (item.assetId === 'art.canyon-beacon-tower') {
+        addGlow(x + width * 0.46, y + height * 0.15, 9, 0xe6b86e, 0.44, 1.8, x * 0.01);
+        addGlow(x + width * 0.46, y + height * 0.15, 3.2, 0xfff0c8, 0.82, 1.8, x * 0.01);
+      } else if (item.assetId === 'art.canyon-trail-beacon') {
+        addGlow(x + width * 0.5, y + height * 0.32, 9, 0xd6a050, 0.36, 1.5, x * 0.013);
+        addGlow(x + width * 0.5, y + height * 0.32, 3.2, 0xfff0c8, 0.72, 1.5, x * 0.013);
+      } else if (item.assetId === 'art.canyon-solar-sensor') {
+        addGlow(x + width * 0.56, y + height * 0.22, 3.8, 0xe6b86e, 0.48, 0.9, y * 0.01, 'blink');
+      } else if (item.assetId === 'art.canyon-radio-camp') {
+        addGlow(x + width * 0.72, y + height * 0.44, 13, 0xe6b86e, 0.24, 1.1, 0.9);
+      } else if (item.assetId === 'art.canyon-stargaze-camp') {
+        addGlow(x + width * 0.76, y + height * 0.62, 12, 0xe6b86e, 0.24, 1.15, 2.0);
       }
     }
 
-    // Occasional restrained drifting desert dust particles (deterministic placement)
+    // Occasional restrained drifting desert dust particles (warm cream on Ranch, dry ochre on Badlands)
     const { width, height } = this.map.bounds;
-    for (let i = 0; i < 12; i++) {
+    const isCanyon = this.map.id === 'canyon';
+    const moteCount = isCanyon ? 15 : 12;
+    const moteColor = isCanyon ? 0xf2d4a8 : 0xf4ead6;
+    for (let i = 0; i < moteCount; i++) {
       const x = (i * 211 + 83) % width;
       const y = ((i * 137 + 110) % (height - 120)) + 60;
-      const radius = i % 3 === 0 ? 1.8 : 1.25;
-      const baseAlpha = i % 2 === 0 ? 0.2 : 0.14;
+      const radius = i % 3 === 0 ? 1.9 : 1.3;
+      const baseAlpha = i % 2 === 0 ? 0.21 : 0.14;
       const dot = this.scene.add
-        .circle(x, y, radius, 0xf4ead6, baseAlpha)
+        .circle(x, y, radius, moteColor, baseAlpha)
         .setDepth(LAYER_BASE.atmosphere + 1);
       this.dustMotes.push({
         dot,
-        vx: 7 + (i % 4) * 3.0,
+        vx: (isCanyon ? 10 : 7) + (i % 4) * 3.2,
         vy: -1.2 + (i % 3) * 1.2,
         baseAlpha,
         phase: i * 0.79,
@@ -704,12 +784,29 @@ export class WorldRenderer {
       case 'visual': {
         const obj = this.paintAsset(item.assetId, item.rect, ctx) as Phaser.GameObjects.Image;
         obj.setDepth(item.depth).setAlpha(item.opacity);
-        if (item.visibleWhen && !evaluateCondition(state, item.visibleWhen)) obj.setVisible(false);
+        const visible = !item.visibleWhen || evaluateCondition(state, item.visibleWhen);
+        if (!visible) obj.setVisible(false);
         if (item.flipX && 'setFlipX' in obj) obj.setFlipX(true);
 
-        // Register subtle ambient breeze sway on pennants, windsock, and desert flora
+        const created: Phaser.GameObjects.GameObject[] = [obj];
+
+        // State-bound Observatory Pass active lantern halo (automatically appears when cable-found unlocks the pass)
+        if (item.assetId === 'art.canyon-pass-active' && visible) {
+          const lx = item.rect.x + item.rect.width * 0.39;
+          const ly = item.rect.y + item.rect.height * 0.38;
+          created.push(
+            this.scene.add.circle(lx, ly, 16, 0xe6b86e, 0.26).setDepth(item.depth + 0.04),
+            this.scene.add.circle(lx, ly, 5.5, 0xfff0c8, 0.72).setDepth(item.depth + 0.05),
+          );
+        }
+
+        // Register subtle ambient breeze sway on pennants, survey flags, windsock, and desert flora
         if (obj instanceof Phaser.GameObjects.Image) {
-          if (item.assetId.startsWith('art.pennant-') || item.assetId === 'art.kit-windsock') {
+          if (
+            item.assetId.startsWith('art.pennant-') ||
+            item.assetId === 'art.kit-windsock' ||
+            item.assetId.startsWith('art.canyon-flag-')
+          ) {
             this.ambientSway.push({
               obj,
               kind: 'pennant',
@@ -720,9 +817,11 @@ export class WorldRenderer {
           } else if (
             item.assetId.startsWith('art.yucca-') ||
             item.assetId.startsWith('art.kit-grass-') ||
-            item.assetId.startsWith('art.kit-desert-shrub')
+            item.assetId.startsWith('art.kit-desert-shrub') ||
+            item.assetId === 'art.canyon-joshua' ||
+            item.assetId === 'art.canyon-ocotillo' ||
+            item.assetId.startsWith('art.canyon-grass-')
           ) {
-            // Pivot gently around bottom-center so roots stay planted
             obj.setOrigin(0.5, 1).setPosition(item.rect.x + item.rect.width * 0.5, item.rect.y + item.rect.height);
             this.ambientSway.push({
               obj,
@@ -733,7 +832,7 @@ export class WorldRenderer {
             });
           }
         }
-        return [obj];
+        return created;
       }
       case 'occluder':
         return this.instantiateOccluder(item, ctx);

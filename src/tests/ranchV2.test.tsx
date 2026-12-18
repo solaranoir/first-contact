@@ -103,4 +103,25 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     rerender(<GameHud {...baseProps} state={{ ...createInitialState(), step: 'tune' }} />);
     expect(screen.getByTestId('hud-controls-guide').textContent).not.toContain('WASD / Arrows Move');
   });
+
+  it('upgrades Redshift Badlands to full production art with organic trails and paired B1–B4 landmarks', () => {
+    const canyon = WORLD_MAPS.canyon;
+    expect(canyon.terrain.groundTexture?.assetId).toBe('art.canyon-ground-rust');
+    expect(canyon.terrain.pathTexture?.assetId).toBe('art.canyon-path-ochre');
+    expect((canyon.terrain.organicPaths ?? []).length).toBeGreaterThanOrEqual(8);
+
+    // Every visual on canyon should use production art.* assets (no remaining placeholder.* visuals)
+    const placeholderVisuals = canyon.objects.flatMap((o) =>
+      o.visuals.filter((v) => v.assetId.startsWith('placeholder.')).map((v) => `${o.id}:${v.assetId}`),
+    );
+    expect(placeholderVisuals).toEqual([]);
+
+    // Paired state visuals exist for survey flags, buried conduit, and Observatory Pass
+    const north = canyon.objects.find((o) => o.id === 'survey-post-north');
+    const conduit = canyon.objects.find((o) => o.id === 'canyon-buried-cable');
+    const gate = canyon.objects.find((o) => o.id === 'canyon-observatory-gate');
+    expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-flag-sampled');
+    expect(conduit?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-conduit-hidden', 'art.canyon-conduit-exposed']);
+    expect(gate?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-pass-locked', 'art.canyon-pass-active']);
+  });
 });

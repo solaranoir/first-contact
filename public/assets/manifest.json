@@ -119,6 +119,15 @@
       "status": "final",
       "license": "Commissioned for this project by the repository owner",
       "attribution": "Sliced from docs/design-bible/reference/r14-desert-ground-decals.png at 2x texel density via scripts/prepare-ranch-v3.py"
+    },
+    {
+      "id": "redshift-badlands-production-art",
+      "path": "src/assets/art/canyon/canyon-*.png",
+      "type": "image/png",
+      "origin": "commissioned-briefs-and-props",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from feat/redshift_assets art/ (B1-B4 briefs, terrain tiles, and Badlands prop sheets) at 2x texel density via scripts/prepare-canyon-art.py"
     }
   ]
 }
