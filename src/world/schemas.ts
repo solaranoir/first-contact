@@ -202,6 +202,23 @@ const TerrainTextureSchema = z.object({
   opacity: z.number().min(0).max(1).default(1),
 });
 
+export const OrganicPathElementSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('spline'),
+    points: z.array(WorldPointSchema).min(2),
+    width: positive,
+  }),
+  z.object({
+    kind: z.literal('courtyard'),
+    x: finite,
+    y: finite,
+    rx: positive,
+    ry: positive,
+    rotation: finite.default(0),
+  }),
+]);
+export type OrganicPathElement = z.infer<typeof OrganicPathElementSchema>;
+
 export const TerrainDefinitionSchema = z.object({
   palette: z.object({
     ground: z.string(),
@@ -211,6 +228,8 @@ export const TerrainDefinitionSchema = z.object({
     accent: z.string(),
   }),
   paths: z.array(WorldRectSchema),
+  /** V2 organic footpaths & courtyards: when present, replaces rigid rectangle paths visually. */
+  organicPaths: z.array(OrganicPathElementSchema).optional(),
   /**
    * GUG-037: a seamless image drawn inside the path shapes, over the flat path colour (which
    * stays as its fallback). tileSize is the world size of one repeat. Visual only.

@@ -16,6 +16,7 @@ interface GameHudProps {
   onOpenInventory: () => void;
   onOpenDirectory: () => void;
   onOpenPause: () => void;
+  onToggleCameraView?: () => void;
   onVirtualInput: (vec: VirtualInputVector) => void;
   /** Active guided landmark travel (GUG-001), or null. */
   guidedTravel?: { targetName: string | null } | null;
@@ -34,6 +35,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   onOpenInventory,
   onOpenDirectory,
   onOpenPause,
+  onToggleCameraView,
   onVirtualInput,
   guidedTravel = null,
   onCancelTravel,
@@ -41,6 +43,9 @@ export const GameHud: React.FC<GameHudProps> = ({
   const [isSmallViewport, setIsSmallViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 760 : false,
   );
+  // Collapsible field-guide controls: visible during intro Beat 1, tucked away cleanly afterwards
+  const [controlsOverride, setControlsOverride] = useState<boolean | null>(null);
+  const controlsExpanded = controlsOverride ?? state.step === 'arrival';
 
   useEffect(() => {
     const onResize = () => setIsSmallViewport(window.innerWidth <= 760);
@@ -54,31 +59,48 @@ export const GameHud: React.FC<GameHudProps> = ({
   const showDpad =
     settings.touchControls === 'always' ||
     (settings.touchControls === 'auto' && isSmallViewport);
+  const isOverview = settings.cameraView === 'overview';
 
   const pressDir = (x: number, y: number) => () => onVirtualInput({ x, y });
   const releaseDir = () => onVirtualInput({ x: 0, y: 0 });
 
   return (
     <>
+      {/* Floating corner field instruments: leaves top-center sky & northern ranch fence clear */}
       <header className="hud-top" aria-label="Mission status and navigation">
-        <div className="hud-objective-block">
-          <div className="hud-location-row">
+        <section className="hud-mission-card analog-surface" aria-label="Current mission log">
+          <div className="hud-mission-header">
             <span className="hud-location-name" data-testid="hud-location">
               {map.name}
             </span>
             <span className="hud-step-pill" data-testid="hud-step">
-              Beat {guide?.beatNumber ?? 1}/12 · {guide?.title ?? state.step}
+              Beat {guide?.beatNumber ?? 1}/12
             </span>
           </div>
+          <div className="hud-mission-title">{guide?.title ?? state.step}</div>
+          <div className="hud-mission-divider" aria-hidden="true" />
+          <div className="hud-objective-kicker">Current Objective</div>
           <p className="hud-objective-text" role="status" aria-live="polite" data-testid="hud-objective">
             {guide?.objective}
           </p>
-        </div>
+        </section>
 
-        <nav className="hud-nav-buttons" aria-label="Game menus">
+        <nav className="hud-tool-rack analog-surface" aria-label="Game menus">
+          {(state.location === 'ranch' || state.location === 'canyon') && onToggleCameraView && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm hud-tool-btn"
+              onClick={onToggleCameraView}
+              aria-pressed={isOverview}
+              title="Toggle between exploration framing and full-map overview (V)"
+              data-testid="hud-camera-view-btn"
+            >
+              {isOverview ? 'Close-up [V]' : 'Overview [V]'}
+            </button>
+          )}
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm hud-tool-btn"
             onClick={onOpenDirectory}
             data-testid="hud-landmarks-btn"
           >
@@ -86,7 +108,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm hud-tool-btn"
             onClick={onOpenJournal}
             data-testid="hud-journal-btn"
           >
@@ -94,7 +116,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm hud-tool-btn"
             onClick={onOpenMap}
             data-testid="hud-map-btn"
           >
@@ -102,7 +124,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm hud-tool-btn"
             onClick={onOpenInventory}
             data-testid="hud-inventory-btn"
           >
@@ -110,7 +132,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </button>
           <button
             type="button"
-            className="btn btn-solar btn-sm"
+            className="btn btn-solar btn-sm hud-tool-btn"
             onClick={onOpenPause}
             data-testid="hud-pause-btn"
           >
@@ -198,17 +220,28 @@ export const GameHud: React.FC<GameHudProps> = ({
             <div />
           </div>
         ) : (
-          <div className="hud-controls-hint" aria-hidden="true">
-            WASD/Arrows Move · Click Walk · {interactKeyLabel} Interact
+          <div className="hud-controls-drawer" data-testid="hud-controls-guide">
+            <button
+              type="button"
+              className="hud-controls-toggle"
+              aria-expanded={controlsExpanded}
+              onClick={() => setControlsOverride(!controlsExpanded)}
+            >
+              Field Guide {controlsExpanded ? '▾' : '▸'}
+            </button>
+            {controlsExpanded && (
+              <div className="hud-controls-hint">
+                WASD / Arrows Move · Click Walk · {interactKeyLabel} Interact
+                {state.location === 'ranch' || state.location === 'canyon' ? ' · V View' : ''}
+              </div>
+            )}
           </div>
         )}
 
         {guidedTravel && (
           <div className="hud-interact-card" data-testid="hud-guided-travel">
             <div>
-              <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-solar-bright)' }}>
-                GUIDED TRAVEL
-              </div>
+              <div className="hud-interact-kicker">GUIDED TRAVEL</div>
               <strong style={{ fontSize: '0.92rem' }}>
                 {guidedTravel.targetName ? `Walking to ${guidedTravel.targetName}` : 'Walking'}
               </strong>
@@ -226,11 +259,12 @@ export const GameHud: React.FC<GameHudProps> = ({
 
         {nearby && !guidedTravel && (
           <div className="hud-interact-card" data-testid="hud-interact-prompt">
+            <span className="hud-keycap" aria-hidden="true">
+              {interactKeyLabel}
+            </span>
             <div>
-              <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-solar-bright)' }}>
-                NEARBY OBJECT
-              </div>
-              <strong style={{ fontSize: '0.92rem' }}>{nearby.name}</strong>
+              <div className="hud-interact-kicker">{nearby.name}</div>
+              <strong style={{ fontSize: '0.9rem' }}>{nearby.actionLabel}</strong>
             </div>
             <button
               type="button"
@@ -238,7 +272,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               onClick={onInteract}
               data-testid="hud-interact-btn"
             >
-              {nearby.actionLabel} [{interactKeyLabel}]
+              Interact
             </button>
           </div>
         )}
