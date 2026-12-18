@@ -3,6 +3,7 @@ export * from './schemas.ts';
 export * from './conditions.ts';
 export * from './geometry.ts';
 export * from './interactions.ts';
+export * from './objectives.ts';
 export * from './rendering.ts';
 export * from './transitions.ts';
 export * from './validation.ts';

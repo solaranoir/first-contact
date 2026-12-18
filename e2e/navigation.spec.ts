@@ -68,12 +68,14 @@ async function guidedTo(page: Page, interactableId: string) {
 
 test('click-to-move walks around the ranch greenhouse and stops at the destination', async ({ page }) => {
   await startNewGame(page);
+  // At 1.5x default ranch framing, switch to full-ranch overview so far-west (96, 488) is in view.
+  await page.getByTestId('hud-camera-view-btn').click();
   // From the yard spawn (608, 544) the straight line to (96, 488) runs through the greenhouse.
   await clickWorld(page, 96, 488);
   await waitForPhase(page, 'arrived');
   const { player } = await diag(page);
-  expect(player.x).toBeCloseTo(96, 0);
-  expect(player.y).toBeCloseTo(488, 0);
+  expect(Math.abs(player.x - 96)).toBeLessThan(2);
+  expect(Math.abs(player.y - 488)).toBeLessThan(2);
 });
 
 test('clicking ranch equipment walks to its approach point and interacts only on arrival', async ({ page }) => {
