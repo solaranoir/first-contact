@@ -137,6 +137,15 @@
       "status": "final",
       "license": "Commissioned for this project by the repository owner",
       "attribution": "Prepared from B8.01-B8.14 Redshift Badlands V2 terrain, cliff, dry wash, landing clearing, occlusion, and flora atlases at 2x texel density via scripts/prepare-canyon-v2.py"
+    },
+    {
+      "id": "redshift-badlands-v3-b9-pack",
+      "path": "src/assets/art/canyon/canyon-v3-*.png",
+      "type": "image/png",
+      "origin": "commissioned-high-res-assets",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from native high-resolution B9.01-B9.05 terrain, escarpment, cliff junction, sediment, dry wash, and B2 survey station source art strictly downsampled at 2x texel density via scripts/prepare-canyon-v3.py"
     }
   ]
 }

@@ -93,6 +93,8 @@ export class FrontierScene extends Phaser.Scene {
   private dogSprite!: Phaser.GameObjects.Image;
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private dogShadow!: Phaser.GameObjects.Ellipse;
+  private overviewPlayerRing!: Phaser.GameObjects.Arc;
+  private overviewDogRing!: Phaser.GameObjects.Arc;
   private promptContainer!: Phaser.GameObjects.Container;
   private promptKeyText!: Phaser.GameObjects.Text;
   private promptText!: Phaser.GameObjects.Text;
@@ -205,8 +207,10 @@ export class FrontierScene extends Phaser.Scene {
     if (!cam) return;
     const { width: worldW, height: worldH } = this.world.bounds;
     this.targetZoom = this.desiredZoom(this.runtime.settings);
+    const overviewActive = this.isOverviewActive();
+    this.worldRenderer?.setOverviewBackdropVisible(overviewActive);
 
-    if (this.isOverviewActive()) {
+    if (overviewActive) {
       cam.stopFollow();
       cam.removeBounds();
       // Center the full map slightly below the compact top HUD bar so zero landmarks overlap or clip
@@ -248,7 +252,6 @@ export class FrontierScene extends Phaser.Scene {
     ]);
     if (this.world.terrain.groundTexture) needed.add(this.world.terrain.groundTexture.assetId);
     if (this.world.terrain.pathTexture) needed.add(this.world.terrain.pathTexture.assetId);
-    if (this.location === 'canyon') needed.add('art.canyon-v2-sandstone');
     for (const obj of this.world.objects) {
       for (const v of obj.visuals) needed.add(v.assetId);
       for (const occ of obj.occlusion) {
@@ -314,7 +317,19 @@ export class FrontierScene extends Phaser.Scene {
       .setDepth(actorDepth(this.playerPos.y) + 0.05)
       .setVisible(false);
 
-    // Diegetic contextual proximity prompt: Solar-Gold [E] keycap + action label
+    // Overview-only subtle character locator rings so Juno & Scout are easy to find without enlarging sprites (Review §11)
+    this.overviewPlayerRing = this.add
+      .circle(this.playerPos.x, this.playerPos.y - 20, 26, 0xf4ead6, 0.12)
+      .setStrokeStyle(2.5, 0xf4ead6, 0.92)
+      .setDepth(PROMPT_DEPTH - 2)
+      .setVisible(false);
+    this.overviewDogRing = this.add
+      .circle(this.dogPos.x, this.dogPos.y - 10, 15, 0xd6a050, 0.14)
+      .setStrokeStyle(2, 0xe6b86e, 0.85)
+      .setDepth(PROMPT_DEPTH - 2)
+      .setVisible(false);
+
+    // Compact world-space [E] indicator (bottom HUD panel serves as the primary action prompt, Review §11)
     this.promptBg = this.add.graphics();
     this.promptKeyText = this.add
       .text(0, 0, 'E', {
@@ -331,7 +346,8 @@ export class FrontierScene extends Phaser.Scene {
         fontStyle: 'bold',
         color: '#F4EAD6',
       })
-      .setOrigin(0, 0.5);
+      .setOrigin(0, 0.5)
+      .setVisible(false);
     this.promptContainer = this.add
       .container(0, 0, [this.promptBg, this.promptKeyText, this.promptText])
       .setDepth(PROMPT_DEPTH)
@@ -344,7 +360,7 @@ export class FrontierScene extends Phaser.Scene {
 
     // Use warm outer desert sand outside the ranch perimeter and muted terracotta beyond the Badlands rim
     this.cameras.main.setBackgroundColor(
-      this.location === 'ranch' ? '#C7A579' : this.location === 'canyon' ? '#BA8567' : this.world.terrain.palette.cliff,
+      this.location === 'ranch' ? '#C7A579' : this.location === 'canyon' ? '#BC7C5E' : this.world.terrain.palette.cliff,
     );
     this.applyCameraMode(true);
     this.boundResize = () => {
@@ -727,28 +743,22 @@ export class FrontierScene extends Phaser.Scene {
     if (this.nearby) {
       const keyLabel = this.runtime.settings.keyBindings.interact.replace('Key', '');
       this.promptKeyText.setText(keyLabel);
-      this.promptText.setText(this.nearby.actionLabel);
 
+      // Compact world-space [E] badge: bottom HUD bar carries the full action label (Review §11)
       const keyBoxW = Math.max(20, this.promptKeyText.width + 10);
-      const padLeft = 5;
-      const gap = 7;
-      const padRight = 10;
-      const totalW = padLeft + keyBoxW + gap + this.promptText.width + padRight;
-      const h = 26;
+      const totalW = keyBoxW + 8;
+      const h = 24;
       const left = -totalW / 2;
 
       this.promptBg.clear();
-      // Outer Midnight analog badge
       this.promptBg.fillStyle(0x192a32, 0.94);
-      this.promptBg.fillRoundedRect(left, -h / 2, totalW, h, 7);
+      this.promptBg.fillRoundedRect(left, -h / 2, totalW, h, 6);
       this.promptBg.lineStyle(1.5, 0xd6a050, 0.95);
-      this.promptBg.strokeRoundedRect(left, -h / 2, totalW, h, 7);
-      // Warm Solar-Gold keycap on the left
+      this.promptBg.strokeRoundedRect(left, -h / 2, totalW, h, 6);
       this.promptBg.fillStyle(0xd6a050, 1);
-      this.promptBg.fillRoundedRect(left + padLeft, -h / 2 + 4, keyBoxW, h - 8, 4);
+      this.promptBg.fillRoundedRect(left + 4, -h / 2 + 4, keyBoxW, h - 8, 4);
 
-      this.promptKeyText.setPosition(left + padLeft + keyBoxW / 2, 0);
-      this.promptText.setPosition(left + padLeft + keyBoxW + gap, 0);
+      this.promptKeyText.setPosition(0, 0);
       this.promptContainer.setPosition(this.nearby.x, this.nearby.y - 26);
       this.promptContainer.setVisible(true);
     } else {
@@ -769,7 +779,8 @@ export class FrontierScene extends Phaser.Scene {
       cam.setZoom(this.targetZoom);
     }
 
-    if (this.isOverviewActive()) {
+    const overviewOn = this.isOverviewActive();
+    if (overviewOn) {
       const dx = Math.abs(cam.scrollX - this.overviewTargetScroll.x);
       const dy = Math.abs(cam.scrollY - this.overviewTargetScroll.y);
       if (reducedMotion || (dx < 0.25 && dy < 0.25)) {
@@ -802,13 +813,25 @@ export class FrontierScene extends Phaser.Scene {
 
     // Beacon pulse & ambient ranch atmosphere (honours reduced motion).
     const rings = this.worldRenderer?.markerRings;
+    let pulseScale = 1;
+    if (!reducedMotion) {
+      this.pulseTime += dt * 2.4;
+      pulseScale = 1 + Math.sin(this.pulseTime) * 0.08;
+    }
     if (rings) {
-      let pulseScale = 1;
-      if (!reducedMotion) {
-        this.pulseTime += dt * 2.4;
-        pulseScale = 1 + Math.sin(this.pulseTime) * 0.08;
-      }
       for (const ring of rings.values()) ring.setScale(pulseScale);
+    }
+
+    // Overview-only subtle character locator rings around Juno & Scout (Review §11)
+    if (this.overviewPlayerRing && this.overviewDogRing) {
+      this.overviewPlayerRing
+        .setVisible(overviewOn)
+        .setPosition(this.playerPos.x, this.playerPos.y - 20)
+        .setScale(reducedMotion ? 1 : 0.96 + Math.sin(this.pulseTime * 0.9) * 0.08);
+      this.overviewDogRing
+        .setVisible(overviewOn)
+        .setPosition(this.dogPos.x, this.dogPos.y - 10)
+        .setScale(reducedMotion ? 1 : 0.96 + Math.cos(this.pulseTime * 0.9) * 0.06);
     }
 
     this.worldRenderer?.updateAmbient(dt, reducedMotion);

@@ -68,7 +68,10 @@ export const GameHud: React.FC<GameHudProps> = ({
     <>
       {/* Floating corner field instruments: leaves top-center sky & northern ranch fence clear */}
       <header className="hud-top" aria-label="Mission status and navigation">
-        <section className="hud-mission-card analog-surface" aria-label="Current mission log">
+        <section
+          className={`hud-mission-card analog-surface${isOverview ? ' hud-mission-card--overview' : ''}`}
+          aria-label="Current mission log"
+        >
           <div className="hud-mission-header">
             <span className="hud-location-name" data-testid="hud-location">
               {map.name}

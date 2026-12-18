@@ -144,4 +144,25 @@ export const CANYON_ART_ASSETS: readonly AssetDefinition[] = [
   art('canyon-v2-flora-c', 'placeholder.blank', 88, 104, 'Small sparse flowering desert agave tuft (B8.14).'),
 
   art('canyon-wayfarer-ship', 'placeholder.wayfarer-ship', 512, 352, 'Expedition-scaled Wayfarer spacecraft for Redshift Badlands clearing.'),
+
+  // ── Redshift Badlands V3 (B9.01–B9.05 + native high-res washes, soft clearing & 15%-larger survey anchors) ──
+  art('canyon-v3-ground', 'placeholder.blank', 512, 512, 'Low-contrast dusty terracotta seamless Badlands ground tile (B9.01).'),
+  art('canyon-v3-trail', 'placeholder.blank', 512, 512, 'Smooth pale compacted sandy sandstone seamless trail tile (B9.02).'),
+  art('canyon-v3-sediment-broad', 'placeholder.blank', 480, 200, 'Broad soft-edged dusty terracotta sediment blending decal (B9.03).'),
+  art('canyon-v3-sediment-drift', 'placeholder.blank', 400, 200, 'Elongated soft-edged pale sediment drift blending decal (B9.03).'),
+  art('canyon-v3-sediment-rocky', 'placeholder.blank', 440, 208, 'Rocky-shoulder soft-edged sediment blending decal (B9.03).'),
+  art('canyon-v3-clearing', 'placeholder.blank', 560, 240, 'Non-circular soft-edged disturbed sediment landing clearing for the Wayfarer.'),
+  art('canyon-v3-trans-slope', 'placeholder.blank', 288, 176, 'Blended sandy slope terrain transition decal with scattered flat stones.'),
+  art('canyon-v3-trans-channel', 'placeholder.blank', 288, 184, 'Soft curving sandy channel transition decal.'),
+  art('canyon-v3-trans-ledge', 'placeholder.stone-block', 304, 208, 'Low eroded sandstone ledge blended seamlessly into canyon sediment.'),
+  art('canyon-v3-trans-sweep', 'placeholder.blank', 304, 184, 'Wide compacted sandstone sediment bend transition decal.'),
+  art('canyon-v3-escarpment-north', 'placeholder.mesa', 1120, 272, 'Large irregular undulating canyon boundary escarpment (B9.04).'),
+  art('canyon-v3-escarpment-ridge', 'placeholder.mesa', 1120, 352, 'Massive stepped sandstone escarpment with climbing ridge slope (B9.04).'),
+  art('canyon-v3-cliff-junction', 'placeholder.mesa', 640, 408, 'High-resolution sandstone cliff junction and canyon passage wall (B9.05).'),
+  art('canyon-v3-wash-long', 'placeholder.blank', 400, 264, 'Deeply carved winding dry wash sandstone erosion channel A.'),
+  art('canyon-v3-wash-fork', 'placeholder.blank', 360, 264, 'Carved bifurcating dry wash sandstone erosion channel B.'),
+  art('canyon-v3-wash-bend', 'placeholder.blank', 420, 160, 'Carved curving lower dry wash sandstone erosion channel C.'),
+  art('canyon-v3-station-north', 'placeholder.structure', 240, 220, 'Enlarged native-crisp North Spire directional antenna & arch survey station.'),
+  art('canyon-v3-station-ridge', 'placeholder.structure', 240, 220, 'Enlarged native-crisp Ironwood Ridge open-bearing oscilloscope survey station.'),
+  art('canyon-v3-station-basin', 'placeholder.structure', 240, 220, 'Enlarged native-crisp Dry Wash Basin solar telemetry survey station.'),
 ];
