@@ -83,6 +83,69 @@
       "status": "final",
       "license": "SIL Open Font License 1.1",
       "attribution": "IBM Corp. (IBM Plex Mono) via Fontsource"
+    },
+    {
+      "id": "ranch-equipment-kit",
+      "path": "src/assets/art/ranch/kit-*.png",
+      "type": "image/png",
+      "origin": "commissioned-atlas",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Sliced from docs/design-bible/reference/r13-ranch-equipment-atlas.png at 2x texel density via scripts/prepare-ranch-kit.py"
+    },
+    {
+      "id": "r2-cowgirl-turnaround",
+      "path": "src/assets/art/characters/cowgirl-*.png",
+      "type": "image/png",
+      "origin": "commissioned-turnaround",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from approved docs/design-bible/reference/r2-cowgirl-turnaround.png at 2x texel density via scripts/prepare-ranch-v3.py"
+    },
+    {
+      "id": "r3-scout-turnaround",
+      "path": "src/assets/art/characters/scout-*.png",
+      "type": "image/png",
+      "origin": "commissioned-turnaround",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from approved docs/design-bible/reference/r3-scout-turnaround.png at 2x texel density via scripts/prepare-ranch-v3.py"
+    },
+    {
+      "id": "ranch-v3-ground-decals",
+      "path": "src/assets/art/ranch/v3-*.png",
+      "type": "image/png",
+      "origin": "commissioned-atlas",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Sliced from docs/design-bible/reference/r14-desert-ground-decals.png at 2x texel density via scripts/prepare-ranch-v3.py"
+    },
+    {
+      "id": "redshift-badlands-production-art",
+      "path": "src/assets/art/canyon/canyon-*.png",
+      "type": "image/png",
+      "origin": "commissioned-briefs-and-props",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from feat/redshift_assets art/ (B1-B4 briefs, terrain tiles, and Badlands prop sheets) at 2x texel density via scripts/prepare-canyon-art.py"
+    },
+    {
+      "id": "redshift-badlands-v2-b8-pack",
+      "path": "src/assets/art/canyon/canyon-v2-*.png",
+      "type": "image/png",
+      "origin": "commissioned-atlas",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from B8.01-B8.14 Redshift Badlands V2 terrain, cliff, dry wash, landing clearing, occlusion, and flora atlases at 2x texel density via scripts/prepare-canyon-v2.py"
+    },
+    {
+      "id": "redshift-badlands-v3-b9-pack",
+      "path": "src/assets/art/canyon/canyon-v3-*.png",
+      "type": "image/png",
+      "origin": "commissioned-high-res-assets",
+      "status": "final",
+      "license": "Commissioned for this project by the repository owner",
+      "attribution": "Prepared from native high-resolution B9.01-B9.05 terrain, escarpment, cliff junction, sediment, dry wash, and B2 survey station source art strictly downsampled at 2x texel density via scripts/prepare-canyon-v3.py"
     }
   ]
 }
