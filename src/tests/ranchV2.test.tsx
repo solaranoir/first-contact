@@ -134,18 +134,26 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     expect(allAssets.some((a) => a.startsWith('art.canyon-v2-cliff-'))).toBe(false);
     expect(allAssets).toContain('art.canyon-v3-escarpment-north');
     expect(allAssets).toContain('art.canyon-v3-escarpment-ridge');
-    expect(allAssets).toContain('art.canyon-v3-cliff-junction');
+    expect(allAssets).toContain('art.canyon-v4-cliff-junction-b');
+    expect(allAssets).toContain('art.canyon-v4-pass-left');
+    expect(allAssets).toContain('art.canyon-v4-pass-right');
 
-    // Southern & SE foreground framing occluders fade smoothly when Juno passes behind (Review §10)
+    // Bespoke B9.07 southern & SE foreground framing occluders fade smoothly when Juno passes behind
     const occluders = canyon.objects.flatMap((o) => o.occlusion);
     expect(occluders.length).toBeGreaterThanOrEqual(3);
     expect(occluders.every((occ) => occ.behavior === 'fade-when-actor-behind')).toBe(true);
+    expect(occluders.map((occ) => occ.visual?.assetId)).toContain('art.canyon-v4-fg-left');
+    expect(occluders.map((occ) => occ.visual?.assetId)).toContain('art.canyon-v4-fg-right');
 
-    // 15%-enlarged native-crisp survey stations + paired state visuals exist for flags, conduit, and Observatory Pass
+    // Bespoke B9.08 high-contrast survey antenna rigs + paired state visuals for flags, conduit, and Observatory Pass
     const north = canyon.objects.find((o) => o.id === 'survey-post-north');
+    const ridge = canyon.objects.find((o) => o.id === 'survey-post-ridge');
+    const basin = canyon.objects.find((o) => o.id === 'survey-post-basin');
     const conduit = canyon.objects.find((o) => o.id === 'canyon-buried-cable');
     const gate = canyon.objects.find((o) => o.id === 'canyon-observatory-gate');
-    expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-v3-station-north');
+    expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-v4-rig-yagi');
+    expect(ridge?.visuals.map((v) => v.assetId)).toContain('art.canyon-v4-rig-loop');
+    expect(basin?.visuals.map((v) => v.assetId)).toContain('art.canyon-v4-rig-solar');
     expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-flag-sampled');
     expect(conduit?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-conduit-hidden', 'art.canyon-conduit-exposed']);
     expect(gate?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-pass-locked', 'art.canyon-pass-active']);
