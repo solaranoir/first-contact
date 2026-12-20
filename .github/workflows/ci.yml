@@ -9,6 +9,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # A hung step otherwise holds the job for GitHub's 6-hour default.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +23,7 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 5
       - run: npm run test:e2e -- --project=chromium
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -37,6 +40,8 @@ jobs:
       matrix:
         browser: [firefox, webkit]
     name: e2e (${{ matrix.browser }})
+    # WebKit runs with retries have taken ~27 min; leave room so the report still uploads.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,7 +50,9 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build
+      # Normally 25-50 s. PR #116 hung here for over 30 minutes (runner apt/download stall).
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 5
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: failure()
