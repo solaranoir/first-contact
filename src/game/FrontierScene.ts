@@ -521,6 +521,7 @@ export class FrontierScene extends Phaser.Scene {
       cameraMode,
       playerTexture: this.playerSprite?.texture?.key ?? '',
       dogTexture: this.dogSprite?.texture?.key ?? '',
+      frame: this.game.loop.frame,
     };
   }
 
