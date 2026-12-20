@@ -86,13 +86,13 @@ export const GameHud: React.FC<GameHudProps> = ({
         </section>
 
         <nav className="hud-tool-rack analog-surface" aria-label="Game menus">
-          {state.location === 'ranch' && onToggleCameraView && (
+          {(state.location === 'ranch' || state.location === 'canyon') && onToggleCameraView && (
             <button
               type="button"
               className="btn btn-secondary btn-sm hud-tool-btn"
               onClick={onToggleCameraView}
               aria-pressed={isOverview}
-              title="Toggle between 1.5× close-up and full-ranch overview (V)"
+              title="Toggle between exploration framing and full-map overview (V)"
               data-testid="hud-camera-view-btn"
             >
               {isOverview ? 'Close-up [V]' : 'Overview [V]'}
@@ -232,7 +232,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             {controlsExpanded && (
               <div className="hud-controls-hint">
                 WASD / Arrows Move · Click Walk · {interactKeyLabel} Interact
-                {state.location === 'ranch' ? ' · V View' : ''}
+                {state.location === 'ranch' || state.location === 'canyon' ? ' · V View' : ''}
               </div>
             )}
           </div>

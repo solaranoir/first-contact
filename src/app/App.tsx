@@ -363,12 +363,15 @@ export const App: React.FC = () => {
       } else if (lower === 'l') {
         event.preventDefault();
         setModal({ type: 'directory' });
-      } else if (lower === 'v' && gameStore.getSnapshot().location === 'ranch') {
-        event.preventDefault();
-        handleUpdateSettings({
-          ...settings,
-          cameraView: settings.cameraView === 'overview' ? 'closeup' : 'overview',
-        });
+      } else if (lower === 'v') {
+        const loc = gameStore.getSnapshot().location;
+        if (loc === 'ranch' || loc === 'canyon') {
+          event.preventDefault();
+          handleUpdateSettings({
+            ...settings,
+            cameraView: settings.cameraView === 'overview' ? 'closeup' : 'overview',
+          });
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
