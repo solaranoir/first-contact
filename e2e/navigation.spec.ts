@@ -96,10 +96,10 @@ test('a blocked destination gives feedback and leaves manual movement available'
   expect((await diag(page)).player).toEqual(before);
   expect((await diag(page)).navigationPhase).toBe('failed');
 
+  // Hold until she has moved, not for a fixed time: CI WebKit draws only a few frames a second.
   await page.keyboard.down('KeyD');
-  await page.waitForTimeout(300);
+  await expect.poll(async () => (await diag(page)).player.x, { timeout: 10_000 }).toBeGreaterThan(before.x + 20);
   await page.keyboard.up('KeyD');
-  expect((await diag(page)).player.x).toBeGreaterThan(before.x + 20);
 });
 
 test('guided landmark travel walks there, can be interrupted, and persists as a preference', async ({ page }) => {
