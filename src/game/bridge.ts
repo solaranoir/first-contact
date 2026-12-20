@@ -40,5 +40,7 @@ export interface GameBridge {
     player: { x: number; y: number };
     camera: { scrollX: number; scrollY: number; zoom: number; worldViewX: number; worldViewY: number };
     navigationPhase: string;
+    /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
+    frame: number;
   };
 }

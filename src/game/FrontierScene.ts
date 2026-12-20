@@ -407,6 +407,7 @@ export class FrontierScene extends Phaser.Scene {
         worldViewY: cam?.worldView.y ?? 0,
       },
       navigationPhase: this.navController.phase,
+      frame: this.game.loop.frame,
     };
   }
 

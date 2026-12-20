@@ -219,14 +219,19 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
   await expect(page.getByTestId('ending-panel')).toBeHidden();
 
   // Verify 20 scene transitions do not leak listeners (A16)
+  // Open the map until its travel button shows: on a slow runner a click during the scene
+  // transition can be lost, and the old code then waited on a button that never appeared.
+  const travel = async (target: 'canyon' | 'ranch', location: string) => {
+    await expect(async () => {
+      if (!(await page.getByTestId(`travel-${target}`).isVisible())) await page.getByTestId('hud-map-btn').click();
+      await expect(page.getByTestId(`travel-${target}`)).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await page.getByTestId(`travel-${target}`).click();
+    await expect(page.getByTestId('hud-location')).toHaveText(location);
+  };
   for (let i = 0; i < 10; i++) {
-    await page.getByTestId('hud-map-btn').click();
-    await page.getByTestId('travel-canyon').click();
-    await expect(page.getByTestId('hud-location')).toHaveText('Redshift Badlands');
-
-    await page.getByTestId('hud-map-btn').click();
-    await page.getByTestId('travel-ranch').click();
-    await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
+    await travel('canyon', 'Redshift Badlands');
+    await travel('ranch', 'Standing Wave Ranch');
   }
 
   const diag = await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.());
