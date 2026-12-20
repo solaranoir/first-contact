@@ -80,6 +80,7 @@ export function mountFrontierGame(
           player: { x: 0, y: 0 },
           camera: { scrollX: 0, scrollY: 0, zoom: 1, worldViewX: 0, worldViewY: 0 },
           navigationPhase: 'idle',
+          frame: 0,
         }),
       };
     },

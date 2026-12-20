@@ -1,4 +1,4 @@
-# ADR-006: Standing Wave Ranch V2 Environmental Composition, Camera Framing & Diegetic HUD
+# ADR-007: Standing Wave Ranch V2 Environmental Composition, Camera Framing & Diegetic HUD
 
 - **Status:** Accepted
 - **Date:** 2026-12-17

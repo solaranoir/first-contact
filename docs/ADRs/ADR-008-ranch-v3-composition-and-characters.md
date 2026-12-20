@@ -1,4 +1,4 @@
-# ADR-007: Standing Wave Ranch V3 Environmental Composition, R2/R3 Character Restoration & 3-Mode Camera
+# ADR-008: Standing Wave Ranch V3 Environmental Composition, R2/R3 Character Restoration & 3-Mode Camera
 
 ## Status
 Accepted (2026-12-17)
