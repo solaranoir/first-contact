@@ -18,6 +18,7 @@ export type Diagnostics = {
   cameraMode?: string;
   playerTexture?: string;
   dogTexture?: string;
+  frame: number;
 };
 
 export async function diag(page: Page): Promise<Diagnostics> {
@@ -26,21 +27,33 @@ export async function diag(page: Page): Promise<Diagnostics> {
   return d;
 }
 
-/** Waits for the follow camera to settle, so world→screen conversion is stable. */
+/** Frames the camera must hold still before it counts as settled. */
+const SETTLE_FRAMES = 3;
+
+/**
+ * Waits for the follow camera to settle, so world→screen conversion is stable. Stillness is
+ * measured in rendered frames, not wall time: CI WebKit runs at a few frames per second, so four
+ * identical readings over 150 ms could all fall inside one frame while the camera was still
+ * catching up, and the click then landed ~5 units off (PR #115 trace). Easing in at that frame
+ * rate can take several seconds, hence the 15 s budget.
+ */
 export async function settleCamera(page: Page) {
   let prev = await diag(page);
-  for (let i = 0; i < 40; i++) {
-    await page.waitForTimeout(120);
+  for (let i = 0; i < 250; i++) {
+    await page.waitForTimeout(60);
     const next = await diag(page);
-    if (
+    const same =
       next.camera.scrollX === prev.camera.scrollX &&
       next.camera.scrollY === prev.camera.scrollY &&
-      Math.abs(next.camera.zoom - prev.camera.zoom) < 0.001
-    ) {
-      return;
+      Math.abs(next.camera.zoom - prev.camera.zoom) < 0.001;
+    if (!same) {
+      prev = next;
+      continue;
     }
-    prev = next;
+    if (next.frame - prev.frame >= SETTLE_FRAMES) return;
+    // Unchanged, but too few frames drawn to tell: keep the earlier sample and wait longer.
   }
+  // As before, give up quietly (after ~15 s); the click's own arrival check reports any miss.
 }
 
 export async function clickWorld(page: Page, x: number, y: number) {
@@ -74,12 +87,14 @@ export async function startNewGame(page: Page, settings?: Record<string, unknown
   await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
 }
 
-/** Waits until the scene has placed the player (diagnostics report (0, 0) until then) and the camera settles. */
+/** Waits until the scene has placed the player and built its sprite (diagnostics report (0, 0) and no texture until then), and the camera settles. */
 export async function waitForSceneReady(page: Page) {
+  // The scene sets the player position in init(), before create() builds the sprites. Wait for the
+  // sprite too: on slow WebKit a check right after a scene (re)start otherwise reads no texture.
   await expect
     .poll(async () => {
-      const { player } = await diag(page);
-      return player.x !== 0 || player.y !== 0;
+      const { player, playerTexture } = await diag(page);
+      return (player.x !== 0 || player.y !== 0) && !!playerTexture;
     })
     .toBe(true);
   await settleCamera(page);
