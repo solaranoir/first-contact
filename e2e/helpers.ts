@@ -87,12 +87,14 @@ export async function startNewGame(page: Page, settings?: Record<string, unknown
   await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
 }
 
-/** Waits until the scene has placed the player (diagnostics report (0, 0) until then) and the camera settles. */
+/** Waits until the scene has placed the player and built its sprite (diagnostics report (0, 0) and no texture until then), and the camera settles. */
 export async function waitForSceneReady(page: Page) {
+  // The scene sets the player position in init(), before create() builds the sprites. Wait for the
+  // sprite too: on slow WebKit a check right after a scene (re)start otherwise reads no texture.
   await expect
     .poll(async () => {
-      const { player } = await diag(page);
-      return player.x !== 0 || player.y !== 0;
+      const { player, playerTexture } = await diag(page);
+      return (player.x !== 0 || player.y !== 0) && !!playerTexture;
     })
     .toBe(true);
   await settleCamera(page);
