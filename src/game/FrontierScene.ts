@@ -79,7 +79,10 @@ export class FrontierScene extends Phaser.Scene {
 
   private playerSprite!: Phaser.GameObjects.Image;
   private dogSprite!: Phaser.GameObjects.Image;
+  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private dogShadow!: Phaser.GameObjects.Ellipse;
   private promptContainer!: Phaser.GameObjects.Container;
+  private promptKeyText!: Phaser.GameObjects.Text;
   private promptText!: Phaser.GameObjects.Text;
   private promptBg!: Phaser.GameObjects.Graphics;
 
@@ -98,7 +101,9 @@ export class FrontierScene extends Phaser.Scene {
   private checkpointAccumulatorMs = 0;
   private lastCheckpointed: Position = { x: 0, y: 0 };
   private walkAnimTime = 0;
+  private scoutIdleTime = 0;
   private pulseTime = 0;
+  private targetZoom = 1;
 
   private boundKeyDown: ((e: KeyboardEvent) => void) | null = null;
   private boundKeyUp: ((e: KeyboardEvent) => void) | null = null;
@@ -128,12 +133,18 @@ export class FrontierScene extends Phaser.Scene {
     this.nearby = null;
     this.worldRenderer = null;
     this.overlay = null;
+    this.targetZoom = this.desiredZoom(this.runtime.settings);
   }
 
   /** Canonical world content, or, in development with ?worldPreview=geometry-kit, the replacement-art preview. */
   private loadWorld(location: Location): WorldMapDefinition {
     if (!previewEnabled()) return WORLD_MAPS[location];
     return WorldMapDefinitionSchema.parse(applyGeometryKitPreview(WORLD_MAP_INPUTS[location]));
+  }
+
+  private desiredZoom(settings: GameSettings): number {
+    if (this.location !== 'ranch') return 1;
+    return settings.cameraView === 'overview' ? 1 : 1.5;
   }
 
   /**
@@ -155,11 +166,26 @@ export class FrontierScene extends Phaser.Scene {
       previewEnabled() ? GEOMETRY_KIT_ASSETS.map((a) => [a.id, a]) : [],
     );
     const imagesPending = previewEnabled() && GEOMETRY_KIT_ASSETS.some((a) => !this.textures.exists(a.id));
-    this.worldRenderer = new WorldRenderer(this, this.world, this.interactables, extraAssets, imagesPending);
+    this.worldRenderer = new WorldRenderer(
+      this,
+      this.world,
+      this.interactables,
+      extraAssets,
+      imagesPending,
+      this.runtime.settings.persistentLabels,
+    );
     this.worldRenderer.build(state);
     this.runtime.worldDisplayObjects = this.worldRenderer.displayObjectCount;
     this.runtime.geometryRevision = this.geometry.revision;
     if (previewEnabled()) this.requestPreviewImages();
+
+    // Soft actor contact shadows (upper-left key light -> subtle offset down-right)
+    this.dogShadow = this.add
+      .ellipse(this.dogPos.x + 2, this.dogPos.y + 4, 24, 8, 0x1c1712, 0.24)
+      .setDepth(actorDepth(this.dogPos.y) - 1);
+    this.playerShadow = this.add
+      .ellipse(this.playerPos.x + 2, this.playerPos.y + 3, 28, 10, 0x1c1712, 0.26)
+      .setDepth(actorDepth(this.playerPos.y) - 1);
 
     this.dogSprite = this.add
       .image(this.dogPos.x, this.dogPos.y, 'dog-scout')
@@ -172,17 +198,26 @@ export class FrontierScene extends Phaser.Scene {
       .setDepth(actorDepth(this.playerPos.y))
       .setOrigin(0.5, 0.78);
 
+    // Diegetic contextual proximity prompt: Solar-Gold [E] keycap + action label
     this.promptBg = this.add.graphics();
+    this.promptKeyText = this.add
+      .text(0, 0, 'E', {
+        fontFamily: 'IBM Plex Mono, monospace',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#192A32',
+      })
+      .setOrigin(0.5, 0.5);
     this.promptText = this.add
       .text(0, 0, '', {
         fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
-        fontSize: '12px',
+        fontSize: '11.5px',
         fontStyle: 'bold',
-        color: '#EADCC3',
+        color: '#F4EAD6',
       })
-      .setOrigin(0.5, 0.5);
+      .setOrigin(0, 0.5);
     this.promptContainer = this.add
-      .container(0, 0, [this.promptBg, this.promptText])
+      .container(0, 0, [this.promptBg, this.promptKeyText, this.promptText])
       .setDepth(PROMPT_DEPTH)
       .setVisible(false);
 
@@ -193,7 +228,8 @@ export class FrontierScene extends Phaser.Scene {
 
     const { width: worldW, height: worldH } = this.world.bounds;
     this.cameras.main.setBounds(0, 0, worldW, worldH);
-    this.cameras.main.startFollow(this.playerSprite, true, 0.14, 0.14);
+    this.cameras.main.setZoom(this.targetZoom);
+    this.cameras.main.startFollow(this.playerSprite, true, 0.11, 0.11);
     this.cameras.main.setBackgroundColor(this.world.terrain.palette.cliff);
 
     this.navMarker = new NavigationMarker(this);
@@ -334,12 +370,24 @@ export class FrontierScene extends Phaser.Scene {
     this.stopNavigation();
     this.playerPos = { x: anchor.x, y: anchor.y };
     this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y).setDepth(actorDepth(this.playerPos.y));
+    this.playerShadow.setPosition(this.playerPos.x + 2, this.playerPos.y + 3).setDepth(actorDepth(this.playerPos.y) - 1);
     this.dogPos = { x: anchor.x - 26, y: anchor.y + 14 };
     this.dogSprite.setPosition(this.dogPos.x, this.dogPos.y).setDepth(actorDepth(this.dogPos.y));
+    this.dogShadow.setPosition(this.dogPos.x + 2, this.dogPos.y + 4).setDepth(actorDepth(this.dogPos.y) - 1);
     this.transitionsInside = automaticTransitionsAt(this.world, this.playerPos, PLAYER_FOOTPRINT);
     this.commitCheckpoint();
     this.updateNearbyInteractable();
     this.runtime.callbacks.onInteract(obj);
+  }
+
+  /** Applies live settings updates (camera view mode, persistent labels, keybindings). */
+  public applySettings(settings: GameSettings): void {
+    this.targetZoom = this.desiredZoom(settings);
+    if (settings.reducedMotion && this.cameras?.main) {
+      this.cameras.main.setZoom(this.targetZoom);
+    }
+    this.worldRenderer?.setPersistentLabels(settings.persistentLabels);
+    this.updateNearbyInteractable();
   }
 
   /** Explicit cancel control (HUD "Stop"). */
@@ -351,8 +399,15 @@ export class FrontierScene extends Phaser.Scene {
     const cam = this.cameras?.main;
     return {
       player: { x: this.playerPos.x, y: this.playerPos.y },
-      camera: { scrollX: cam?.scrollX ?? 0, scrollY: cam?.scrollY ?? 0, zoom: cam?.zoom ?? 1 },
+      camera: {
+        scrollX: cam?.scrollX ?? 0,
+        scrollY: cam?.scrollY ?? 0,
+        zoom: cam?.zoom ?? 1,
+        worldViewX: cam?.worldView.x ?? 0,
+        worldViewY: cam?.worldView.y ?? 0,
+      },
       navigationPhase: this.navController.phase,
+      frame: this.game.loop.frame,
     };
   }
 
@@ -515,15 +570,30 @@ export class FrontierScene extends Phaser.Scene {
 
     if (this.nearby) {
       const keyLabel = this.runtime.settings.keyBindings.interact.replace('Key', '');
-      this.promptText.setText(`[${keyLabel}] ${this.nearby.actionLabel}`);
-      const w = this.promptText.width + 20;
-      const h = 24;
+      this.promptKeyText.setText(keyLabel);
+      this.promptText.setText(this.nearby.actionLabel);
+
+      const keyBoxW = Math.max(20, this.promptKeyText.width + 10);
+      const padLeft = 5;
+      const gap = 7;
+      const padRight = 10;
+      const totalW = padLeft + keyBoxW + gap + this.promptText.width + padRight;
+      const h = 26;
+      const left = -totalW / 2;
+
       this.promptBg.clear();
+      // Outer Midnight analog badge
       this.promptBg.fillStyle(0x192a32, 0.94);
-      this.promptBg.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
-      this.promptBg.lineStyle(1.5, 0xd6a050, 1);
-      this.promptBg.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
-      this.promptContainer.setPosition(this.nearby.x, this.nearby.y - 34);
+      this.promptBg.fillRoundedRect(left, -h / 2, totalW, h, 7);
+      this.promptBg.lineStyle(1.5, 0xd6a050, 0.95);
+      this.promptBg.strokeRoundedRect(left, -h / 2, totalW, h, 7);
+      // Warm Solar-Gold keycap on the left
+      this.promptBg.fillStyle(0xd6a050, 1);
+      this.promptBg.fillRoundedRect(left + padLeft, -h / 2 + 4, keyBoxW, h - 8, 4);
+
+      this.promptKeyText.setPosition(left + padLeft + keyBoxW / 2, 0);
+      this.promptText.setPosition(left + padLeft + keyBoxW + gap, 0);
+      this.promptContainer.setPosition(this.nearby.x, this.nearby.y - 26);
       this.promptContainer.setVisible(true);
     } else {
       this.promptContainer.setVisible(false);
@@ -534,7 +604,15 @@ export class FrontierScene extends Phaser.Scene {
     const dt = Math.min(deltaMs, 50) / 1000;
     const reducedMotion = this.runtime.settings.reducedMotion;
 
-    // Beacon pulse (honours reduced motion).
+    // Smooth camera zoom transitions (instant under reduced motion)
+    const cam = this.cameras.main;
+    if (Math.abs(cam.zoom - this.targetZoom) > 0.002) {
+      cam.setZoom(reducedMotion ? this.targetZoom : Phaser.Math.Linear(cam.zoom, this.targetZoom, Math.min(1, dt * 8)));
+    } else if (cam.zoom !== this.targetZoom) {
+      cam.setZoom(this.targetZoom);
+    }
+
+    // Beacon pulse & ambient ranch atmosphere (honours reduced motion).
     const rings = this.worldRenderer?.markerRings;
     if (rings) {
       let pulseScale = 1;
@@ -545,6 +623,7 @@ export class FrontierScene extends Phaser.Scene {
       for (const ring of rings.values()) ring.setScale(pulseScale);
     }
 
+    this.worldRenderer?.updateAmbient(dt, reducedMotion);
     this.navMarker?.update(deltaMs, reducedMotion);
 
     if (this.runtime.paused) {
@@ -589,9 +668,32 @@ export class FrontierScene extends Phaser.Scene {
       bobY = Math.abs(Math.sin(this.walkAnimTime)) * -2.5;
     }
     this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y + bobY).setDepth(actorDepth(this.playerPos.y));
+    this.playerShadow.setPosition(this.playerPos.x + 2, this.playerPos.y + 3).setDepth(actorDepth(this.playerPos.y) - 1);
 
+    const prevDog = this.dogPos;
     this.dogPos = stepCompanionFollow(this.dogPos, this.playerPos, this.geometry, dt);
-    this.dogSprite.setPosition(this.dogPos.x, this.dogPos.y).setDepth(actorDepth(this.dogPos.y));
+    const dogMoved = Math.hypot(this.dogPos.x - prevDog.x, this.dogPos.y - prevDog.y) > 0.25;
+    let dogIdleY = 0;
+    let dogScaleY = 1;
+    if (!reducedMotion) {
+      this.scoutIdleTime += dt;
+      if (dogMoved) {
+        dogIdleY = Math.abs(Math.sin(this.scoutIdleTime * 14)) * -2;
+      } else {
+        // Gentle idle breathing & occasional curious perk every ~5 seconds
+        dogScaleY = 1 + Math.sin(this.scoutIdleTime * 2.6) * 0.025;
+        const cycle = this.scoutIdleTime % 5.2;
+        if (cycle < 0.28) {
+          dogIdleY = -Math.sin((cycle / 0.28) * Math.PI) * 2.4;
+        }
+      }
+    }
+    this.dogSprite
+      .setPosition(this.dogPos.x, this.dogPos.y + dogIdleY)
+      .setScale(1, dogScaleY)
+      .setDepth(actorDepth(this.dogPos.y));
+    this.dogShadow.setPosition(this.dogPos.x + 2, this.dogPos.y + 4).setDepth(actorDepth(this.dogPos.y) - 1);
+
     if (this.playerPos.x < this.dogPos.x - 4) {
       this.dogSprite.setFlipX(true);
     } else if (this.playerPos.x > this.dogPos.x + 4) {

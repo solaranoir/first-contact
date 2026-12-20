@@ -68,6 +68,8 @@ async function guidedTo(page: Page, interactableId: string) {
 
 test('click-to-move walks around the ranch greenhouse and stops at the destination', async ({ page }) => {
   await startNewGame(page);
+  // At 1.5x default ranch framing, switch to full-ranch overview so far-west (96, 488) is in view.
+  await page.getByTestId('hud-camera-view-btn').click();
   // From the yard spawn (608, 544) the straight line to (96, 488) runs through the greenhouse.
   await clickWorld(page, 96, 488);
   await waitForPhase(page, 'arrived');
@@ -94,10 +96,10 @@ test('a blocked destination gives feedback and leaves manual movement available'
   expect((await diag(page)).player).toEqual(before);
   expect((await diag(page)).navigationPhase).toBe('failed');
 
+  // Hold until she has moved, not for a fixed time: CI WebKit draws only a few frames a second.
   await page.keyboard.down('KeyD');
-  await page.waitForTimeout(300);
+  await expect.poll(async () => (await diag(page)).player.x, { timeout: 10_000 }).toBeGreaterThan(before.x + 20);
   await page.keyboard.up('KeyD');
-  expect((await diag(page)).player.x).toBeGreaterThan(before.x + 20);
 });
 
 test('guided landmark travel walks there, can be interrupted, and persists as a preference', async ({ page }) => {
