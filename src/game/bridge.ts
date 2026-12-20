@@ -51,5 +51,7 @@ export interface GameBridge {
     cameraMode?: string;
     playerTexture?: string;
     dogTexture?: string;
+    /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
+    frame: number;
   };
 }
