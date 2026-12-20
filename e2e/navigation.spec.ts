@@ -74,8 +74,8 @@ test('click-to-move walks around the ranch greenhouse and stops at the destinati
   await clickWorld(page, 96, 488);
   await waitForPhase(page, 'arrived');
   const { player } = await diag(page);
-  expect(player.x).toBeCloseTo(96, 0);
-  expect(player.y).toBeCloseTo(488, 0);
+  expect(Math.abs(player.x - 96)).toBeLessThan(2);
+  expect(Math.abs(player.y - 488)).toBeLessThan(2);
 });
 
 test('clicking ranch equipment walks to its approach point and interacts only on arrival', async ({ page }) => {

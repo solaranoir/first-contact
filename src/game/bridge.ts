@@ -38,8 +38,19 @@ export interface GameBridge {
     worldDisplayObjects: number;
     geometryRevision: string;
     player: { x: number; y: number };
-    camera: { scrollX: number; scrollY: number; zoom: number; worldViewX: number; worldViewY: number };
+    camera: {
+      scrollX: number;
+      scrollY: number;
+      zoom: number;
+      worldViewX: number;
+      worldViewY: number;
+      worldViewWidth?: number;
+      worldViewHeight?: number;
+    };
     navigationPhase: string;
+    cameraMode?: string;
+    playerTexture?: string;
+    dogTexture?: string;
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
   };

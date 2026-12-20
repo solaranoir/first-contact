@@ -282,34 +282,34 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
   pointer-events: none;
 }
 
 .hud-mission-card {
   pointer-events: auto;
-  width: min(332px, calc(100vw - 1.5rem));
-  padding: 0.62rem 0.85rem 0.7rem;
+  width: min(296px, calc(100vw - 1.5rem));
+  padding: 0.5rem 0.72rem 0.56rem;
   border-radius: var(--radius-md);
   background-color: rgba(17, 30, 36, 0.92);
   border: 1.5px solid var(--color-solar);
   box-shadow: 0 10px 26px rgba(7, 14, 18, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 0.14rem;
+  gap: 0.1rem;
 }
 
 .hud-mission-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .hud-location-name {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -318,9 +318,9 @@
 
 .hud-step-pill {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  padding: 0.1rem 0.42rem;
+  padding: 0.08rem 0.38rem;
   border-radius: 4px;
   background: rgba(214, 160, 80, 0.18);
   border: 1px solid rgba(214, 160, 80, 0.45);
@@ -330,29 +330,29 @@
 
 .hud-mission-title {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--color-stardust-light);
-  margin-top: 0.08rem;
+  margin-top: 0.05rem;
 }
 
 .hud-mission-divider {
   height: 1px;
   background: linear-gradient(90deg, rgba(214, 160, 80, 0.65), rgba(86, 119, 126, 0.2));
-  margin: 0.32rem 0 0.2rem;
+  margin: 0.24rem 0 0.16rem;
 }
 
 .hud-objective-kicker {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--text-muted-on-dark);
 }
 
 .hud-objective-text {
-  font-size: 0.82rem;
-  line-height: 1.38;
+  font-size: 0.78rem;
+  line-height: 1.34;
   color: var(--text-on-dark);
   margin: 0;
 }
@@ -361,10 +361,10 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.28rem;
   flex-wrap: wrap;
   justify-content: flex-end;
-  padding: 0.36rem 0.42rem;
+  padding: 0.28rem 0.34rem;
   border-radius: var(--radius-md);
   background-color: rgba(17, 30, 36, 0.9);
   border: 1.5px solid var(--color-orbit);
@@ -372,9 +372,9 @@
 }
 
 .hud-tool-btn {
-  min-height: 32px;
-  padding: 0.25rem 0.6rem;
-  font-size: 0.8rem;
+  min-height: 30px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.76rem;
 }
 
 .hud-toast-banner {
