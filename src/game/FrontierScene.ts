@@ -231,13 +231,33 @@ export class FrontierScene extends Phaser.Scene {
   }
 
   /**
-   * GUG-037: queue production art once. Phaser runs preload before create on every (re)start, and
-   * textures persist across restarts, so later scene changes don't reload anything. If an image
-   * fails to load, the renderer draws its procedural fallback (GUG-010 missing-artwork policy).
+   * GUG-037: queue only the production art needed for the active map (plus approved characters).
+   * Phaser runs preload before create on every (re)start and textures persist across restarts,
+   * so switching maps loads each biome's art lazily once without blocking initial Ranch startup.
    */
   preload(): void {
-    for (const [key, url] of Object.entries(PRODUCTION_IMAGE_URLS)) {
-      if (!this.textures.exists(key)) this.load.image(key, url);
+    const needed = new Set<string>([
+      'art.cowgirl-front',
+      'art.cowgirl-right',
+      'art.cowgirl-back',
+      'art.cowgirl-left',
+      'art.scout-front',
+      'art.scout-right',
+      'art.scout-back',
+      'art.scout-left',
+    ]);
+    if (this.world.terrain.groundTexture) needed.add(this.world.terrain.groundTexture.assetId);
+    if (this.world.terrain.pathTexture) needed.add(this.world.terrain.pathTexture.assetId);
+    if (this.location === 'canyon') needed.add('art.canyon-v2-sandstone');
+    for (const obj of this.world.objects) {
+      for (const v of obj.visuals) needed.add(v.assetId);
+      for (const occ of obj.occlusion) {
+        if (occ.visual) needed.add(occ.visual.assetId);
+      }
+    }
+    for (const key of needed) {
+      const url = PRODUCTION_IMAGE_URLS[key];
+      if (url && !this.textures.exists(key)) this.load.image(key, url);
     }
   }
 
@@ -322,8 +342,10 @@ export class FrontierScene extends Phaser.Scene {
       this.redrawOverlay();
     }
 
-    // Use warm outer desert sand outside the ranch perimeter in Overview mode
-    this.cameras.main.setBackgroundColor(this.location === 'ranch' ? '#C7A579' : this.world.terrain.palette.cliff);
+    // Use warm outer desert sand outside the ranch perimeter and muted terracotta beyond the Badlands rim
+    this.cameras.main.setBackgroundColor(
+      this.location === 'ranch' ? '#C7A579' : this.location === 'canyon' ? '#BA8567' : this.world.terrain.palette.cliff,
+    );
     this.applyCameraMode(true);
     this.boundResize = () => {
       if (this.isOverviewActive()) this.applyCameraMode(true);
