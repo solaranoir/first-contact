@@ -106,6 +106,8 @@ function shouldCastContactShadow(assetId: string, layer: string): boolean {
   if (assetId.startsWith('art.canyon-v3-wash-')) return false;
   if (assetId.startsWith('art.canyon-v3-escarpment-')) return false;
   if (assetId === 'art.canyon-v3-cliff-junction') return false;
+  if (assetId.startsWith('art.canyon-v4-pass-')) return false;
+  if (assetId === 'art.canyon-v4-cliff-junction-b') return false;
   return true;
 }
 
@@ -708,11 +710,15 @@ export class WorldRenderer {
         }
         g.fillStyle(0x1c1712, 0.17);
         g.fillEllipse(cx + 3, bottomY - 16, 34, 12);
-      } else if (item.assetId.startsWith('art.mast-') || item.assetId === 'art.canyon-beacon-tower') {
+      } else if (
+        item.assetId.startsWith('art.mast-') ||
+        item.assetId === 'art.canyon-beacon-tower' ||
+        item.assetId.startsWith('art.canyon-v4-rig-')
+      ) {
         g.fillStyle(0x1c1712, 0.14);
-        g.fillEllipse(cx + 4, bottomY - 3, 48, 15);
+        g.fillEllipse(cx + 4, bottomY - 5, item.assetId.startsWith('art.canyon-v4-rig-') ? width * 0.64 : 48, 15);
         g.fillStyle(0x1c1712, 0.22);
-        g.fillEllipse(cx + 2, bottomY - 4, 34, 10);
+        g.fillEllipse(cx + 2, bottomY - 6, item.assetId.startsWith('art.canyon-v4-rig-') ? width * 0.46 : 34, 10);
       } else if (item.assetId === 'art.wayfarer-ship' || item.assetId === 'art.canyon-wayfarer-ship') {
         g.fillStyle(0x1c1712, 0.13);
         g.fillEllipse(cx + 8, bottomY - 14, width * 0.72, 30);
@@ -835,14 +841,20 @@ export class WorldRenderer {
       } else if (item.assetId === 'art.kit-courtyard-lantern') {
         addGlow(x + width * 0.5, y + 10, 15, 0xe6b86e, 0.2, 1.1, 0.8);
       } else if (item.assetId === 'art.canyon-station-north' || item.assetId === 'art.canyon-v3-station-north') {
-        // Survey dish telemetry indicator pulse + cool orbital-blue dish glint
         addGlow(x + width * 0.64, y + height * 0.74, 5, 0xe6b86e, 0.54, 1.0, 0.4, 'blink');
       } else if (item.assetId === 'art.canyon-station-ridge' || item.assetId === 'art.canyon-v3-station-ridge') {
-        // Ironwood Ridge live green-sage oscilloscope screen pulse
         addGlow(x + width * 0.47, y + height * 0.58, 8.5, 0x929f87, 0.4, 1.4, 1.1);
       } else if (item.assetId === 'art.canyon-station-basin' || item.assetId === 'art.canyon-v3-station-basin') {
-        // Dry Wash Basin solar recorder status pulse
         addGlow(x + width * 0.51, y + height * 0.66, 5, 0xe6b86e, 0.56, 0.95, 2.1, 'blink');
+      } else if (item.assetId === 'art.canyon-v4-rig-yagi') {
+        // Weathered Yagi oscilloscope trace glow
+        addGlow(x + width * 0.43, y + height * 0.39, 7.5, 0xe6b86e, 0.42, 1.35, 0.4);
+      } else if (item.assetId === 'art.canyon-v4-rig-loop') {
+        // Cross-loop bearing gauge pulse
+        addGlow(x + width * 0.51, y + height * 0.31, 5.5, 0xe6b86e, 0.48, 1.0, 1.3, 'blink');
+      } else if (item.assetId === 'art.canyon-v4-rig-solar') {
+        // Rugged solar rig amber status lamp
+        addGlow(x + width * 0.52, y + height * 0.52, 6, 0xe6b86e, 0.54, 0.95, 2.1, 'blink');
       } else if (item.assetId === 'art.canyon-beacon-tower') {
         addGlow(x + width * 0.46, y + height * 0.15, 9, 0xe6b86e, 0.44, 1.8, x * 0.01);
         addGlow(x + width * 0.46, y + height * 0.15, 3.2, 0xfff0c8, 0.82, 1.8, x * 0.01);

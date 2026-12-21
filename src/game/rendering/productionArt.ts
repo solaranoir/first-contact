@@ -216,6 +216,15 @@ import canyonV3StationNorth from '../../assets/art/canyon/canyon-v3-station-nort
 import canyonV3StationRidge from '../../assets/art/canyon/canyon-v3-station-ridge.png?url';
 import canyonV3StationBasin from '../../assets/art/canyon/canyon-v3-station-basin.png?url';
 
+import canyonV4RigYagi from '../../assets/art/canyon/canyon-v4-rig-yagi.png?url';
+import canyonV4RigLoop from '../../assets/art/canyon/canyon-v4-rig-loop.png?url';
+import canyonV4RigSolar from '../../assets/art/canyon/canyon-v4-rig-solar.png?url';
+import canyonV4PassLeft from '../../assets/art/canyon/canyon-v4-pass-left.png?url';
+import canyonV4PassRight from '../../assets/art/canyon/canyon-v4-pass-right.png?url';
+import canyonV4FgLeft from '../../assets/art/canyon/canyon-v4-fg-left.png?url';
+import canyonV4FgRight from '../../assets/art/canyon/canyon-v4-fg-right.png?url';
+import canyonV4CliffJunctionB from '../../assets/art/canyon/canyon-v4-cliff-junction-b.png?url';
+
 /**
  * GUG-037 + V2/V3 Ranch Art, Redshift Badlands Production Art & Approved R2/R3 Characters:
  * Runtime URLs for production image assets, keyed by asset ID.
@@ -433,4 +442,12 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v3-station-north': canyonV3StationNorth,
   'art.canyon-v3-station-ridge': canyonV3StationRidge,
   'art.canyon-v3-station-basin': canyonV3StationBasin,
+  'art.canyon-v4-rig-yagi': canyonV4RigYagi,
+  'art.canyon-v4-rig-loop': canyonV4RigLoop,
+  'art.canyon-v4-rig-solar': canyonV4RigSolar,
+  'art.canyon-v4-pass-left': canyonV4PassLeft,
+  'art.canyon-v4-pass-right': canyonV4PassRight,
+  'art.canyon-v4-fg-left': canyonV4FgLeft,
+  'art.canyon-v4-fg-right': canyonV4FgRight,
+  'art.canyon-v4-cliff-junction-b': canyonV4CliffJunctionB,
 };

@@ -165,4 +165,14 @@ export const CANYON_ART_ASSETS: readonly AssetDefinition[] = [
   art('canyon-v3-station-north', 'placeholder.structure', 240, 220, 'Enlarged native-crisp North Spire directional antenna & arch survey station.'),
   art('canyon-v3-station-ridge', 'placeholder.structure', 240, 220, 'Enlarged native-crisp Ironwood Ridge open-bearing oscilloscope survey station.'),
   art('canyon-v3-station-basin', 'placeholder.structure', 240, 220, 'Enlarged native-crisp Dry Wash Basin solar telemetry survey station.'),
+
+  // ── Redshift Badlands V4 (B9.05 variant, B9.06 Observatory Pass walls, B9.07 foreground frames, B9.08 survey rigs) ──
+  art('canyon-v4-rig-yagi', 'placeholder.structure', 232, 256, 'High-contrast weathered orbital-blue & brass Yagi directional survey rig (B9.08).'),
+  art('canyon-v4-rig-loop', 'placeholder.structure', 232, 248, 'High-contrast crossed copper-loop open-bearing direction-finding survey rig (B9.08).'),
+  art('canyon-v4-rig-solar', 'placeholder.structure', 232, 256, 'High-contrast rugged solar-powered canyon conduit survey antenna rig (B9.08).'),
+  art('canyon-v4-pass-left', 'placeholder.mesa', 720, 360, 'Purpose-built Observatory Pass western opposing canyon cliff wall (B9.06).'),
+  art('canyon-v4-pass-right', 'placeholder.mesa', 720, 360, 'Purpose-built Observatory Pass eastern opposing canyon cliff wall (B9.06).'),
+  art('canyon-v4-fg-left', 'placeholder.mesa', 880, 440, 'Large southwestern overhanging foreground canyon basin frame (B9.07).'),
+  art('canyon-v4-fg-right', 'placeholder.mesa', 880, 440, 'Large southeastern overhanging foreground canyon basin frame (B9.07).'),
+  art('canyon-v4-cliff-junction-b', 'placeholder.mesa', 640, 408, 'Stepped red sandstone cliff junction ridge formation variant (B9.05).'),
 ];
