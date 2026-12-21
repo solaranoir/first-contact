@@ -30,6 +30,22 @@ export function mountFrontierGame(
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    callbacks: {
+      postBoot(booted) {
+        const ctx = (booted.renderer as Phaser.Renderer.Canvas.CanvasRenderer | undefined)?.gameContext;
+        if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'medium';
+        }
+        booted.scale.on(Phaser.Scale.Events.RESIZE, () => {
+          const rctx = (booted.renderer as Phaser.Renderer.Canvas.CanvasRenderer | undefined)?.gameContext;
+          if (rctx) {
+            rctx.imageSmoothingEnabled = true;
+            rctx.imageSmoothingQuality = 'medium';
+          }
+        });
+      },
+    },
     scene: [],
   });
 

@@ -1,16 +1,16 @@
-// GUG-010 / Redshift Badlands V2 Environment Composition:
+// GUG-010 / Redshift Badlands V3 Environment Composition ("Refinement Through Subtraction"):
 // Object positions are ground-contact points; all offsets are relative to them.
 // All canonical V1 colliders, bounds, spawn, transitions, and interaction anchors are preserved
-// intact. V2 replaces the saturated red ground & rectangular arena border with muted dusty
-// terracotta, continuous natural canyon rim extensions, an informal Wayfarer clearing,
-// distinct survey station identities, flat eroded dry-wash channels, and foreground rock
-// occlusion (B8.01–B8.14).
+// intact. V3 replaces upscaled B8 modular cliff strips & busy ground textures with native-downsampled
+// B9 low-contrast dusty terracotta, sweeping irregular escarpments, soft-alpha sediment transitions,
+// a coherent Observatory Pass canyon passage, restored navigational trail hierarchy, 15%-enlarged
+// survey station anchors, carved dry-wash channels, and southern/SE foreground basin framing.
 import { LOCATION_GEOMETRY } from '../../domain/index.ts';
 import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput, type WorldObjectInput } from '../../world/index.ts';
 
 const GEO = LOCATION_GEOMETRY.canyon;
 
-/** Shorthand for decorative Redshift Badlands dressing & geological extension props (zero colliders). */
+/** Shorthand for decorative Redshift Badlands dressing & geological formations (zero colliders). */
 function prop(
   id: string,
   x: number,
@@ -43,12 +43,12 @@ function prop(
   };
 }
 
-/** Foreground overhanging rock occlusion piece (3-layer geological depth; fades when Juno walks behind). */
-function rockOccluder(
+/** Foreground canyon framing piece with Ironwood-style smooth fade when Juno passes behind (Review §10). */
+function foregroundFrame(
   id: string,
   x: number,
   y: number,
-  assetId: 'art.canyon-v2-occluder-a' | 'art.canyon-v2-occluder-b' | 'art.canyon-v2-occluder-c',
+  assetId: 'art.canyon-v3-cliff-junction' | 'art.canyon-v3-trans-ledge',
   width: number,
   height: number,
 ): WorldObjectInput {
@@ -62,180 +62,115 @@ function rockOccluder(
         region: {
           id: `${id}-region`,
           kind: 'rectangle',
-          offset: { x: -Math.round(width * 0.44), y: -Math.round(height * 0.84) },
+          offset: { x: -Math.round(width * 0.44), y: -Math.round(height * 0.82) },
           width: Math.round(width * 0.88),
-          height: Math.round(height * 0.76),
+          height: Math.round(height * 0.74),
         },
         behavior: 'fade-when-actor-behind',
-        minimumOpacity: 0.46,
+        minimumOpacity: 0.44,
       },
     ],
   };
 }
 
-/** Natural geological perimeter framing & continuous mesa extensions (conceals rectangular colliders). */
-const CANYON_GEOLOGY_V2: WorldObjectInput[] = [
-  // ── A. NORTH RIM CANYON ESCARPMENT (organic undulating cliffs replacing straight border) ──
-  prop('canyon-rim-nw-corner', 46, 106, 'art.canyon-v2-cliff-end-a', 132, 116, { sortOffset: -20 }),
-  prop('canyon-rim-n1', 194, 78, 'art.canyon-v2-cliff-ext-a', 240, 108, { sortOffset: -24 }),
-  prop('canyon-rim-n1-spur', 278, 116, 'art.canyon-v2-cliff-end-d', 120, 116, { sortOffset: -16 }),
-  prop('canyon-rim-n2', 410, 68, 'art.canyon-v2-cliff-ext-c', 240, 108, { sortOffset: -28 }),
-  prop('canyon-rim-n3', 598, 92, 'art.canyon-v2-cliff-ext-b', 240, 108, { sortOffset: -24 }),
-  prop('canyon-rim-n4', 796, 74, 'art.canyon-v2-cliff-ext-d', 240, 108, { sortOffset: -22 }),
-  prop('canyon-rim-n4-spur', 908, 114, 'art.canyon-v2-cliff-end-b', 132, 112, { flipX: true, sortOffset: -18 }),
-  prop('canyon-rim-n5', 1028, 76, 'art.canyon-v2-cliff-ext-a', 240, 108, { flipX: true, sortOffset: -26 }),
-  prop('canyon-rim-n6', 1204, 96, 'art.canyon-v2-cliff-ext-c', 240, 108, { flipX: true, sortOffset: -20 }),
-  prop('canyon-rim-ne-high', 1378, 84, 'art.canyon-v2-cliff-ext-b', 240, 108, { sortOffset: -28 }),
-  prop('canyon-rim-ne-corner', 1506, 124, 'art.canyon-v2-cliff-end-c', 132, 112, { sortOffset: -18 }),
+/**
+ * Large irregular native-resolution canyon escarpments & coherent passage framing (Review §2, §4, §6).
+ * Vertically staggered, overlapping, and extending beyond map edges to disguise rectangular bounds
+ * without creating a repetitive modular stone fence.
+ */
+const CANYON_GEOLOGY_V3: WorldObjectInput[] = [
+  // ── A. ASYMMETRIC NORTHERN ESCARPMENT (3 large overlapping native B9.04 formations, Review §2) ──
+  prop('canyon-v3-north-west', 206, 102, 'art.canyon-v3-escarpment-north', 560, 136, { sortOffset: -26 }),
+  prop('canyon-v3-north-center', 784, 128, 'art.canyon-v3-escarpment-ridge', 560, 176, { flipX: true, sortOffset: -30 }),
+  prop('canyon-v3-north-east', 1292, 104, 'art.canyon-v3-escarpment-north', 560, 136, { flipX: true, sortOffset: -32 }),
 
-  // ── B. WEST BOUNDARY & WEST MESA CONTINUOUS EXTENSION (Review §2 & §3) ──
-  // West Mesa connects seamlessly westward into the off-map canyon wall
-  prop('canyon-west-mesa-ext-far', 14, 308, 'art.canyon-v2-cliff-ext-a', 240, 108, { sortOffset: -10 }),
-  prop('canyon-west-mesa-ext-n', 112, 318, 'art.canyon-v2-cliff-ext-b', 240, 108, { flipX: true, sortOffset: -4 }),
-  prop('canyon-west-mesa-ext-s', 82, 366, 'art.canyon-v2-cliff-end-b', 132, 112, { sortOffset: 6 }),
-  prop('canyon-west-mesa-shelf', 112, 396, 'art.canyon-v2-shelf-a', 152, 60, { sortOffset: -6 }),
-  // Subtle lower eroded shelves along western arrival margin (vast open desert feel)
-  prop('canyon-rim-w-mid-n', 12, 472, 'art.canyon-v2-shelf-b', 128, 60, { sortOffset: -12 }),
-  prop('canyon-rim-w-mid-s', 28, 712, 'art.canyon-v2-cliff-end-d', 120, 116, { sortOffset: -8 }),
-  prop('canyon-rim-sw-wall', 64, 832, 'art.canyon-v2-cliff-end-a', 132, 116, { sortOffset: -4 }),
-  prop('canyon-rim-sw-corner', 88, 956, 'art.canyon-v2-cliff-end-c', 132, 112, { sortOffset: 10 }),
+  // ── B. WEST MESA CONTINUOUS WESTERN EXTENSION (broad, imposing, flat-topped, Review §4 & §7) ──
+  prop('canyon-v3-west-mesa-ext', 52, 376, 'art.canyon-v3-cliff-junction', 320, 204, { flipX: true, sortOffset: -12 }),
 
-  // ── C. SOUTH RIM CONTINUOUS ESCARPMENT & IRON WALL SE BARRIER (Review §2 & §3) ──
-  // South Rim merges continuously into the southern & western boundaries (no isolated bottom strip)
-  prop('canyon-south-rim-ext-w', 172, 912, 'art.canyon-v2-cliff-ext-d', 240, 108, { sortOffset: 8 }),
-  prop('canyon-south-rim-ext-s', 344, 946, 'art.canyon-v2-cliff-ext-c', 240, 108, { sortOffset: 16 }),
-  prop('canyon-south-rim-step', 488, 964, 'art.canyon-v2-cliff-end-b', 132, 112, { flipX: true, sortOffset: 14 }),
-  // Low rocky dry-wash southern outflow shelves beneath Dry Wash Basin
-  prop('canyon-south-wash-rim-w', 612, 998, 'art.canyon-v2-shelf-a', 152, 60, { sortOffset: 12 }),
-  prop('canyon-south-wash-rim-e', 754, 994, 'art.canyon-v2-shelf-c', 128, 52, { flipX: true, sortOffset: 12 }),
-  // Iron Wall reinforced as massive continuous SE geological barrier extending east & south
-  prop('canyon-iron-wall-ext-s1', 936, 946, 'art.canyon-v2-cliff-ext-a', 240, 108, { sortOffset: 18 }),
-  prop('canyon-iron-wall-ext-s2', 1152, 954, 'art.canyon-v2-cliff-ext-b', 240, 108, { flipX: true, sortOffset: 18 }),
-  prop('canyon-iron-wall-ext-s3', 1358, 952, 'art.canyon-v2-cliff-ext-d', 240, 108, { sortOffset: 18 }),
-  prop('canyon-iron-wall-ext-e', 1412, 854, 'art.canyon-v2-cliff-ext-c', 240, 108, { sortOffset: 10 }),
-  prop('canyon-rim-se-corner', 1492, 946, 'art.canyon-v2-cliff-end-a', 132, 116, { flipX: true, sortOffset: 22 }),
+  // ── C. SOUTH RIM IRREGULAR BASIN EDGE & MASSIVE IRON WALL SE BARRIER (Review §2 & §4) ──
+  // South Rim merges continuously into a sweeping SW escarpment extending off the map (no straight bottom fence)
+  prop('canyon-v3-south-rim-ext', 152, 988, 'art.canyon-v3-escarpment-ridge', 560, 176, { sortOffset: 16 }),
+  // Iron Wall extends massively off the SE edge as ONE continuous barrier (separate parallel bottom strip removed)
+  prop('canyon-v3-iron-wall-ext', 1372, 920, 'art.canyon-v3-escarpment-north', 560, 136, { sortOffset: 10 }),
 
-  // ── D. EAST SPIRE RIDGES & CONTINUOUS EASTERN CANYON WALL (Review §2 & §3) ──
-  // Connect East Spire continuously eastward into the eastern canyon escarpment
-  prop('canyon-east-spire-ridge-e', 1396, 548, 'art.canyon-v2-cliff-end-d', 120, 116, { flipX: true, sortOffset: -4 }),
-  prop('canyon-east-spire-shelf-s', 1324, 626, 'art.canyon-v2-shelf-a', 152, 60, { flipX: true }),
-  prop('canyon-east-spire-shelf-n', 1364, 464, 'art.canyon-v2-shelf-c', 128, 52),
-  prop('canyon-rim-e1', 1516, 396, 'art.canyon-v2-cliff-ext-d', 240, 108, { flipX: true, sortOffset: -12 }),
-  prop('canyon-rim-e2', 1514, 542, 'art.canyon-v2-cliff-end-c', 132, 112),
-  prop('canyon-rim-e3', 1496, 738, 'art.canyon-v2-cliff-end-a', 132, 116),
-  prop('canyon-rim-e-shelf', 1464, 646, 'art.canyon-v2-shelf-b', 128, 60, { flipX: true }),
+  // ── D. OBSERVATORY PASS INTEGRATED MOUNTAIN PASSAGE (coherent opposing walls, Review §6) ──
+  prop('canyon-v3-pass-wall-left', 1202, 232, 'art.canyon-v3-cliff-junction', 320, 204, { flipX: true, sortOffset: -18 }),
+  prop('canyon-v3-pass-wall-right', 1504, 286, 'art.canyon-v3-cliff-junction', 320, 204, { sortOffset: 12 }),
 
-  // ── E. OBSERVATORY PASS INTEGRATED CANYON WALLS (B8.12 flanking wings, Review §2) ──
-  prop('canyon-pass-wall-west', 1244, 212, 'art.canyon-v2-pass-west', 168, 136, { sortOffset: -24 }),
-  prop('canyon-pass-wall-east', 1478, 242, 'art.canyon-v2-pass-east', 168, 136, { sortOffset: 8 }),
-  prop('canyon-pass-approach-shelf-n', 1204, 178, 'art.canyon-v2-shelf-b', 128, 60, { sortOffset: -18 }),
-  prop('canyon-pass-approach-shelf-s', 1316, 314, 'art.canyon-v2-shelf-c', 128, 52),
-
-  // ── F. MESA-BASE TALUS & SCREE TRANSITION COLLARS (B8.05, Review §1 & §2) ──
-  // West Mesa base talus
-  prop('canyon-talus-west-1', 214, 386, 'art.canyon-v2-talus-c', 220, 72, { layer: 'ground-detail', originY: 0.72, opacity: 0.92 }),
-  prop('canyon-talus-west-2', 352, 376, 'art.canyon-v2-talus-a', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.88 }),
-  // Red Butte broader central talus field (isolated navigational landmark)
-  prop('canyon-talus-butte-w', 612, 366, 'art.canyon-v2-talus-b', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
-  prop('canyon-talus-butte-s', 736, 390, 'art.canyon-v2-talus-c', 220, 72, { layer: 'ground-detail', originY: 0.72, opacity: 0.92 }),
-  prop('canyon-talus-butte-e', 824, 358, 'art.canyon-v2-talus-a', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.86, flipX: true }),
-  prop('canyon-butte-shelf-w', 596, 384, 'art.canyon-v2-shelf-b', 128, 60, { sortOffset: -10 }),
-  // South Rim talus
-  prop('canyon-talus-south-1', 246, 876, 'art.canyon-v2-talus-c', 220, 72, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
-  prop('canyon-talus-south-2', 466, 872, 'art.canyon-v2-talus-b', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
-  // Iron Wall talus apron
-  prop('canyon-talus-iron-w', 882, 864, 'art.canyon-v2-talus-c', 220, 72, { layer: 'ground-detail', originY: 0.72, opacity: 0.92 }),
-  prop('canyon-talus-iron-c', 1094, 868, 'art.canyon-v2-talus-a', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
-  prop('canyon-talus-iron-e', 1268, 862, 'art.canyon-v2-talus-b', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.9, flipX: true }),
-  // East Spire talus
-  prop('canyon-talus-spire-w', 1144, 574, 'art.canyon-v2-talus-b', 180, 64, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
-  prop('canyon-talus-spire-s', 1262, 588, 'art.canyon-v2-talus-c', 220, 72, { layer: 'ground-detail', originY: 0.72, opacity: 0.9 }),
+  // ── E. SOFT-EDGED SEDIMENT BASE BLENDING (B9.03 genuine soft alpha, concentrated at major formations, Review §5) ──
+  prop('canyon-v3-blend-west', 238, 372, 'art.canyon-v3-sediment-rocky', 220, 104, { layer: 'ground-detail', originY: 0.54, opacity: 0.78 }),
+  prop('canyon-v3-blend-butte', 714, 378, 'art.canyon-v3-sediment-broad', 240, 100, { layer: 'ground-detail', originY: 0.54, opacity: 0.74 }),
+  prop('canyon-v3-blend-butte-w', 612, 368, 'art.canyon-v3-sediment-drift', 200, 100, { layer: 'ground-detail', originY: 0.54, opacity: 0.62 }),
+  prop('canyon-v3-blend-south', 372, 878, 'art.canyon-v3-sediment-rocky', 220, 104, { layer: 'ground-detail', originY: 0.54, opacity: 0.76, flipX: true }),
+  prop('canyon-v3-blend-iron', 1054, 862, 'art.canyon-v3-sediment-broad', 240, 100, { layer: 'ground-detail', originY: 0.54, opacity: 0.78 }),
+  prop('canyon-v3-blend-spire', 1236, 566, 'art.canyon-v3-sediment-rocky', 220, 104, { layer: 'ground-detail', originY: 0.54, opacity: 0.74 }),
+  prop('canyon-v3-blend-conduit', 1096, 228, 'art.canyon-v3-sediment-drift', 200, 100, { layer: 'ground-detail', originY: 0.5, opacity: 0.7 }),
+  prop('canyon-v3-blend-pass', 1262, 232, 'art.canyon-v3-trans-sweep', 152, 92, { layer: 'ground-detail', originY: 0.5, opacity: 0.76 }),
 ];
 
-/** Ground-layer sediment transitions, flat dry-wash erosion channels, and curated functional clusters. */
-const CANYON_DRESSING_V2: WorldObjectInput[] = [
-  // ── 1. IRREGULAR SEDIMENT TRANSITION DECALS (B8.04, Review §1) ──
-  prop('canyon-sed-nw', 392, 294, 'art.canyon-v2-sediment-b', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.64 }),
-  prop('canyon-sed-butte-w', 554, 424, 'art.canyon-v2-sediment-c', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.68 }),
-  prop('canyon-sed-ridge', 838, 514, 'art.canyon-v2-sediment-d', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.56 }),
-  prop('canyon-sed-conduit', 1084, 232, 'art.canyon-v2-sediment-a', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.72 }),
-  prop('canyon-sed-pass', 1252, 224, 'art.canyon-v2-sediment-c', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.68, flipX: true }),
-  prop('canyon-sed-sw-open', 162, 728, 'art.canyon-v2-sediment-b', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.58 }),
-  prop('canyon-sed-east-open', 1028, 608, 'art.canyon-v2-sediment-d', 144, 96, { layer: 'ground-detail', originY: 0.5, opacity: 0.52, flipX: true }),
+/**
+ * Curated environmental storytelling, carved dry wash erosion channels, and southern/SE foreground
+ * framing. ~25% leaner than V2 — open desert negative space preserved (Review §5, §7, §8, §10).
+ */
+const CANYON_DRESSING_V3: WorldObjectInput[] = [
+  // ── 1. CARVED DRY WASH EROSION CHANNEL (distinct from footpath, Review §3) ──
+  prop('canyon-v3-wash-upper', 618, 616, 'art.canyon-v3-wash-long', 200, 132, { layer: 'ground-detail', originY: 0.5, opacity: 0.92 }),
+  prop('canyon-v3-wash-basin', 636, 760, 'art.canyon-v3-wash-fork', 180, 132, { layer: 'ground-detail', originY: 0.5, opacity: 0.94 }),
+  prop('canyon-v3-wash-lower', 722, 876, 'art.canyon-v3-wash-bend', 210, 80, { layer: 'ground-detail', originY: 0.5, opacity: 0.9 }),
 
-  // ── 2. NATURAL SOUTHERN DRY WASH EROSION CHANNEL (B8.09 flat ground decals, NO constructed road, Review §8) ──
-  prop('canyon-wash-upper', 612, 578, 'art.canyon-v2-wash-a', 160, 72, { layer: 'ground-detail', originY: 0.5, opacity: 0.84 }),
-  prop('canyon-wash-mid', 624, 672, 'art.canyon-v2-wash-b', 160, 72, { layer: 'ground-detail', originY: 0.5, opacity: 0.88, flipX: true }),
-  prop('canyon-wash-basin-n', 606, 766, 'art.canyon-v2-wash-c', 176, 84, { layer: 'ground-detail', originY: 0.5, opacity: 0.92 }),
-  prop('canyon-wash-basin-s', 704, 846, 'art.canyon-v2-wash-a', 160, 72, { layer: 'ground-detail', originY: 0.5, opacity: 0.86, flipX: true }),
-  prop('canyon-wash-outflow', 666, 922, 'art.canyon-v2-wash-b', 160, 72, { layer: 'ground-detail', originY: 0.5, opacity: 0.78 }),
+  // Subtle terrain transition accents strictly along route inflections
+  prop('canyon-v3-turn-north', 456, 384, 'art.canyon-v3-trans-channel', 144, 92, { layer: 'ground-detail', originY: 0.5, opacity: 0.58 }),
+  prop('canyon-v3-turn-ridge', 918, 466, 'art.canyon-v3-trans-slope', 144, 88, { layer: 'ground-detail', originY: 0.5, opacity: 0.52 }),
 
-  // Subtle boot footprint hints along expedition spine and pass approach
-  prop('canyon-prints-west', 346, 514, 'art.v3-footprints-a', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.44 }),
-  prop('canyon-prints-north', 462, 360, 'art.v3-footprints-b', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.42 }),
-  prop('canyon-prints-pass', 1204, 224, 'art.v3-footprints-a', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.46 }),
+  // Subtle boot footprint hints along main expedition route
+  prop('canyon-prints-west', 346, 518, 'art.v3-footprints-a', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.42 }),
+  prop('canyon-prints-pass', 1196, 224, 'art.v3-footprints-a', 32, 64, { layer: 'ground-detail', originY: 0.5, opacity: 0.44 }),
 
-  // ── 3. WAYFARER EXPEDITION ARRIVAL ZONE (temporary staging only, Review §4 & §6) ──
-  prop('canyon-arrival-beacon-n', 112, 444, 'art.canyon-trail-beacon', 26, 44),
-  prop('canyon-arrival-beacon-s', 328, 586, 'art.canyon-trail-beacon', 26, 44),
-  prop('canyon-arrival-crates', 152, 614, 'art.kit-crates-pair', 46, 27),
-  prop('canyon-arrival-case-open', 248, 604, 'art.canyon-datacase-open', 38, 32),
-  prop('canyon-arrival-case-closed', 288, 610, 'art.canyon-datacase-closed', 32, 28),
+  // ── 2. WAYFARER EXPEDITION ARRIVAL (grouped unloading zone + sparse functional beacons, Review §7) ──
+  prop('canyon-arrival-beacon-n', 116, 452, 'art.canyon-trail-beacon', 26, 44),
+  prop('canyon-arrival-beacon-s', 324, 578, 'art.canyon-trail-beacon', 26, 44),
+  // Tightly grouped supply unloading pocket just SE of the boarding ramp
+  prop('canyon-arrival-crates', 220, 602, 'art.kit-crates-pair', 46, 27),
+  prop('canyon-arrival-case-open', 258, 598, 'art.canyon-datacase-open', 38, 32),
+  prop('canyon-arrival-case-closed', 292, 604, 'art.canyon-datacase-closed', 32, 28),
 
-  // ── 4. NORTHERN STATION · ARCH SURVEY (sheltered beneath sandstone arch, established observation point, Review §5) ──
-  prop('canyon-north-arch', 464, 178, 'art.canyon-arch', 160, 104, { sortOffset: -18 }),
-  prop('canyon-north-beacon', 398, 240, 'art.canyon-trail-beacon', 26, 44),
-  prop('canyon-north-case', 520, 246, 'art.canyon-datacase-closed', 32, 28),
-  prop('canyon-north-cairn', 376, 208, 'art.canyon-cairn-low', 52, 38),
-  prop('canyon-north-flora-w', 386, 178, 'art.canyon-v2-flora-a', 48, 44),
-  prop('canyon-north-flora-e', 546, 186, 'art.canyon-v2-flora-c', 44, 52),
+  // ── 3. NORTHERN STATION · ARCH SURVEY (sheltered beneath sandstone arch, Review §8) ──
+  prop('canyon-north-arch', 464, 174, 'art.canyon-arch', 160, 104, { sortOffset: -20 }),
+  prop('canyon-north-beacon', 392, 240, 'art.canyon-trail-beacon', 26, 44),
+  prop('canyon-north-case', 526, 244, 'art.canyon-datacase-closed', 32, 28),
+  prop('canyon-north-flora-w', 384, 180, 'art.canyon-v2-flora-a', 48, 44),
+  prop('canyon-north-flora-e', 548, 186, 'art.canyon-v2-flora-c', 44, 52),
 
-  // ── 5. CENTRAL STATION · OPEN BEARING SURVEY (exposed sightlines, minimal equipment, Review §5) ──
-  prop('canyon-ridge-case', 804, 534, 'art.canyon-datacase-open', 38, 32),
-  prop('canyon-ridge-cairn', 908, 488, 'art.canyon-cairn-low', 52, 38),
+  // ── 4. CENTRAL STATION · OPEN BEARING SURVEY (exposed sightlines, minimal clutter, Review §8) ──
+  prop('canyon-ridge-case', 796, 536, 'art.canyon-datacase-open', 38, 32),
+  prop('canyon-ridge-cairn', 918, 488, 'art.canyon-cairn-low', 52, 38),
 
-  // ── 6. SOUTHERN STATION · CANYON SURVEY (tucked against South Rim with culvert, rockfall & wash debris, Review §5) ──
-  prop('canyon-basin-culvert', 506, 796, 'art.canyon-culvert', 84, 48),
-  prop('canyon-basin-rockfall', 548, 868, 'art.canyon-rock-cluster', 92, 56),
-  prop('canyon-basin-driftwood-1', 736, 862, 'art.canyon-driftwood-branch', 80, 48),
-  prop('canyon-basin-driftwood-2', 586, 912, 'art.canyon-driftwood-grass', 80, 52),
-  prop('canyon-basin-skull', 748, 774, 'art.canyon-skull', 48, 32),
-  prop('canyon-basin-case', 580, 830, 'art.canyon-datacase-closed', 32, 28),
-  prop('canyon-basin-conduit-stub', 562, 814, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5, opacity: 0.68 }),
+  // ── 5. SOUTHERN STATION · DRY WASH CANYON SURVEY (culvert, conduit & wash debris, Review §8) ──
+  prop('canyon-basin-culvert', 502, 796, 'art.canyon-culvert', 84, 48),
+  prop('canyon-basin-conduit-stub', 562, 814, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5, opacity: 0.72 }),
+  prop('canyon-basin-driftwood-1', 744, 860, 'art.canyon-driftwood-branch', 80, 48),
+  prop('canyon-basin-skull', 754, 770, 'art.canyon-skull', 48, 32),
+  prop('canyon-basin-case', 576, 834, 'art.canyon-datacase-closed', 32, 28),
 
-  // ── 7. BURIED CONDUIT & OBSERVATORY APPROACH (older infrastructure, conduit & route markers, Review §6) ──
-  prop('canyon-ne-cable-hint', 1204, 224, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5, opacity: 0.78 }),
-  prop('canyon-ne-cable-conn', 1244, 224, 'art.v3-conn-elec-a', 24, 10, { layer: 'ground-detail', originY: 0.5, opacity: 0.84 }),
-  prop('canyon-ne-trail-beacon', 1284, 256, 'art.canyon-trail-beacon', 26, 44),
-  prop('canyon-ne-approach-cairn', 1176, 266, 'art.canyon-cairn-low', 52, 38),
+  // ── 6. BURIED CONDUIT & OBSERVATORY PASS APPROACH ──
+  prop('canyon-ne-cable-hint', 1202, 224, 'art.kit-cable-run-b', 78, 20, { layer: 'ground-detail', originY: 0.5, opacity: 0.8 }),
+  prop('canyon-ne-cable-conn', 1242, 224, 'art.v3-conn-elec-a', 24, 10, { layer: 'ground-detail', originY: 0.5, opacity: 0.86 }),
+  prop('canyon-ne-trail-beacon', 1286, 258, 'art.canyon-trail-beacon', 26, 44),
 
-  // ── 8. SPARSE NATURAL DESERT CLUSTERS (hugging mesa bases & washes; open desert left spacious, Review §6) ──
-  // West Mesa base pocket
-  prop('canyon-nw-ocotillo', 136, 366, 'art.canyon-ocotillo', 58, 44),
-  prop('canyon-nw-flora', 208, 404, 'art.canyon-v2-flora-b', 46, 44),
-  // Red Butte base pocket
-  prop('canyon-nc-yucca', 562, 368, 'art.canyon-yucca-bloom', 50, 62),
-  prop('canyon-nc-flora', 836, 294, 'art.canyon-v2-flora-a', 48, 44),
-  // South Rim western pocket
-  prop('canyon-sw-joshua', 124, 792, 'art.canyon-joshua', 68, 84, { flipX: true }),
-  prop('canyon-sw-flora-1', 176, 848, 'art.canyon-v2-flora-b', 46, 44),
-  prop('canyon-sw-flora-2', 228, 902, 'art.canyon-v2-flora-c', 44, 52),
-  // Iron Wall base pocket
-  prop('canyon-se-boulders', 862, 908, 'art.canyon-boulders', 104, 64),
-  prop('canyon-se-ocotillo', 1358, 846, 'art.canyon-ocotillo', 58, 44),
-  prop('canyon-se-flora-1', 1028, 904, 'art.canyon-v2-flora-a', 48, 44),
-  prop('canyon-se-flora-2', 1304, 902, 'art.canyon-v2-flora-b', 46, 44),
-  // East Spire southern scree pocket
-  prop('canyon-e-yucca', 1114, 578, 'art.canyon-yucca-bloom', 50, 62),
-  prop('canyon-e-flora-1', 1372, 658, 'art.canyon-v2-flora-c', 44, 52),
-  prop('canyon-e-flora-2', 1152, 618, 'art.canyon-v2-flora-a', 48, 44),
+  // ── 7. SPARSE DESERT FLORA CONCENTRATED AROUND MAJOR FORMATIONS (open desert kept vast, Review §5) ──
+  prop('canyon-nw-ocotillo', 132, 382, 'art.canyon-ocotillo', 58, 44),
+  prop('canyon-nc-yucca', 566, 366, 'art.canyon-yucca-bloom', 50, 62),
+  prop('canyon-sw-joshua', 122, 794, 'art.canyon-joshua', 68, 84, { flipX: true }),
+  prop('canyon-sw-flora', 184, 856, 'art.canyon-v2-flora-b', 46, 44),
+  prop('canyon-se-ocotillo', 1338, 854, 'art.canyon-ocotillo', 58, 44),
+  prop('canyon-se-flora', 1024, 888, 'art.canyon-v2-flora-a', 48, 44),
+  prop('canyon-e-yucca', 1120, 578, 'art.canyon-yucca-bloom', 50, 62),
+  prop('canyon-e-flora', 1296, 594, 'art.canyon-v2-flora-c', 44, 52),
 
-  // ── 9. FOREGROUND ROCK OCCLUSION LAYER (B8.13 overhangs that fade smoothly when Juno passes behind, Review §7) ──
-  rockOccluder('canyon-occluder-west-mesa', 344, 414, 'art.canyon-v2-occluder-a', 144, 108),
-  rockOccluder('canyon-occluder-red-butte', 816, 410, 'art.canyon-v2-occluder-c', 144, 108),
-  rockOccluder('canyon-occluder-south-rim', 474, 704, 'art.canyon-v2-occluder-a', 144, 108),
-  rockOccluder('canyon-occluder-east-spire', 1126, 566, 'art.canyon-v2-occluder-b', 136, 96),
-  rockOccluder('canyon-occluder-pass-ridge', 1258, 294, 'art.canyon-v2-occluder-c', 144, 108),
+  // ── 8. RESTRAINED SOUTHERN & SOUTHEASTERN FOREGROUND CANYON FRAMING + OCCLUSION (Review §10) ──
+  foregroundFrame('canyon-fg-frame-south-w', 524, 996, 'art.canyon-v3-trans-ledge', 152, 104),
+  foregroundFrame('canyon-fg-frame-south-e', 842, 1018, 'art.canyon-v3-cliff-junction', 320, 204),
+  foregroundFrame('canyon-fg-frame-se-corner', 1476, 1024, 'art.canyon-v3-cliff-junction', 320, 204),
 ];
 
 export const CANYON_MAP = {
@@ -243,12 +178,12 @@ export const CANYON_MAP = {
   name: 'Redshift Badlands',
   regionLabel: 'Redshift Territory · Canyon Expedition',
   ambientDescription:
-    'Sun-baked dusty terracotta canyons carved through continuous sandstone escarpments, where an informal Wayfarer clearing opens onto a pale compacted expedition track, a sheltered sandstone arch survey, an exposed ridge bearing post, a rocky dry-wash canyon basin, a buried Meridian conduit, and the rock-walled Observatory Pass.',
+    'Expansive low-contrast terracotta canyons framed by sweeping sandstone escarpments, where an informal Wayfarer clearing opens onto a clear compacted-sandstone expedition trail, a sheltered sandstone arch survey, an exposed ridge bearing post, a carved dry-wash canyon basin, a buried Meridian conduit, and the mountain-walled Observatory Pass.',
   // Bounds and default spawn are owned by the domain (single source of truth).
   bounds: { width: GEO.widthPx, height: GEO.heightPx },
   spawns: [{ id: 'default', purpose: 'default', position: GEO.spawn }],
   terrain: {
-    palette: { ground: '#BA8567', groundAlt: '#AE7A5E', path: '#D9B58C', cliff: '#6A3826', accent: '#D6A050' },
+    palette: { ground: '#BC7C5E', groundAlt: '#B07255', path: '#E2BF96', cliff: '#6A3826', accent: '#D6A050' },
     // Fallback rectangles kept for missing-texture resilience; organicPaths drives production terrain.
     paths: [
       { x: 128, y: 464, width: 640, height: 96 },
@@ -259,56 +194,56 @@ export const CANYON_MAP = {
       { x: 960, y: 176, width: 416, height: 96 },
     ],
     organicPaths: [
-      // Modest natural turnouts at established survey / conduit points (Wayfarer uses B8.10 clearing; Basin uses B8.09 wash)
-      { kind: 'courtyard', x: 464, y: 238, rx: 52, ry: 26, rotation: 0 },
-      { kind: 'courtyard', x: 844, y: 502, rx: 48, ry: 28, rotation: 0.08 },
-      { kind: 'courtyard', x: 1088, y: 224, rx: 48, ry: 22, rotation: 0 },
-      // Primary Expedition Route (broad compacted spine: Wayfarer Clearing -> Ironwood Ridge -> NE Conduit)
+      // Modest natural turnouts at established destinations (Wayfarer uses B9 soft clearing; Basin uses carved wash)
+      { kind: 'courtyard', x: 464, y: 240, rx: 48, ry: 24, rotation: 0 },
+      { kind: 'courtyard', x: 844, y: 504, rx: 50, ry: 28, rotation: 0.06 },
+      { kind: 'courtyard', x: 1088, y: 224, rx: 44, ry: 22, rotation: 0 },
+      // Primary Expedition Route: clearly readable compacted-sandstone spine from Wayfarer ramp to NE Conduit (Review §3)
       {
         kind: 'spline',
-        width: 48,
+        width: 56,
         points: [
-          { x: 268, y: 528 },
-          { x: 382, y: 534 },
-          { x: 492, y: 506 },
+          { x: 238, y: 526 },
+          { x: 368, y: 534 },
+          { x: 492, y: 504 },
           { x: 616, y: 492 },
           { x: 734, y: 512 },
           { x: 842, y: 502 },
           { x: 944, y: 468 },
-          { x: 974, y: 360 },
-          { x: 954, y: 252 },
-          { x: 1020, y: 218 },
-          { x: 1094, y: 226 },
+          { x: 974, y: 358 },
+          { x: 956, y: 252 },
+          { x: 1020, y: 220 },
+          { x: 1094, y: 224 },
         ],
       },
-      // Observatory Pass Approach (narrower, increasingly rocky and constrained, Review §8)
+      // Narrowing Observatory Pass Approach (constrained rocky mountain entrance, Review §3 & §6)
       {
         kind: 'spline',
-        width: 32,
+        width: 36,
         points: [
-          { x: 1094, y: 226 },
+          { x: 1094, y: 224 },
           { x: 1184, y: 220 },
-          { x: 1272, y: 218 },
-          { x: 1352, y: 224 },
+          { x: 1272, y: 220 },
+          { x: 1354, y: 224 },
         ],
       },
-      // North Spire Survey Branch (narrow irregular footpath curving between West Mesa & Red Butte, Review §8)
+      // North Spire Survey Branch (narrower secondary footpath between West Mesa & Red Butte, Review §3)
       {
         kind: 'spline',
         width: 28,
         points: [
-          { x: 476, y: 508 },
-          { x: 444, y: 422 },
+          { x: 476, y: 506 },
+          { x: 446, y: 422 },
           { x: 478, y: 332 },
           { x: 464, y: 244 },
         ],
       },
     ],
-    groundTexture: { assetId: 'art.canyon-v2-ground', tileSize: 256, opacity: 0.96 },
-    pathTexture: { assetId: 'art.canyon-v2-trail', tileSize: 256, opacity: 0.82 },
+    groundTexture: { assetId: 'art.canyon-v3-ground', tileSize: 256, opacity: 0.98 },
+    pathTexture: { assetId: 'art.canyon-v3-trail', tileSize: 256, opacity: 0.88 },
   },
   objects: [
-    // Perimeter collision bounds: visually concealed by natural V2 canyon cliff extensions & shelves; colliders unchanged.
+    // Perimeter collision bounds: concealed by sweeping asymmetric escarpments; colliders unchanged.
     {
       id: 'canyon-wall-n',
       position: { x: 768, y: 64 },
@@ -333,7 +268,7 @@ export const CANYON_MAP = {
       colliders: [{ id: 'canyon-wall-e', kind: 'rectangle', offset: { x: -32, y: -896 }, width: 64, height: 896 }],
       depth: { layer: 'terrain', sortOffset: 10 },
     },
-    // ── FIVE B1 MAJOR GEOLOGICAL FORMATIONS (colliders 100% preserved) ──
+    // ── FIVE B1 MAJOR GEOLOGICAL FORMATIONS (colliders 100% preserved, distinct silhouettes) ──
     {
       id: 'canyon-mesa-nw',
       position: { x: 256, y: 368 },
@@ -374,18 +309,18 @@ export const CANYON_MAP = {
       ],
       colliders: [{ id: 'canyon-mesa-e', kind: 'rectangle', offset: { x: -112, y: -208 }, width: 224, height: 208 }],
     },
-    // ── WAYFARER INFORMAL EXPEDITION CLEARING (B8.10 clearing + B8.11 leg impressions + expedition-scale Wayfarer, Review §4) ──
+    // ── WAYFARER INFORMAL EXPEDITION CLEARING (soft non-circular sediment + leg marks + expedition ship, Review §7) ──
     {
       id: 'canyon-wayfarer',
       position: { x: 112, y: 512 },
       visuals: [
         {
-          assetId: 'art.canyon-v2-landing-clearing',
-          displaySize: { width: 300, height: 140 },
+          assetId: 'art.canyon-v3-clearing',
+          displaySize: { width: 280, height: 120 },
           origin: { x: 0.5, y: 0.5 },
-          offset: { x: 100, y: 12 },
+          offset: { x: 102, y: 12 },
           layer: 'ground-detail',
-          opacity: 0.94,
+          opacity: 0.88,
         },
         {
           assetId: 'art.canyon-v2-leg-marks',
@@ -393,7 +328,7 @@ export const CANYON_MAP = {
           origin: { x: 0.5, y: 0.5 },
           offset: { x: 104, y: 16 },
           layer: 'ground-detail',
-          opacity: 0.88,
+          opacity: 0.8,
         },
         {
           assetId: 'art.canyon-wayfarer-ship',
@@ -415,24 +350,24 @@ export const CANYON_MAP = {
         activationRange: DEFAULT_ACTIVATION_RANGE,
       },
     },
-    // ── THREE B2 SURVEY STATIONS WITH LIVE STATE-BOUND FLAGS ──
+    // ── THREE 15%-ENLARGED NATIVE-CRISP SURVEY STATIONS WITH LIVE STATE-BOUND FLAGS (Review §8) ──
     {
       id: 'survey-post-north',
       position: { x: 464, y: 224 },
       visuals: [
-        { assetId: 'art.canyon-station-north', displaySize: { width: 104, height: 96 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 0, y: -8 } },
+        { assetId: 'art.canyon-v3-station-north', displaySize: { width: 120, height: 110 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 0, y: -6 } },
         {
           assetId: 'art.canyon-flag-unsampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: 56, y: -4 },
+          offset: { x: 62, y: -4 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-north', equals: false },
         },
         {
           assetId: 'art.canyon-flag-sampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: 56, y: -4 },
+          offset: { x: 62, y: -4 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-north', equals: true },
         },
       ],
@@ -456,19 +391,19 @@ export const CANYON_MAP = {
       id: 'survey-post-ridge',
       position: { x: 848, y: 504 },
       visuals: [
-        { assetId: 'art.canyon-station-ridge', displaySize: { width: 104, height: 96 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 18, y: -6 } },
+        { assetId: 'art.canyon-v3-station-ridge', displaySize: { width: 120, height: 110 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 20, y: -4 } },
         {
           assetId: 'art.canyon-flag-unsampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: -46, y: -8 },
+          offset: { x: -50, y: -6 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-ridge', equals: false },
         },
         {
           assetId: 'art.canyon-flag-sampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: -46, y: -8 },
+          offset: { x: -50, y: -6 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-ridge', equals: true },
         },
       ],
@@ -492,19 +427,19 @@ export const CANYON_MAP = {
       id: 'survey-post-basin',
       position: { x: 632, y: 800 },
       visuals: [
-        { assetId: 'art.canyon-station-basin', displaySize: { width: 104, height: 96 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 0, y: 12 } },
+        { assetId: 'art.canyon-v3-station-basin', displaySize: { width: 120, height: 110 }, origin: { x: 0.5, y: 0.92 }, offset: { x: 0, y: 12 } },
         {
           assetId: 'art.canyon-flag-unsampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: 56, y: 12 },
+          offset: { x: 62, y: 12 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-basin', equals: false },
         },
         {
           assetId: 'art.canyon-flag-sampled',
           displaySize: { width: 30, height: 52 },
           origin: { x: 0.5, y: 0.94 },
-          offset: { x: 56, y: 12 },
+          offset: { x: 62, y: 12 },
           visibleWhen: { key: 'survey-post-sampled', arg: 'survey-post-basin', equals: true },
         },
       ],
@@ -554,7 +489,7 @@ export const CANYON_MAP = {
         activationRange: DEFAULT_ACTIVATION_RANGE,
       },
     },
-    // ── B4 OBSERVATORY PASS TRAILHEAD (integrated with B8.12 flanking canyon walls) ──
+    // ── B4 OBSERVATORY PASS TRAILHEAD (recessed between matching B9.05 opposing canyon walls) ──
     {
       id: 'canyon-observatory-gate',
       position: { x: 1360, y: 224 },
@@ -563,14 +498,14 @@ export const CANYON_MAP = {
           assetId: 'art.canyon-pass-locked',
           displaySize: { width: 192, height: 144 },
           origin: { x: 0.5, y: 0.82 },
-          offset: { x: 18, y: 18 },
+          offset: { x: 14, y: 18 },
           visibleWhen: { key: 'cable-found', equals: false },
         },
         {
           assetId: 'art.canyon-pass-active',
           displaySize: { width: 192, height: 144 },
           origin: { x: 0.5, y: 0.82 },
-          offset: { x: 18, y: 18 },
+          offset: { x: 14, y: 18 },
           visibleWhen: { key: 'cable-found', equals: true },
         },
       ],
@@ -622,8 +557,8 @@ export const CANYON_MAP = {
       position: { x: 1248, y: 300 },
       visuals: [{ assetId: 'art.canyon-boulders', displaySize: { width: 104, height: 64 }, origin: { x: 0.5, y: 0.94 } }],
     },
-    ...CANYON_GEOLOGY_V2,
-    ...CANYON_DRESSING_V2,
+    ...CANYON_GEOLOGY_V3,
+    ...CANYON_DRESSING_V3,
   ],
   transitions: [
     { id: 'canyon-wayfarer-to-ranch', region: { x: 168, y: 456, width: 48, height: 48 }, destinationMapId: 'ranch', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'canyon-wayfarer' },

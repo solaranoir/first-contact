@@ -104,10 +104,10 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     expect(screen.getByTestId('hud-controls-guide').textContent).not.toContain('WASD / Arrows Move');
   });
 
-  it('upgrades Redshift Badlands to V2 geology, muted terrain, informal clearing, and foreground occlusion', () => {
+  it('upgrades Redshift Badlands to V3 native-resolution escarpments, calm ground, readable trails, and foreground framing', () => {
     const canyon = WORLD_MAPS.canyon;
-    expect(canyon.terrain.groundTexture?.assetId).toBe('art.canyon-v2-ground');
-    expect(canyon.terrain.pathTexture?.assetId).toBe('art.canyon-v2-trail');
+    expect(canyon.terrain.groundTexture?.assetId).toBe('art.canyon-v3-ground');
+    expect(canyon.terrain.pathTexture?.assetId).toBe('art.canyon-v3-trail');
     expect((canyon.terrain.organicPaths ?? []).length).toBeGreaterThanOrEqual(6);
 
     // Every visual on canyon should use production art.* assets (no remaining placeholder.* visuals)
@@ -116,31 +116,36 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     );
     expect(placeholderVisuals).toEqual([]);
 
-    // Wayfarer uses informal disturbed clearing + leg impressions + expedition scale (no Ranch concrete pad)
+    // Wayfarer uses non-circular soft-edged clearing + leg impressions + expedition scale (no Ranch concrete pad)
     const wayfarer = canyon.objects.find((o) => o.id === 'canyon-wayfarer');
     expect(wayfarer?.visuals.map((v) => v.assetId)).toEqual([
-      'art.canyon-v2-landing-clearing',
+      'art.canyon-v3-clearing',
       'art.canyon-v2-leg-marks',
       'art.canyon-wayfarer-ship',
     ]);
 
-    // Distracting non-interactive camps / satellite dish / windmill are removed (Review §6)
+    // Distracting non-interactive camps and upscaled modular B8 cliff strips are removed (Review §2, §5, §9)
     const allAssets = canyon.objects.flatMap((o) => o.visuals.map((v) => v.assetId));
     expect(allAssets).not.toContain('art.landing-pad');
     expect(allAssets).not.toContain('art.canyon-radio-camp');
     expect(allAssets).not.toContain('art.canyon-stargaze-camp');
     expect(allAssets).not.toContain('art.canyon-sat-relay');
     expect(allAssets).not.toContain('art.canyon-wind-vane');
+    expect(allAssets.some((a) => a.startsWith('art.canyon-v2-cliff-'))).toBe(false);
+    expect(allAssets).toContain('art.canyon-v3-escarpment-north');
+    expect(allAssets).toContain('art.canyon-v3-escarpment-ridge');
+    expect(allAssets).toContain('art.canyon-v3-cliff-junction');
 
-    // Foreground rock occlusion pieces (B8.13) provide 3-layer geological depth (Review §7)
+    // Southern & SE foreground framing occluders fade smoothly when Juno passes behind (Review §10)
     const occluders = canyon.objects.flatMap((o) => o.occlusion);
-    expect(occluders.length).toBeGreaterThanOrEqual(4);
+    expect(occluders.length).toBeGreaterThanOrEqual(3);
     expect(occluders.every((occ) => occ.behavior === 'fade-when-actor-behind')).toBe(true);
 
-    // Paired state visuals exist for survey flags, buried conduit, and Observatory Pass
+    // 15%-enlarged native-crisp survey stations + paired state visuals exist for flags, conduit, and Observatory Pass
     const north = canyon.objects.find((o) => o.id === 'survey-post-north');
     const conduit = canyon.objects.find((o) => o.id === 'canyon-buried-cable');
     const gate = canyon.objects.find((o) => o.id === 'canyon-observatory-gate');
+    expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-v3-station-north');
     expect(north?.visuals.map((v) => v.assetId)).toContain('art.canyon-flag-sampled');
     expect(conduit?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-conduit-hidden', 'art.canyon-conduit-exposed']);
     expect(gate?.visuals.map((v) => v.assetId)).toEqual(['art.canyon-pass-locked', 'art.canyon-pass-active']);

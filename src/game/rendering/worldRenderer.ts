@@ -98,6 +98,14 @@ function shouldCastContactShadow(assetId: string, layer: string): boolean {
   if (assetId.startsWith('art.canyon-v2-wash-')) return false;
   if (assetId === 'art.canyon-v2-landing-clearing') return false;
   if (assetId === 'art.canyon-v2-leg-marks') return false;
+  if (assetId.startsWith('art.canyon-v3-sediment-')) return false;
+  if (assetId === 'art.canyon-v3-clearing') return false;
+  if (assetId === 'art.canyon-v3-trans-slope') return false;
+  if (assetId === 'art.canyon-v3-trans-channel') return false;
+  if (assetId === 'art.canyon-v3-trans-sweep') return false;
+  if (assetId.startsWith('art.canyon-v3-wash-')) return false;
+  if (assetId.startsWith('art.canyon-v3-escarpment-')) return false;
+  if (assetId === 'art.canyon-v3-cliff-junction') return false;
   return true;
 }
 
@@ -261,6 +269,11 @@ export class WorldRenderer {
     for (const m of this.markers.values()) {
       m.label.setVisible(enabled);
     }
+  }
+
+  /** Shows the extended outer desert tile backdrop only when Overview camera reveals beyond map bounds. */
+  setOverviewBackdropVisible(visible: boolean): void {
+    this.outerTerrain?.setVisible(visible);
   }
 
   /** Updates objective halo & chevron visibility when mission step or progress changes. */
@@ -435,14 +448,15 @@ export class WorldRenderer {
     const { width, height } = this.map.bounds;
 
     // On Redshift Badlands, extend the seamless muted terracotta tile continuously beyond map bounds
-    // (aligned on exact 256px tile multiples) so Overview mode shows zero rectangular seam.
+    // (aligned on exact 256px tile multiples) while keeping it hidden in clamped Exploration mode.
     if (this.map.id === 'canyon' && ground) {
       this.outerTerrain = this.scene.add
-        .tileSprite(-768, -512, width + 1536, height + 1024, ground.assetId)
+        .tileSprite(-512, -256, width + 1024, height + 512, ground.assetId)
         .setOrigin(0, 0)
         .setTileScale(ground.tileSize / 512, ground.tileSize / 512)
         .setAlpha(ground.opacity)
-        .setDepth(LAYER_BASE.terrain + 0.25);
+        .setDepth(LAYER_BASE.terrain + 0.25)
+        .setVisible(false);
     }
 
     const key = `terrain-fill:${this.map.id}:${ground?.assetId ?? 'none'}:${path?.assetId ?? 'none'}`;
@@ -487,85 +501,52 @@ export class WorldRenderer {
         }
       }
 
-      // 1b. Redshift Badlands V2 natural terrain variation: exposed stratified sandstone patches
-      // and darker geological sediment collars immediately around major mesa bases (Review §1).
-      // Soft masks are rasterized at 1/4 resolution for fast software-canvas performance.
+      // 1b. Redshift Badlands V3 calm tonal variation: broad, quiet sediment washes + darker
+      // geological grounding collars immediately beneath the 5 major mesas (Review §1 & §5).
       if (this.map.id === 'canyon') {
         const qw = Math.max(1, Math.round(width / 4));
         const qh = Math.max(1, Math.round(height / 4));
 
-        if (this.scene.textures.exists('art.canyon-v2-sandstone')) {
-          const smallRockMask = document.createElement('canvas');
-          smallRockMask.width = qw;
-          smallRockMask.height = qh;
-          const srctx = smallRockMask.getContext('2d');
-          const rockLayer = document.createElement('canvas');
-          rockLayer.width = width;
-          rockLayer.height = height;
-          const rctx = rockLayer.getContext('2d');
-          if (srctx && rctx) {
-            srctx.save();
-            srctx.scale(0.25, 0.25);
-            srctx.filter = 'blur(4.5px)';
-            srctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-            const sandstonePatches: ReadonlyArray<[number, number, number, number, number]> = [
-              // Open canyon flats, wash shoulders, and exposed ridge shelves
-              [370, 326, 98, 54, -0.22],
-              [422, 354, 72, 42, 0.14],
-              [672, 468, 118, 58, -0.15],
-              [796, 514, 92, 48, 0.18],
-              [936, 408, 108, 62, -0.28],
-              [554, 672, 110, 56, 0.24],
-              [714, 766, 94, 48, -0.18],
-              [1160, 272, 124, 58, -0.12],
-              [1366, 376, 96, 54, 0.2],
-              [162, 728, 106, 58, -0.16],
-            ];
-            for (const [px, py, rx, ry, rot] of sandstonePatches) {
-              srctx.beginPath();
-              srctx.ellipse(px, py, rx, ry, rot, 0, Math.PI * 2);
-              srctx.fill();
-            }
-            srctx.restore();
-
-            rctx.drawImage(smallRockMask, 0, 0, width, height);
-            rctx.globalCompositeOperation = 'source-in';
-            const rockFill = pattern('art.canyon-v2-sandstone', 256);
-            if (rockFill) {
-              rctx.fillStyle = rockFill;
-              rctx.fillRect(0, 0, width, height);
-            }
-            ctx.save();
-            ctx.globalAlpha = 0.56;
-            ctx.drawImage(rockLayer, 0, 0);
-            ctx.restore();
+        const toneCanvas = document.createElement('canvas');
+        toneCanvas.width = qw;
+        toneCanvas.height = qh;
+        const tctx = toneCanvas.getContext('2d');
+        if (tctx) {
+          tctx.save();
+          tctx.scale(0.25, 0.25);
+          tctx.filter = 'blur(8px)';
+          // Broad warm sun-bleached basin drifts (gentle tonal variation, zero noisy pebble clutter)
+          tctx.fillStyle = 'rgba(218, 166, 128, 0.14)';
+          const warmDrifts: ReadonlyArray<[number, number, number, number, number]> = [
+            [420, 440, 210, 120, -0.18],
+            [860, 460, 220, 130, 0.14],
+            [640, 720, 190, 110, -0.12],
+            [1150, 290, 200, 105, -0.1],
+            [210, 680, 180, 110, 0.2],
+          ];
+          for (const [px, py, rx, ry, rot] of warmDrifts) {
+            tctx.beginPath();
+            tctx.ellipse(px, py, rx, ry, rot, 0, Math.PI * 2);
+            tctx.fill();
           }
-        }
 
-        // Darker eroded sediment collars immediately beneath the 5 major B1 geological formations
-        const collarCanvas = document.createElement('canvas');
-        collarCanvas.width = qw;
-        collarCanvas.height = qh;
-        const cctx = collarCanvas.getContext('2d');
-        if (cctx) {
-          cctx.save();
-          cctx.scale(0.25, 0.25);
-          cctx.filter = 'blur(5px)';
-          cctx.fillStyle = 'rgba(92, 46, 26, 0.25)';
+          // Darker eroded sediment collars immediately beneath the 5 major B1 geological formations
+          tctx.filter = 'blur(5.5px)';
+          tctx.fillStyle = 'rgba(92, 46, 26, 0.24)';
           const mesaCollars: ReadonlyArray<[number, number, number, number, number]> = [
-            [214, 338, 168, 86, -0.06], // West Mesa extending westward
-            [712, 344, 156, 88, 0.04], // Red Butte broader talus collar
-            [326, 842, 198, 92, -0.04], // South Rim escarpment collar
-            [1086, 832, 294, 104, 0.03], // Iron Wall SE barrier collar
-            [1254, 536, 174, 96, 0.08], // East Spire + east ridge collar
+            [214, 338, 174, 86, -0.06], // West Mesa extending westward
+            [712, 344, 152, 84, 0.04], // Red Butte central grounding
+            [338, 848, 204, 92, -0.04], // South Rim escarpment grounding
+            [1078, 834, 292, 102, 0.03], // Iron Wall massive SE grounding
+            [1238, 542, 158, 92, 0.06], // East Spire vertical pinnacle grounding
           ];
           for (const [cx, cy, rx, ry, rot] of mesaCollars) {
-            cctx.beginPath();
-            cctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
-            cctx.fill();
+            tctx.beginPath();
+            tctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
+            tctx.fill();
           }
-          cctx.restore();
-          ctx.drawImage(collarCanvas, 0, 0, width, height);
+          tctx.restore();
+          ctx.drawImage(toneCanvas, 0, 0, width, height);
         }
       }
 
@@ -584,46 +565,48 @@ export class WorldRenderer {
         hmctx.scale(0.5, 0.5);
         // Pass A: wide soft sandy-dust shoulder feather
         hmctx.save();
-        hmctx.filter = this.map.id === 'canyon' ? 'blur(3.5px)' : 'blur(4.5px)';
-        hmctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
-        hmctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-        paintOrganicElements(hmctx, organic, this.map.id === 'canyon' ? 14 : 18);
+        hmctx.filter = this.map.id === 'canyon' ? 'blur(4px)' : 'blur(4.5px)';
+        hmctx.fillStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.30)' : 'rgba(255, 255, 255, 0.24)';
+        hmctx.strokeStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.30)' : 'rgba(255, 255, 255, 0.24)';
+        paintOrganicElements(hmctx, organic, this.map.id === 'canyon' ? 16 : 18);
         hmctx.restore();
 
         // Pass B: intermediate compacted earth edge
         hmctx.save();
-        hmctx.filter = this.map.id === 'canyon' ? 'blur(1.75px)' : 'blur(2px)';
-        hmctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-        hmctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+        hmctx.filter = this.map.id === 'canyon' ? 'blur(2px)' : 'blur(2px)';
+        hmctx.fillStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.56)';
+        hmctx.strokeStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.56)';
         paintOrganicElements(hmctx, organic, 5);
         hmctx.restore();
 
-        // Pass C: worn trail core
+        // Pass C: smooth compacted sandstone trail core (clearly readable navigation hierarchy, Review §3)
         hmctx.save();
         hmctx.filter = 'blur(0.75px)';
-        hmctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-        hmctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
-        paintOrganicElements(hmctx, organic, -4);
+        hmctx.fillStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.94)' : 'rgba(255, 255, 255, 0.86)';
+        hmctx.strokeStyle = this.map.id === 'canyon' ? 'rgba(255, 255, 255, 0.94)' : 'rgba(255, 255, 255, 0.86)';
+        paintOrganicElements(hmctx, organic, this.map.id === 'canyon' ? -2 : -4);
         hmctx.restore();
 
-        // Pass D (Redshift Badlands): irregular weathered edge breakup so trails feel eroded, not airbrushed
+        // Pass D (Redshift Badlands): subtle irregular edge breakup without erasing trail continuity
         if (this.map.id === 'canyon') {
           hmctx.save();
-          hmctx.filter = 'blur(1.25px)';
+          hmctx.filter = 'blur(1.5px)';
           paintCanyonTrailBreakup(hmctx, organic);
           hmctx.restore();
         }
 
         // Upscale mask & fill with full-resolution compacted-earth / weathered sandstone trail texture
+        mctx.imageSmoothingEnabled = true;
+        mctx.imageSmoothingQuality = 'high';
         mctx.drawImage(halfMask, 0, 0, width, height);
         mctx.globalCompositeOperation = 'source-in';
         const desaturateDirt = path?.assetId === 'art.path-dirt';
         const dirtFill = path ? pattern(path.assetId, path.tileSize, desaturateDirt) : null;
-        mctx.fillStyle = dirtFill ?? (this.map.id === 'canyon' ? '#D9B58C' : '#BA966F');
+        mctx.fillStyle = dirtFill ?? (this.map.id === 'canyon' ? '#E2BF96' : '#BA966F');
         mctx.fillRect(0, 0, width, height);
 
         // Stamp feathered organic paths onto the canyon/ranch ground canvas
-        ctx.globalAlpha = path?.opacity ?? 0.78;
+        ctx.globalAlpha = path?.opacity ?? 0.84;
         ctx.drawImage(maskCanvas, 0, 0);
         ctx.globalAlpha = 1;
       }
@@ -692,14 +675,13 @@ export class WorldRenderer {
         item.assetId.startsWith('art.canyon-v2-cliff-') ||
         item.assetId.startsWith('art.canyon-v2-pass-')
       ) {
-        // Broad irregular sandstone cliff base shadow shifted down-right under each Badlands mesa & rim
-        const padX = width * 0.06;
-        const footH = Math.max(20, Math.min(44, height * 0.18));
-        const footY = bottomY - footH + 6;
-        g.fillStyle(0x1c1210, 0.11);
-        g.fillRoundedRect(x + padX + 10, footY + 3, width - padX * 2 + 8, footH + 6, 16);
-        g.fillStyle(0x1c1210, 0.17);
-        g.fillRoundedRect(x + padX + 6, footY, width - padX * 2 - 2, footH - 2, 12);
+        // Soft tucked organic footing shadow beneath Badlands mesas (no protruding rectangular bars)
+        const footH = Math.max(16, Math.min(28, height * 0.13));
+        const footY = bottomY - footH * 0.45;
+        g.fillStyle(0x1c1210, 0.09);
+        g.fillEllipse(cx + 8, footY + 3, width * 0.78, footH * 1.15);
+        g.fillStyle(0x1c1210, 0.14);
+        g.fillEllipse(cx + 4, footY, width * 0.64, footH * 0.78);
       } else if (item.assetId === 'art.canyon-arch') {
         // Twin sandstone pillar footing shadows (leaving sunlit canyon ground beneath the arch opening)
         g.fillStyle(0x1c1210, 0.16);
@@ -758,7 +740,8 @@ export class WorldRenderer {
         item.assetId === 'art.canyon-boulders' ||
         item.assetId === 'art.canyon-gravel-mound' ||
         item.assetId === 'art.canyon-rock-cluster' ||
-        item.assetId.startsWith('art.canyon-v2-shelf-')
+        item.assetId.startsWith('art.canyon-v2-shelf-') ||
+        item.assetId === 'art.canyon-v3-trans-ledge'
       ) {
         g.fillStyle(0x1c1712, 0.11);
         g.fillRoundedRect(x + 8, bottomY - 12, width - 8, 14, 7);
@@ -851,15 +834,15 @@ export class WorldRenderer {
         addGlow(x + width * 0.35, y + 12, 15, 0xe6b86e, 0.18, 1.05, x * 0.01);
       } else if (item.assetId === 'art.kit-courtyard-lantern') {
         addGlow(x + width * 0.5, y + 10, 15, 0xe6b86e, 0.2, 1.1, 0.8);
-      } else if (item.assetId === 'art.canyon-station-north') {
-        // Survey dish telemetry indicator pulse
-        addGlow(x + width * 0.64, y + height * 0.74, 4.5, 0xe6b86e, 0.5, 1.0, 0.4, 'blink');
-      } else if (item.assetId === 'art.canyon-station-ridge') {
+      } else if (item.assetId === 'art.canyon-station-north' || item.assetId === 'art.canyon-v3-station-north') {
+        // Survey dish telemetry indicator pulse + cool orbital-blue dish glint
+        addGlow(x + width * 0.64, y + height * 0.74, 5, 0xe6b86e, 0.54, 1.0, 0.4, 'blink');
+      } else if (item.assetId === 'art.canyon-station-ridge' || item.assetId === 'art.canyon-v3-station-ridge') {
         // Ironwood Ridge live green-sage oscilloscope screen pulse
-        addGlow(x + width * 0.47, y + height * 0.58, 7.5, 0x929f87, 0.36, 1.4, 1.1);
-      } else if (item.assetId === 'art.canyon-station-basin') {
+        addGlow(x + width * 0.47, y + height * 0.58, 8.5, 0x929f87, 0.4, 1.4, 1.1);
+      } else if (item.assetId === 'art.canyon-station-basin' || item.assetId === 'art.canyon-v3-station-basin') {
         // Dry Wash Basin solar recorder status pulse
-        addGlow(x + width * 0.51, y + height * 0.66, 4.5, 0xe6b86e, 0.52, 0.95, 2.1, 'blink');
+        addGlow(x + width * 0.51, y + height * 0.66, 5, 0xe6b86e, 0.56, 0.95, 2.1, 'blink');
       } else if (item.assetId === 'art.canyon-beacon-tower') {
         addGlow(x + width * 0.46, y + height * 0.15, 9, 0xe6b86e, 0.44, 1.8, x * 0.01);
         addGlow(x + width * 0.46, y + height * 0.15, 3.2, 0xfff0c8, 0.82, 1.8, x * 0.01);
@@ -1069,13 +1052,20 @@ export class WorldRenderer {
 
     // Small refined brass/amber diamond indicator pin with warm center glint
     const pip = this.scene.add.graphics().setDepth(depth);
-    pip.fillStyle(0x192a32, 0.92);
+    if (tracksSurvey) {
+      // High-contrast orbital-blue & midnight anchor ring so survey posts read cleanly at Overview scale (Review §8 & §11)
+      pip.fillStyle(0x192a32, 0.72);
+      pip.fillCircle(obj.x, obj.y, 13.5);
+      pip.lineStyle(2, sampled ? 0x929f87 : 0x56777e, 0.95);
+      pip.strokeCircle(obj.x, obj.y, 13.5);
+    }
+    pip.fillStyle(0x192a32, 0.94);
     pip.fillPoints(
       [
-        { x: obj.x, y: obj.y - 8 },
-        { x: obj.x + 8, y: obj.y },
-        { x: obj.x, y: obj.y + 8 },
-        { x: obj.x - 8, y: obj.y },
+        { x: obj.x, y: obj.y - 8.5 },
+        { x: obj.x + 8.5, y: obj.y },
+        { x: obj.x, y: obj.y + 8.5 },
+        { x: obj.x - 8.5, y: obj.y },
       ],
       true,
     );
@@ -1094,8 +1084,8 @@ export class WorldRenderer {
 
     // Subtle diegetic ring
     const ring = this.scene.add
-      .circle(obj.x, obj.y, 12, pipColor, tracksSurvey ? (sampled ? 0.14 : 0.16) : 0.1)
-      .setStrokeStyle(1.5, pipColor, 0.65)
+      .circle(obj.x, obj.y, tracksSurvey ? 16 : 12, pipColor, tracksSurvey ? (sampled ? 0.16 : 0.18) : 0.1)
+      .setStrokeStyle(tracksSurvey ? 2 : 1.5, pipColor, tracksSurvey ? 0.85 : 0.65)
       .setDepth(depth - 0.01);
     this.rings.set(obj.id, ring);
 

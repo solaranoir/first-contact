@@ -196,6 +196,26 @@ import canyonV2FloraB from '../../assets/art/canyon/canyon-v2-flora-b.png?url';
 import canyonV2FloraC from '../../assets/art/canyon/canyon-v2-flora-c.png?url';
 import canyonWayfarerShip from '../../assets/art/canyon/canyon-wayfarer-ship.png?url';
 
+import canyonV3Ground from '../../assets/art/canyon/canyon-v3-ground.png?url';
+import canyonV3Trail from '../../assets/art/canyon/canyon-v3-trail.png?url';
+import canyonV3SedimentBroad from '../../assets/art/canyon/canyon-v3-sediment-broad.png?url';
+import canyonV3SedimentDrift from '../../assets/art/canyon/canyon-v3-sediment-drift.png?url';
+import canyonV3SedimentRocky from '../../assets/art/canyon/canyon-v3-sediment-rocky.png?url';
+import canyonV3Clearing from '../../assets/art/canyon/canyon-v3-clearing.png?url';
+import canyonV3TransSlope from '../../assets/art/canyon/canyon-v3-trans-slope.png?url';
+import canyonV3TransChannel from '../../assets/art/canyon/canyon-v3-trans-channel.png?url';
+import canyonV3TransLedge from '../../assets/art/canyon/canyon-v3-trans-ledge.png?url';
+import canyonV3TransSweep from '../../assets/art/canyon/canyon-v3-trans-sweep.png?url';
+import canyonV3EscarpmentNorth from '../../assets/art/canyon/canyon-v3-escarpment-north.png?url';
+import canyonV3EscarpmentRidge from '../../assets/art/canyon/canyon-v3-escarpment-ridge.png?url';
+import canyonV3CliffJunction from '../../assets/art/canyon/canyon-v3-cliff-junction.png?url';
+import canyonV3WashLong from '../../assets/art/canyon/canyon-v3-wash-long.png?url';
+import canyonV3WashFork from '../../assets/art/canyon/canyon-v3-wash-fork.png?url';
+import canyonV3WashBend from '../../assets/art/canyon/canyon-v3-wash-bend.png?url';
+import canyonV3StationNorth from '../../assets/art/canyon/canyon-v3-station-north.png?url';
+import canyonV3StationRidge from '../../assets/art/canyon/canyon-v3-station-ridge.png?url';
+import canyonV3StationBasin from '../../assets/art/canyon/canyon-v3-station-basin.png?url';
+
 /**
  * GUG-037 + V2/V3 Ranch Art, Redshift Badlands Production Art & Approved R2/R3 Characters:
  * Runtime URLs for production image assets, keyed by asset ID.
@@ -394,4 +414,23 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v2-flora-b': canyonV2FloraB,
   'art.canyon-v2-flora-c': canyonV2FloraC,
   'art.canyon-wayfarer-ship': canyonWayfarerShip,
+  'art.canyon-v3-ground': canyonV3Ground,
+  'art.canyon-v3-trail': canyonV3Trail,
+  'art.canyon-v3-sediment-broad': canyonV3SedimentBroad,
+  'art.canyon-v3-sediment-drift': canyonV3SedimentDrift,
+  'art.canyon-v3-sediment-rocky': canyonV3SedimentRocky,
+  'art.canyon-v3-clearing': canyonV3Clearing,
+  'art.canyon-v3-trans-slope': canyonV3TransSlope,
+  'art.canyon-v3-trans-channel': canyonV3TransChannel,
+  'art.canyon-v3-trans-ledge': canyonV3TransLedge,
+  'art.canyon-v3-trans-sweep': canyonV3TransSweep,
+  'art.canyon-v3-escarpment-north': canyonV3EscarpmentNorth,
+  'art.canyon-v3-escarpment-ridge': canyonV3EscarpmentRidge,
+  'art.canyon-v3-cliff-junction': canyonV3CliffJunction,
+  'art.canyon-v3-wash-long': canyonV3WashLong,
+  'art.canyon-v3-wash-fork': canyonV3WashFork,
+  'art.canyon-v3-wash-bend': canyonV3WashBend,
+  'art.canyon-v3-station-north': canyonV3StationNorth,
+  'art.canyon-v3-station-ridge': canyonV3StationRidge,
+  'art.canyon-v3-station-basin': canyonV3StationBasin,
 };
