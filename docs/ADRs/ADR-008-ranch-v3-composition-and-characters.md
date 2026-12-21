@@ -25,6 +25,6 @@ The R2 cowgirl part of this decision is superseded by GUG-040:
 - **Jackets:** all three title-screen jackets (rust, sage, orbit; exception E-3) have their own drawn set, from R2 and its approved jacket edits `r2-cowgirl-sage.png` and `r2-cowgirl-orbit.png`.
 - **Names (S-8, S-10):** `art.cowgirl-{outfit}-{south,east,north,west}`. West is drawn, not mirrored.
 - **Pipeline:** `scripts/prepare-ranch-art.mjs` (`npm run art:ranch`) prepares the cowgirl; `scripts/prepare-ranch-v3.py` keeps Scout and the V3 decals.
-- **Status:** `in-engine-review` until the art director approves the sprites in engine (bible §11), not `final`.
+- **Status:** approved in engine by the art director on 2026-12-20 (bible §11; `ASSET-APPROVAL.md` record A-1).
 - **Contact shadow:** S-9 Midnight #192A32 at 30%, offset down-right at the sole line.
 - **Idle motion:** the drawn blink overlay is removed (it was tied to the old canvas); breathing and walk bob stay until GUG-042 replaces them with frame animation.
