@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Prepares V3 Ranch assets at exact 2x texel density (GUG-036 sprite standards):
-1. Approved R2 Cowgirl directional sprites (south/east/north/west) from r2-cowgirl-turnaround.png
-2. Approved R3 Scout directional sprites (south/east/north/west) from r3-scout-turnaround.png
-3. V3 Ground Decals & Workshop/Garden props from r14-desert-ground-decals.png
+1. Approved R3 Scout directional sprites (south/east/north/west) from r3-scout-turnaround.png
+2. V3 Ground Decals & Workshop/Garden props from r14-desert-ground-decals.png
+
+The R2 cowgirl (all three jackets) is prepared by scripts/prepare-ranch-art.mjs (GUG-040).
 """
 import os
 from PIL import Image
@@ -44,19 +45,7 @@ def main():
     os.makedirs(OUT_RANCH, exist_ok=True)
     os.makedirs(OUT_CHAR, exist_ok=True)
 
-    # 1. R2 Cowgirl (32x48 world -> 64x96 @2x texels; shared canvas across all 4 directions)
-    cowgirl_im = Image.open(os.path.join(REF, "r2-cowgirl-turnaround.png")).convert("RGBA")
-    cowgirl_poses = [
-        ("cowgirl-front", [110, 74, 318, 712]),
-        ("cowgirl-right", [520, 72, 311, 714]),
-        ("cowgirl-back",  [936, 77, 324, 709]),
-        ("cowgirl-left",  [1388, 74, 297, 712]),
-    ]
-    for name, crop in cowgirl_poses:
-        out = fit_character(cowgirl_im, crop, 64, 96)
-        out.save(os.path.join(OUT_CHAR, f"{name}.png"), optimize=True)
-
-    # 2. R3 Scout (36x28 world -> 72x56 @2x texels; shared canvas across all 4 directions)
+    # 1. R3 Scout (36x28 world -> 72x56 @2x texels; shared canvas across all 4 directions)
     scout_im = Image.open(os.path.join(REF, "r3-scout-turnaround.png")).convert("RGBA")
     scout_poses = [
         ("scout-front", [106, 291, 238, 390]),
@@ -68,7 +57,7 @@ def main():
         out = fit_character(scout_im, crop, 72, 56)
         out.save(os.path.join(OUT_CHAR, f"{name}.png"), optimize=True)
 
-    # 3. V3 Ground Decals & Workshop/Garden Props (r14-desert-ground-decals.png)
+    # 2. V3 Ground Decals & Workshop/Garden Props (r14-desert-ground-decals.png)
     decal_im = Image.open(os.path.join(REF, "r14-desert-ground-decals.png")).convert("RGBA")
     decals = [
         # Irregular gravel scatter (48x32 world -> 96x64 @2x)
@@ -147,7 +136,7 @@ def main():
                         px[px_x, py] = (r, g, b, na)
         resized.save(os.path.join(OUT_RANCH, f"{asset_id}.png"), optimize=True)
 
-    print(f"Prepared 4 Cowgirl + 4 Scout + {len(decals)} V3 ground/prop @2x assets.")
+    print(f"Prepared 4 Scout + {len(decals)} V3 ground/prop @2x assets.")
 
 if __name__ == "__main__":
     main()

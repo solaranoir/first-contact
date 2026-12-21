@@ -18,3 +18,13 @@ Following the V2 ranch environment sprint (`feat/ranch-v2-environment`), a desig
 - Every approved R2–R14 artwork piece now coexists cohesively at `@2x` texel density with zero placeholder regressions.
 - Overview mode adapts automatically to any viewport aspect ratio (including `1280×720`) with zero clipped landmarks.
 - Walkability, collision geometry, and all existing story/navigation tests remain strictly preserved.
+
+## Amendment: GUG-040 cowgirl sprites (2026-12-20)
+The R2 cowgirl part of this decision is superseded by GUG-040:
+- **Size and registration:** the cowgirl draws at **22×46** world units (44×92 at 2×), with the figure filling the canvas, and her soles sit **6.56 units below the actor position**, on the v1.0 sole line, instead of the 32×48 canvas at origin 0.94. Collision, depth sorting and occlusion line up as they did in v1.0. The occlusion box and the Overview locator ring are derived from the sprite (`COWGIRL_BOX` in `src/content/assets/characterArt.ts`).
+- **Jackets:** all three title-screen jackets (rust, sage, orbit; exception E-3) have their own drawn set, from R2 and its approved jacket edits `r2-cowgirl-sage.png` and `r2-cowgirl-orbit.png`.
+- **Names (S-8, S-10):** `art.cowgirl-{outfit}-{south,east,north,west}`. West is drawn, not mirrored.
+- **Pipeline:** `scripts/prepare-ranch-art.mjs` (`npm run art:ranch`) prepares the cowgirl; `scripts/prepare-ranch-v3.py` keeps Scout and the V3 decals.
+- **Status:** `in-engine-review` until the art director approves the sprites in engine (bible §11), not `final`.
+- **Contact shadow:** S-9 Midnight #192A32 at 30%, offset down-right at the sole line.
+- **Idle motion:** the drawn blink overlay is removed (it was tied to the old canvas); breathing and walk bob stay until GUG-042 replaces them with frame animation.

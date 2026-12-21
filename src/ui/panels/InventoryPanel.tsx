@@ -2,6 +2,7 @@ import React from 'react';
 import { ITEM_BY_ID } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { RangerCard } from '../RangerCard.tsx';
 
 interface InventoryPanelProps {
   state: GameState;
@@ -23,6 +24,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({ state, onClose }
         </button>
       }
     >
+      <RangerCard playerName={state.playerName} appearance={state.appearance ?? { outfit: 'rust', hatBadge: 'star' }} />
       {entries.length === 0 ? (
         <div className="feedback-note">
           Your utility backpack is empty. Check the Ranch Supply Locker once you’ve inspected the
