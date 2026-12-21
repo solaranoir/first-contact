@@ -1,0 +1,206 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WORLD_MAPS, type MapInteractable } from '../content/index.ts';
+import { gameStore } from '../domain/index.ts';
+import { createDefaultSettings } from '../persistence/settingsRepository.ts';
+import { PLAYER_FOOTPRINT, isPositionClear, resolveWorldGeometry, type WorldMapDefinition } from '../world/index.ts';
+import { NEUTRAL_POSE, stepCowgirlMotion, stepScoutMotion } from '../game/actors/characterMotion.ts';
+import { facingFromDelta } from '../game/actors/facing.ts';
+import { RANCH_BASE_FOLLOW_OFFSET_Y, cameraModeFor, overviewZoom, ranchFollowOffset } from '../game/camera/cameraModes.ts';
+import { companionAtStart, companionBesideAnchor, stepCompanion } from '../game/companion/scoutCompanion.ts';
+import { hasMovementInput, movementVector } from '../game/input/keyboardInput.ts';
+import { POINTER_SELECT_RADIUS, pointerSelection } from '../game/interaction/interactionRules.ts';
+import { PLAYER_SPEED, PlayerMovement } from '../game/movement/playerMovement.ts';
+
+/** GUG-006: the parts FrontierScene was split into, tested without Phaser. */
+
+const ranch = WORLD_MAPS.ranch;
+const geometry = resolveWorldGeometry(ranch);
+const spawn = ranch.spawns[0]!.position;
+const DEFAULT_SETTINGS = createDefaultSettings();
+const bindings = DEFAULT_SETTINGS.keyBindings;
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('keyboard input', () => {
+  it('combines bound keys, arrow keys and the virtual stick', () => {
+    expect(movementVector(new Set([bindings.moveRight]), bindings, { x: 0, y: 0 })).toEqual({ x: 1, y: 0 });
+    expect(movementVector(new Set(['ArrowUp', 'ArrowLeft']), bindings, { x: 0, y: 0 })).toEqual({ x: -1, y: -1 });
+    expect(movementVector(new Set(), bindings, { x: 0.4, y: -0.2 })).toEqual({ x: 0.4, y: -0.2 });
+    // Opposite keys cancel.
+    expect(movementVector(new Set([bindings.moveLeft, 'ArrowRight']), bindings, { x: 0, y: 0 })).toEqual({ x: 0, y: 0 });
+  });
+
+  it('ignores stick drift', () => {
+    expect(hasMovementInput({ x: 0.005, y: -0.01 })).toBe(false);
+    expect(hasMovementInput({ x: 0.02, y: 0 })).toBe(true);
+  });
+});
+
+describe('player movement', () => {
+  it('starts at the saved position facing south, and steps at PLAYER_SPEED', () => {
+    const m = new PlayerMovement(ranch, spawn);
+    expect(m.facing).toBe('south');
+    const moved = m.stepManual(1, 0, 0.05, geometry);
+    expect(moved).toBe(true);
+    expect(m.facing).toBe('east');
+    expect(m.position.x - spawn.x).toBeCloseTo(PLAYER_SPEED * 0.05, 6);
+  });
+
+  it('turns to the input direction even when a collider stops the step', () => {
+    const m = new PlayerMovement(ranch, spawn);
+    let steps = 0;
+    while (m.stepManual(-1, 0, 0.05, geometry) && steps++ < 1000);
+    expect(steps).toBeLessThan(1000);
+    const blockedAt = { ...m.position };
+    m.facing = 'north';
+    expect(m.stepManual(-1, 0, 0.05, geometry)).toBe(false);
+    expect(m.position).toEqual(blockedAt);
+    expect(m.facing).toBe('west');
+  });
+
+  it('faces route steps but ignores jitter', () => {
+    const m = new PlayerMovement(ranch, spawn);
+    m.position = { x: spawn.x, y: spawn.y - 3 };
+    m.faceStepFrom(spawn);
+    expect(m.facing).toBe('north');
+    m.position = { x: m.position.x + 0.1, y: m.position.y };
+    m.faceStepFrom({ x: m.position.x - 0.1, y: m.position.y });
+    expect(m.facing).toBe('north');
+  });
+
+  it('direct landmark travel stands on the anchor facing the object', () => {
+    const m = new PlayerMovement(ranch, spawn);
+    m.placeAt({ x: 400, y: 300 }, { x: 400, y: 260 });
+    expect(m.position).toEqual({ x: 400, y: 300 });
+    expect(m.facing).toBe('north');
+  });
+
+  it('checkpoints only after moving at least 2 units, rounded, and every 2.5 s', () => {
+    const dispatch = vi.spyOn(gameStore, 'dispatch').mockImplementation(() => undefined as never);
+    const m = new PlayerMovement(ranch, spawn);
+    m.position = { x: spawn.x + 1.5, y: spawn.y };
+    m.commitCheckpoint();
+    expect(dispatch).not.toHaveBeenCalled();
+    m.position = { x: spawn.x + 2.4, y: spawn.y + 0.6 };
+    m.commitCheckpoint();
+    expect(dispatch).toHaveBeenCalledWith({ type: 'CHECKPOINT_POSITION', position: { x: Math.round(spawn.x + 2.4), y: Math.round(spawn.y + 0.6) } });
+
+    dispatch.mockClear();
+    m.position = { x: spawn.x + 20, y: spawn.y };
+    m.tickCheckpoint(2400);
+    expect(dispatch).not.toHaveBeenCalled();
+    m.tickCheckpoint(100);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires an automatic transition on entering its region, not when starting inside it', () => {
+    const region = { x: spawn.x + 20, y: spawn.y - 40, width: 60, height: 80 };
+    const world: WorldMapDefinition = {
+      ...ranch,
+      transitions: [
+        { id: 'test-auto', region, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'automatic' },
+      ],
+    } as WorldMapDefinition;
+    const outside = new PlayerMovement(world, spawn);
+    expect(outside.enteredTransition()).toBeNull();
+    outside.position = { x: region.x + 30, y: spawn.y };
+    expect(outside.enteredTransition()).toBe('canyon');
+    expect(outside.enteredTransition()).toBeNull(); // edge-triggered
+
+    const inside = new PlayerMovement(world, { x: region.x + 30, y: spawn.y });
+    expect(inside.enteredTransition()).toBeNull();
+  });
+});
+
+describe('Scout companion', () => {
+  it('starts behind and left of the player, facing east', () => {
+    expect(companionAtStart({ x: 100, y: 100 })).toEqual({ position: { x: 72, y: 118 }, facing: 'east' });
+  });
+
+  it('stands beside a landmark anchor looking at the player', () => {
+    const s = companionBesideAnchor({ x: 200, y: 200 }, 'south');
+    expect(s.position).toEqual({ x: 174, y: 214 });
+    expect(s.facing).toBe('east');
+  });
+
+  it('faces where he trots, and looks at the player when standing', () => {
+    const start = companionAtStart(spawn);
+    const far = { x: spawn.x + 200, y: spawn.y + 18 };
+    const trot = stepCompanion(start, far, geometry, 0.05);
+    expect(trot.moved).toBe(true);
+    expect(trot.state.facing).toBe('east');
+
+    // At his resting offset he stays put; with the player more than 10 units away he looks at her.
+    const resting = { position: { x: spawn.x - 28, y: spawn.y + 18 }, facing: 'west' as const };
+    const still = stepCompanion(resting, spawn, geometry, 0.05);
+    expect(still.moved).toBe(false);
+    expect(still.state.position).toEqual(resting.position);
+    expect(still.state.facing).toBe('east');
+  });
+
+  it('catches up at once when very far away', () => {
+    const start = { position: { ...spawn }, facing: 'east' as const };
+    const player = { x: spawn.x + 400, y: spawn.y };
+    const desired = { x: player.x - 28, y: player.y + 18 };
+    const { state } = stepCompanion(start, player, geometry, 0.016);
+    expect(state.position).toEqual(isPositionClear(geometry, desired, PLAYER_FOOTPRINT) ? desired : player);
+  });
+});
+
+describe('character motion', () => {
+  it('stops and stays neutral with reduced motion', () => {
+    expect(stepCowgirlMotion({ walk: 1, idle: 2 }, 0.1, true, true)).toEqual({ clock: { walk: 1, idle: 2 }, pose: NEUTRAL_POSE });
+    expect(stepScoutMotion(3, 0.1, false, true)).toEqual({ clock: 3, pose: NEUTRAL_POSE });
+  });
+
+  it('bobs and sways while walking, breathes at rest, within small bounds', () => {
+    let clock = { walk: 0, idle: 0 };
+    for (let i = 0; i < 200; i++) {
+      const walking = stepCowgirlMotion(clock, 1 / 60, i % 2 === 0, false);
+      clock = walking.clock;
+      expect(walking.pose.offsetY).toBeLessThanOrEqual(0);
+      expect(walking.pose.offsetY).toBeGreaterThanOrEqual(-2.2);
+      expect(Math.abs(walking.pose.rotation)).toBeLessThanOrEqual(0.032);
+      expect(Math.abs(walking.pose.scaleY - 1)).toBeLessThanOrEqual(0.018);
+    }
+    const t = 0.5;
+    expect(stepScoutMotion(0, t, false, false).pose.scaleY).toBeCloseTo(1 + Math.sin(t * 2.5) * 0.024, 12);
+  });
+});
+
+describe('camera rules', () => {
+  it('fits the whole map in Overview, never below 0.45 nor above 1', () => {
+    expect(overviewZoom(1280, 720, 1280, 960)).toBeCloseTo((720 - 92) / 960, 12);
+    expect(overviewZoom(360, 800, 1280, 960)).toBe(0.45);
+    expect(overviewZoom(4000, 4000, 1280, 960)).toBe(1);
+  });
+
+  it('biases the ranch follow offset toward a nearby landmark, clamped', () => {
+    expect(ranchFollowOffset({ x: 0, y: 0 }, null)).toEqual({ x: 0, y: RANCH_BASE_FOLLOW_OFFSET_Y });
+    expect(ranchFollowOffset({ x: 100, y: 0 }, { x: 0, y: 0 })).toEqual({ x: 25, y: RANCH_BASE_FOLLOW_OFFSET_Y });
+    expect(ranchFollowOffset({ x: 1000, y: -1000 }, { x: 0, y: 0 })).toEqual({ x: 48, y: RANCH_BASE_FOLLOW_OFFSET_Y - 36 });
+  });
+
+  it('reports Overview, ranch Inspection or Exploration', () => {
+    const overview = { ...DEFAULT_SETTINGS, cameraView: 'overview' as const };
+    expect(cameraModeFor('ranch', overview, true)).toBe('overview');
+    expect(cameraModeFor('observatory', overview, false)).toBe('exploration');
+    expect(cameraModeFor('ranch', DEFAULT_SETTINGS, true)).toBe('inspection');
+    expect(cameraModeFor('canyon', DEFAULT_SETTINGS, true)).toBe('exploration');
+  });
+});
+
+describe('interaction rules', () => {
+  it('selects an interactable within the pointer radius only', () => {
+    const obj = { id: 'a', x: 100, y: 100 } as MapInteractable;
+    expect(pointerSelection({ x: 100 + POINTER_SELECT_RADIUS, y: 100 }, [obj])).toBe(obj);
+    expect(pointerSelection({ x: 100 + POINTER_SELECT_RADIUS + 0.5, y: 100 }, [obj])).toBeUndefined();
+  });
+});
+
+describe('facing', () => {
+  it('ignores steps under 0.15 units', () => {
+    expect(facingFromDelta(0.1, 0, 'north')).toBe('north');
+    expect(facingFromDelta(0.2, 0, 'north')).toBe('east');
+  });
+});
