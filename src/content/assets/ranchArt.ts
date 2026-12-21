@@ -114,11 +114,7 @@ export const RANCH_ART_ASSETS: readonly AssetDefinition[] = [
   art('kit-ground-dish', 'placeholder.structure', 76, 116, 'Auxiliary ground relay parabolic dish (R13).'),
   art('kit-fuel-barrels', 'placeholder.crate-block', 104, 68, 'Weathered rust and orbital-blue supply barrels (R13).'),
   art('kit-weather-post', 'placeholder.blank', 60, 92, 'Frontier anemometer wind-gauge post (R13).'),
-  // V3 Approved R2 Cowgirl & R3 Scout Character Turnarounds (prepared by scripts/prepare-ranch-v3.py)
-  art('cowgirl-front', 'placeholder.blank', 64, 96, 'Approved R2 cowgirl protagonist facing south/front (R2).'),
-  art('cowgirl-right', 'placeholder.blank', 64, 96, 'Approved R2 cowgirl protagonist facing east/right (R2).'),
-  art('cowgirl-back', 'placeholder.blank', 64, 96, 'Approved R2 cowgirl protagonist facing north/back (R2).'),
-  art('cowgirl-left', 'placeholder.blank', 64, 96, 'Approved R2 cowgirl protagonist facing west/left (R2).'),
+  // V3 approved R3 Scout turnaround (prepared by scripts/prepare-ranch-v3.py). The cowgirl is in characterArt.ts (GUG-040).
   art('scout-front', 'placeholder.blank', 72, 56, 'Approved R3 Scout Brittany spaniel facing south/front (R3).'),
   art('scout-right', 'placeholder.blank', 72, 56, 'Approved R3 Scout Brittany spaniel facing east/right (R3).'),
   art('scout-back', 'placeholder.blank', 72, 56, 'Approved R3 Scout Brittany spaniel facing north/back (R3).'),

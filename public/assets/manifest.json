@@ -95,12 +95,12 @@
     },
     {
       "id": "r2-cowgirl-turnaround",
-      "path": "src/assets/art/characters/cowgirl-*.png",
+      "path": "src/assets/art/characters/cowgirl-{rust,sage,orbit}-{south,east,north,west}.png",
       "type": "image/png",
       "origin": "commissioned-turnaround",
-      "status": "final",
+      "status": "in-engine-review",
       "license": "Commissioned for this project by the repository owner",
-      "attribution": "Prepared from approved docs/design-bible/reference/r2-cowgirl-turnaround.png at 2x texel density via scripts/prepare-ranch-v3.py"
+      "attribution": "GUG-040: prepared from approved docs/design-bible/reference/r2-cowgirl-turnaround.png and its jacket edits r2-cowgirl-sage.png and r2-cowgirl-orbit.png at 2x texel density (22x46 world units) via scripts/prepare-ranch-art.mjs"
     },
     {
       "id": "r3-scout-turnaround",

@@ -79,10 +79,6 @@ import kitGroundDish from '../../assets/art/ranch/kit-ground-dish.png?url';
 import kitFuelBarrels from '../../assets/art/ranch/kit-fuel-barrels.png?url';
 import kitWeatherPost from '../../assets/art/ranch/kit-weather-post.png?url';
 
-import cowgirlFront from '../../assets/art/characters/cowgirl-front.png?url';
-import cowgirlRight from '../../assets/art/characters/cowgirl-right.png?url';
-import cowgirlBack from '../../assets/art/characters/cowgirl-back.png?url';
-import cowgirlLeft from '../../assets/art/characters/cowgirl-left.png?url';
 import scoutFront from '../../assets/art/characters/scout-front.png?url';
 import scoutRight from '../../assets/art/characters/scout-right.png?url';
 import scoutBack from '../../assets/art/characters/scout-back.png?url';
@@ -310,10 +306,6 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.kit-ground-dish': kitGroundDish,
   'art.kit-fuel-barrels': kitFuelBarrels,
   'art.kit-weather-post': kitWeatherPost,
-  'art.cowgirl-front': cowgirlFront,
-  'art.cowgirl-right': cowgirlRight,
-  'art.cowgirl-back': cowgirlBack,
-  'art.cowgirl-left': cowgirlLeft,
   'art.scout-front': scoutFront,
   'art.scout-right': scoutRight,
   'art.scout-back': scoutBack,
@@ -450,4 +442,14 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v4-fg-left': canyonV4FgLeft,
   'art.canyon-v4-fg-right': canyonV4FgRight,
   'art.canyon-v4-cliff-junction-b': canyonV4CliffJunctionB,
+  ...cowgirlUrls(),
 };
+
+/**
+ * GUG-040: cowgirl sprites, art.<file name>, e.g. art.cowgirl-sage-west. Globbed because the set
+ * is outfits × directions; characterArt.test.ts checks every registered id has a file.
+ */
+function cowgirlUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/characters/cowgirl-*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(Object.entries(files).map(([file, url]) => [`art.${file.split('/').pop()!.replace(/\.png$/, '')}`, url]));
+}

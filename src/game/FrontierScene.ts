@@ -28,6 +28,7 @@ import {
   type NavigationIntent,
   type NavigationPoint,
   type NavigationResult,
+  type Direction,
   type WorldGeometry,
   type WorldMapDefinition,
 } from '../world/index.ts';
@@ -39,6 +40,15 @@ import { WorldRenderer } from './rendering/worldRenderer.ts';
 import { PRODUCTION_IMAGE_URLS } from './rendering/productionArt.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { ensurePlayerTexture, ensureSharedSprites } from './sprites.ts';
+import {
+  COWGIRL_ASSET_IDS,
+  COWGIRL_BOX,
+  COWGIRL_DISPLAY,
+  COWGIRL_ORIGIN,
+  PLAYER_SOLE_OFFSET,
+  cowgirlAssetId,
+  facingFor,
+} from '../content/assets/characterArt.ts';
 
 export interface FrontierSceneRuntime {
   callbacks: GameBridgeCallbacks;
@@ -53,16 +63,25 @@ export interface FrontierSceneRuntime {
   geometryRevision: string;
 }
 
-type Facing = 'front' | 'right' | 'back' | 'left';
+/** Facings follow S-8 / DirectionSchema. */
+type Facing = Direction;
+
+/** Scout's R3 files still use view names (GUG-041 owns their rename). */
+const SCOUT_VIEW: Record<Facing, string> = { south: 'front', east: 'right', north: 'back', west: 'left' };
 
 const PLAYER_SPEED = 190;
 /** Pointer radius (world px) around an interaction focus that counts as selecting the object. */
 const POINTER_SELECT_RADIUS = 36;
 
-/** Approved R2 Cowgirl sprite is 32x48 world units (64x96 @2x) with ground-contact origin (0.5, 0.94). */
-const COWGIRL_DISPLAY = { width: 32, height: 48 } as const;
 const SCOUT_DISPLAY = { width: 36, height: 28 } as const;
-const PLAYER_SPRITE_BOX = { left: -16, top: -48 * 0.94, width: 32, height: 48 };
+/** GUG-040: the drawn cowgirl around the actor position (22×46, soles on the v1.0 line). */
+const PLAYER_SPRITE_BOX = COWGIRL_BOX;
+/** Shorter steps keep the current facing, so route jitter doesn't flip a character. */
+const FACING_MIN_STEP = 0.15;
+/** S-9 contact shadow: Midnight #192A32, offset down-right. */
+const SHADOW_COLOR = 0x192a32;
+/** Overview locator ring centred on the drawn cowgirl. */
+const PLAYER_RING_OFFSET_Y = COWGIRL_BOX.top + COWGIRL_BOX.height / 2;
 const RANCH_BASE_FOLLOW_OFFSET_Y = 38;
 
 const PREVIEW_PARAM = 'geometry-kit';
@@ -73,9 +92,7 @@ function previewEnabled(): boolean {
 }
 
 function facingFromDelta(dx: number, dy: number, fallback: Facing): Facing {
-  if (Math.hypot(dx, dy) < 0.15) return fallback;
-  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'right' : 'left';
-  return dy >= 0 ? 'front' : 'back';
+  return facingFor(dx, dy, fallback, FACING_MIN_STEP);
 }
 
 export class FrontierScene extends Phaser.Scene {
@@ -89,7 +106,6 @@ export class FrontierScene extends Phaser.Scene {
   private overlay: WorldGeometryOverlay | null = null;
 
   private playerSprite!: Phaser.GameObjects.Image;
-  private playerBlink!: Phaser.GameObjects.Rectangle;
   private dogSprite!: Phaser.GameObjects.Image;
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private dogShadow!: Phaser.GameObjects.Ellipse;
@@ -102,8 +118,8 @@ export class FrontierScene extends Phaser.Scene {
 
   private playerPos: Position = { x: 608, y: 544 };
   private dogPos: Position = { x: 580, y: 562 };
-  private playerFacing: Facing = 'front';
-  private dogFacing: Facing = 'right';
+  private playerFacing: Facing = 'south';
+  private dogFacing: Facing = 'east';
   private usingCowgirlArt = false;
   private usingScoutArt = false;
   /** GUG-001: pathfinding service (grid cached per geometry revision) and route follower. */
@@ -144,8 +160,8 @@ export class FrontierScene extends Phaser.Scene {
     this.geometry = resolveWorldGeometry(this.world, snap);
     this.playerPos = { ...snap.position };
     this.dogPos = { x: snap.position.x - 28, y: snap.position.y + 18 };
-    this.playerFacing = 'front';
-    this.dogFacing = 'right';
+    this.playerFacing = 'south';
+    this.dogFacing = 'east';
     this.lastCheckpointed = { ...snap.position };
     // Arriving inside an automatic transition region never fires it (edge-triggered).
     this.transitionsInside = automaticTransitionsAt(this.world, this.playerPos, PLAYER_FOOTPRINT);
@@ -191,13 +207,13 @@ export class FrontierScene extends Phaser.Scene {
   }
 
   private resolveCowgirlTexture(facing: Facing, state: GameState): { key: string; isArt: boolean } {
-    const artKey = `art.cowgirl-${facing}`;
+    const artKey = cowgirlAssetId(state.appearance?.outfit ?? 'rust', facing);
     if (this.textures.exists(artKey)) return { key: artKey, isArt: true };
     return { key: ensurePlayerTexture(this, state.appearance ?? { outfit: 'rust', hatBadge: 'star' }), isArt: false };
   }
 
   private resolveScoutTexture(facing: Facing): { key: string; isArt: boolean } {
-    const artKey = `art.scout-${facing}`;
+    const artKey = `art.scout-${SCOUT_VIEW[facing]}`;
     if (this.textures.exists(artKey)) return { key: artKey, isArt: true };
     return { key: 'dog-scout', isArt: false };
   }
@@ -241,10 +257,7 @@ export class FrontierScene extends Phaser.Scene {
    */
   preload(): void {
     const needed = new Set<string>([
-      'art.cowgirl-front',
-      'art.cowgirl-right',
-      'art.cowgirl-back',
-      'art.cowgirl-left',
+      ...COWGIRL_ASSET_IDS,
       'art.scout-front',
       'art.scout-right',
       'art.scout-back',
@@ -290,7 +303,7 @@ export class FrontierScene extends Phaser.Scene {
       .ellipse(this.dogPos.x + 2, this.dogPos.y + 1, 24, 7, 0x1c1712, 0.22)
       .setDepth(actorDepth(this.dogPos.y) - 1);
     this.playerShadow = this.add
-      .ellipse(this.playerPos.x + 2, this.playerPos.y + 1, 24, 8, 0x1c1712, 0.24)
+      .ellipse(this.playerPos.x + 2, this.playerPos.y + PLAYER_SOLE_OFFSET, 24, 8, SHADOW_COLOR, 0.3)
       .setDepth(actorDepth(this.playerPos.y) - 1);
 
     // Approved R3 Scout Brittany spaniel (72x56 @2x -> 36x28 world units)
@@ -302,24 +315,18 @@ export class FrontierScene extends Phaser.Scene {
       .setOrigin(0.5, scoutTex.isArt ? 0.92 : 0.7);
     if (scoutTex.isArt) this.dogSprite.setDisplaySize(SCOUT_DISPLAY.width, SCOUT_DISPLAY.height);
 
-    // Approved R2 Cowgirl protagonist (64x96 @2x -> 32x48 world units)
+    // GUG-040: R2 cowgirl in the chosen jacket (44x92 @2x -> 22x46 world units, soles on the v1.0 line)
     const playerTex = this.resolveCowgirlTexture(this.playerFacing, state);
     this.usingCowgirlArt = playerTex.isArt;
     this.playerSprite = this.add
       .image(this.playerPos.x, this.playerPos.y, playerTex.key)
       .setDepth(actorDepth(this.playerPos.y))
-      .setOrigin(0.5, playerTex.isArt ? 0.94 : 0.78);
+      .setOrigin(0.5, playerTex.isArt ? COWGIRL_ORIGIN.y : 0.78);
     if (playerTex.isArt) this.playerSprite.setDisplaySize(COWGIRL_DISPLAY.width, COWGIRL_DISPLAY.height);
-
-    // Subtle front-facing idle blink sliver aligned to R2 cowgirl eye line
-    this.playerBlink = this.add
-      .rectangle(this.playerPos.x, this.playerPos.y - 31, 6, 1.5, 0x3b2419, 0.78)
-      .setDepth(actorDepth(this.playerPos.y) + 0.05)
-      .setVisible(false);
 
     // Overview-only subtle character locator rings so Juno & Scout are easy to find without enlarging sprites (Review §11)
     this.overviewPlayerRing = this.add
-      .circle(this.playerPos.x, this.playerPos.y - 20, 26, 0xf4ead6, 0.12)
+      .circle(this.playerPos.x, this.playerPos.y + PLAYER_RING_OFFSET_Y, 26, 0xf4ead6, 0.12)
       .setStrokeStyle(2.5, 0xf4ead6, 0.92)
       .setDepth(PROMPT_DEPTH - 2)
       .setVisible(false);
@@ -512,7 +519,7 @@ export class FrontierScene extends Phaser.Scene {
     this.playerFacing = facingFromDelta(obj.x - anchor.x, obj.y - anchor.y, this.playerFacing);
     this.applyPlayerTexture(gameStore.getSnapshot());
     this.playerSprite.setPosition(this.playerPos.x, this.playerPos.y).setDepth(actorDepth(this.playerPos.y));
-    this.playerShadow.setPosition(this.playerPos.x + 2, this.playerPos.y + 1).setDepth(actorDepth(this.playerPos.y) - 1);
+    this.playerShadow.setPosition(this.playerPos.x + 2, this.playerPos.y + PLAYER_SOLE_OFFSET).setDepth(actorDepth(this.playerPos.y) - 1);
     this.dogPos = { x: anchor.x - 26, y: anchor.y + 14 };
     this.dogFacing = facingFromDelta(this.playerPos.x - this.dogPos.x, this.playerPos.y - this.dogPos.y, this.dogFacing);
     this.applyScoutTexture();
@@ -690,13 +697,19 @@ export class FrontierScene extends Phaser.Scene {
     this.keysDown.clear();
   }
 
+  private turnPlayer(facing: Facing): void {
+    if (facing === this.playerFacing) return;
+    this.playerFacing = facing;
+    this.applyPlayerTexture(gameStore.getSnapshot());
+  }
+
   private applyPlayerTexture(state: GameState): void {
     if (!this.playerSprite) return;
     const tex = this.resolveCowgirlTexture(this.playerFacing, state);
     this.usingCowgirlArt = tex.isArt;
     if (this.playerSprite.texture.key !== tex.key) {
       this.playerSprite.setTexture(tex.key);
-      this.playerSprite.setOrigin(0.5, tex.isArt ? 0.94 : 0.78);
+      this.playerSprite.setOrigin(0.5, tex.isArt ? COWGIRL_ORIGIN.y : 0.78);
       if (tex.isArt) this.playerSprite.setDisplaySize(COWGIRL_DISPLAY.width, COWGIRL_DISPLAY.height);
       else this.playerSprite.setScale(1, 1);
     }
@@ -827,7 +840,7 @@ export class FrontierScene extends Phaser.Scene {
     if (this.overviewPlayerRing && this.overviewDogRing) {
       this.overviewPlayerRing
         .setVisible(overviewOn)
-        .setPosition(this.playerPos.x, this.playerPos.y - 20)
+        .setPosition(this.playerPos.x, this.playerPos.y + PLAYER_RING_OFFSET_Y)
         .setScale(reducedMotion ? 1 : 0.96 + Math.sin(this.pulseTime * 0.9) * 0.08);
       this.overviewDogRing
         .setVisible(overviewOn)
@@ -852,11 +865,14 @@ export class FrontierScene extends Phaser.Scene {
 
     const prevPlayer = this.playerPos;
     let moved = false;
+    const manualInput = Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01;
 
-    if (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
+    if (manualInput) {
       // Manual input always wins and cancels automated travel.
       if (this.navController.active) this.handleNavigationEvents(this.navController.cancel('manual-input'));
       const len = Math.hypot(vx, vy);
+      // GUG-040: face the input direction, even when a collider stops the step.
+      this.turnPlayer(facingFor(vx, vy, this.playerFacing));
       const next = resolveMovement(this.playerPos, (vx / len) * PLAYER_SPEED * dt, (vy / len) * PLAYER_SPEED * dt, this.geometry);
       moved = next.x !== this.playerPos.x || next.y !== this.playerPos.y;
       this.playerPos = next;
@@ -875,22 +891,17 @@ export class FrontierScene extends Phaser.Scene {
       this.handleNavigationEvents(step.events);
     }
 
-    // Update R2 cowgirl 4-way facing + restrained walk/breathing/blink animation
-    const moveDx = this.playerPos.x - prevPlayer.x;
-    const moveDy = this.playerPos.y - prevPlayer.y;
-    if (moved) {
-      const nextFacing = facingFromDelta(moveDx, moveDy, this.playerFacing);
-      if (nextFacing !== this.playerFacing) {
-        this.playerFacing = nextFacing;
-        this.applyPlayerTexture(gameStore.getSnapshot());
-      }
+    // Route following faces the step taken (manual input turned above). Then restrained
+    // walk/breathing motion; frame animation is GUG-042.
+    if (moved && !manualInput) {
+      this.turnPlayer(facingFromDelta(this.playerPos.x - prevPlayer.x, this.playerPos.y - prevPlayer.y, this.playerFacing));
     }
 
+    // Art is exactly 2x (S-5), so it draws at half scale.
     const cowgirlBaseScale = this.usingCowgirlArt ? 0.5 : 1;
     let bobY = 0;
     let cowgirlScaleY = cowgirlBaseScale;
     let cowgirlRot = 0;
-    let blinking = false;
 
     if (!reducedMotion) {
       this.cowgirlIdleTime += dt;
@@ -899,10 +910,8 @@ export class FrontierScene extends Phaser.Scene {
         bobY = Math.abs(Math.sin(this.walkAnimTime)) * -2.2;
         cowgirlRot = Math.sin(this.walkAnimTime) * 0.032;
       } else {
-        // Gentle idle breathing + occasional subtle blink when facing front
+        // Gentle idle breathing
         cowgirlScaleY = cowgirlBaseScale * (1 + Math.sin(this.cowgirlIdleTime * 2.1) * 0.018);
-        const blinkCycle = this.cowgirlIdleTime % 4.6;
-        blinking = this.usingCowgirlArt && this.playerFacing === 'front' && blinkCycle > 4.44 && blinkCycle < 4.56;
       }
     }
 
@@ -911,12 +920,8 @@ export class FrontierScene extends Phaser.Scene {
       .setScale(cowgirlBaseScale, cowgirlScaleY)
       .setRotation(cowgirlRot)
       .setDepth(actorDepth(this.playerPos.y));
-    this.playerBlink
-      .setPosition(this.playerPos.x, this.playerPos.y + bobY - 31)
-      .setDepth(actorDepth(this.playerPos.y) + 0.05)
-      .setVisible(blinking);
     this.playerShadow
-      .setPosition(this.playerPos.x + 2, this.playerPos.y + 1)
+      .setPosition(this.playerPos.x + 2, this.playerPos.y + PLAYER_SOLE_OFFSET)
       .setDepth(actorDepth(this.playerPos.y) - 1);
 
     // Update R3 Scout 4-way facing + restrained trot/breathing/tail-wag idle life
