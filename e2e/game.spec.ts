@@ -171,7 +171,12 @@ async function playUpToDecision(page: Page, captureScreenshots = false) {
 
 test('Full Reconnect ending playthrough, reload persistence, zero external requests & listener stability (A01-A10, A13, A15-A17)', async ({
   page,
+  browserName,
 }) => {
+  // The longest test: a full playthrough plus 20 map changes. On CI WebKit it takes 1.3-1.5 min
+  // of the 2 min budget on a typical runner and over 2 min on a slower one (PR #124), with
+  // Firefox unchanged. Give WebKit 3x the time; the assertions are the same.
+  test.slow(browserName === 'webkit', 'full playthrough on CI WebKit runs close to the 2 min budget');
   const uncaughtErrors: string[] = [];
   const externalRequests: string[] = [];
 
@@ -241,7 +246,8 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
   expect(uncaughtErrors).toEqual([]);
 });
 
-test('Full Isolate ending playthrough & branch reload persistence (A09, A10)', async ({ page }) => {
+test('Full Isolate ending playthrough & branch reload persistence (A09, A10)', async ({ page, browserName }) => {
+  test.slow(browserName === 'webkit', 'full playthrough on CI WebKit runs close to the 2 min budget');
   await playUpToDecision(page, false);
 
   await page.getByTestId('decision-isolate-btn').click();
