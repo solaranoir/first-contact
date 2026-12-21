@@ -11,6 +11,8 @@ import type { AssetDefinition } from './assetRegistry.ts';
  * display size (S-5) and named per S-10 (`cowgirl-sage-west.png` → `art.cowgirl-sage-west`). The
  * player is drawn by the scene, not the world renderer: if a texture is missing, the scene keeps
  * the procedural v1.0 sprite (src/game/sprites.ts). The registry fallback below is only nominal.
+ *
+ * Approved in engine on 2026-12-20 (docs/design-bible/ASSET-APPROVAL.md, record A-1).
  */
 export const DIRECTIONS: readonly Direction[] = ['south', 'east', 'north', 'west'];
 
@@ -65,7 +67,7 @@ export const CHARACTER_ART_ASSETS: readonly AssetDefinition[] = OUTFITS.flatMap(
     fallbackAssetId: 'placeholder.blank',
     sourceSize: { width: COWGIRL_DISPLAY.width * 2, height: COWGIRL_DISPLAY.height * 2 },
     provenance,
-    status: 'in-engine-review',
+    status: 'approved',
     description: `Cowgirl, ${JACKET[outfit]}, ${VIEW[direction]} (R2).`,
   })),
 );
