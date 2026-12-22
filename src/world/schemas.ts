@@ -240,6 +240,21 @@ export const TerrainDefinitionSchema = z.object({
 });
 export type TerrainDefinition = z.infer<typeof TerrainDefinitionSchema>;
 
+/**
+ * How the camera presents a map (GUG-009). Presentation only: no rule reads it.
+ * - overview: the player may switch to the whole-map Overview (V).
+ * - explorationZoom: zoom while following the player.
+ * - inspection: the follow offset leans toward a nearby landmark, with the HUD-safe base offset.
+ * - backdrop: colour beyond the map edge; defaults to the terrain's cliff colour.
+ */
+export const CameraProfileSchema = z.object({
+  overview: z.boolean().default(false),
+  explorationZoom: z.number().positive().max(4).default(1),
+  inspection: z.boolean().default(false),
+  backdrop: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+});
+export type CameraProfile = z.infer<typeof CameraProfileSchema>;
+
 export const WorldMapDefinitionSchema = z.object({
   id: LocationSchema,
   name: z.string().min(1),
@@ -250,6 +265,7 @@ export const WorldMapDefinitionSchema = z.object({
   objects: z.array(WorldObjectDefinitionSchema),
   spawns: z.array(SpawnDefinitionSchema).min(1),
   transitions: z.array(TransitionDefinitionSchema).default([]),
+  camera: CameraProfileSchema.default({}),
 });
 export type WorldMapDefinition = z.infer<typeof WorldMapDefinitionSchema>;
 export type WorldMapInput = z.input<typeof WorldMapDefinitionSchema>;

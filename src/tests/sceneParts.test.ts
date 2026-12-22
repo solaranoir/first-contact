@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WORLD_MAPS, type MapInteractable } from '../content/index.ts';
+import { worldMapFor, type MapInteractable } from '../content/index.ts';
 import { gameStore } from '../domain/index.ts';
 import { createDefaultSettings } from '../persistence/settingsRepository.ts';
 import { PLAYER_FOOTPRINT, isPositionClear, resolveWorldGeometry, type WorldMapDefinition } from '../world/index.ts';
@@ -13,7 +13,7 @@ import { PLAYER_SPEED, PlayerMovement } from '../game/movement/playerMovement.ts
 
 /** GUG-006: the parts FrontierScene was split into, tested without Phaser. */
 
-const ranch = WORLD_MAPS.ranch;
+const ranch = worldMapFor('ranch');
 const geometry = resolveWorldGeometry(ranch);
 const spawn = ranch.spawns[0]!.position;
 const DEFAULT_SETTINGS = createDefaultSettings();
@@ -183,10 +183,10 @@ describe('camera rules', () => {
 
   it('reports Overview, ranch Inspection or Exploration', () => {
     const overview = { ...DEFAULT_SETTINGS, cameraView: 'overview' as const };
-    expect(cameraModeFor('ranch', overview, true)).toBe('overview');
-    expect(cameraModeFor('observatory', overview, false)).toBe('exploration');
-    expect(cameraModeFor('ranch', DEFAULT_SETTINGS, true)).toBe('inspection');
-    expect(cameraModeFor('canyon', DEFAULT_SETTINGS, true)).toBe('exploration');
+    expect(cameraModeFor(worldMapFor('ranch').camera, overview, true)).toBe('overview');
+    expect(cameraModeFor(worldMapFor('observatory').camera, overview, false)).toBe('exploration');
+    expect(cameraModeFor(worldMapFor('ranch').camera, DEFAULT_SETTINGS, true)).toBe('inspection');
+    expect(cameraModeFor(worldMapFor('canyon').camera, DEFAULT_SETTINGS, true)).toBe('exploration');
   });
 });
 

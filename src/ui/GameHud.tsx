@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MAPS, MISSION_STEP_MAP, type MapInteractable } from '../content/index.ts';
+import { MISSION_STEP_MAP, mapFor, type MapInteractable } from '../content/index.ts';
 import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
@@ -54,7 +54,7 @@ export const GameHud: React.FC<GameHudProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const map = MAPS[state.location];
+  const map = mapFor(state.location);
   const guide = MISSION_STEP_MAP[step];
   const interactKeyLabel = settings.keyBindings.interact.replace('Key', '');
   const showDpad =
@@ -90,7 +90,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         </section>
 
         <nav className="hud-tool-rack analog-surface" aria-label="Game menus">
-          {(state.location === 'ranch' || state.location === 'canyon') && onToggleCameraView && (
+          {map.definition.camera.overview && onToggleCameraView && (
             <button
               type="button"
               className="btn btn-secondary btn-sm hud-tool-btn"
@@ -236,7 +236,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             {controlsExpanded && (
               <div className="hud-controls-hint">
                 WASD / Arrows Move · Click Walk · {interactKeyLabel} Interact
-                {state.location === 'ranch' || state.location === 'canyon' ? ' · V View' : ''}
+                {map.definition.camera.overview ? ' · V View' : ''}
               </div>
             )}
           </div>

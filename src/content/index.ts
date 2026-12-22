@@ -1,4 +1,13 @@
-import { COLLECT_SOURCES, QUEST_REGISTRY, SURVEY_POST_IDS, validateQuestRegistry } from '../domain/index.ts';
+import {
+  COLLECT_SOURCES,
+  LOCATION_REGISTRY,
+  QUEST_REGISTRY,
+  SURVEY_POST_IDS,
+  isLocationId,
+  validateLocationAccess,
+  validateLocationRegistry,
+  validateQuestRegistry,
+} from '../domain/index.ts';
 import { formatDiagnostic, validateWorldMap, validateWorldSet } from '../world/index.ts';
 import {
   BadgeDefinitionSchema,
@@ -11,7 +20,7 @@ import {
 import { ASSET_REGISTRY, assetValidationView } from './assets/assetRegistry.ts';
 import { ITEMS } from './items.ts';
 import { BADGES, DISCOVERIES, MISSION_STEPS, SURVEY_POSTS, TERRITORIES } from './mission.ts';
-import { MAPS, WORLD_MAPS, WORLD_MAP_INPUTS } from './maps/index.ts';
+import { MAPS, WORLD_MAPS, WORLD_MAP_LIST, mapRegistryMismatches } from './maps/index.ts';
 
 export * from './schemas.ts';
 export * from './items.ts';
@@ -32,6 +41,28 @@ export function validateContentRegistry(): ContentValidationReport {
 
   // 0. Quest definitions (GUG-008)
   errors.push(...validateQuestRegistry(QUEST_REGISTRY));
+
+  // 0b. Location registry (GUG-009): structure, access rules, one map per location, and each
+  // map's name, bounds and default spawn agreeing with its location.
+  errors.push(...validateLocationRegistry(LOCATION_REGISTRY));
+  errors.push(...validateLocationAccess(LOCATION_REGISTRY, QUEST_REGISTRY));
+  errors.push(...mapRegistryMismatches());
+  for (const loc of LOCATION_REGISTRY) {
+    const map = WORLD_MAPS[loc.id];
+    if (!map) continue;
+    const g = loc.geometry;
+    if (map.name !== loc.name) errors.push(`map "${loc.id}": name "${map.name}" differs from its location's "${loc.name}"`);
+    if (map.bounds.width !== g.widthPx || map.bounds.height !== g.heightPx) {
+      errors.push(`map "${loc.id}": bounds ${map.bounds.width}×${map.bounds.height} differ from its location's ${g.widthPx}×${g.heightPx}`);
+    }
+    const spawn = map.spawns.find((sp) => sp.purpose === 'default')?.position;
+    if (!spawn || spawn.x !== g.spawn.x || spawn.y !== g.spawn.y) {
+      errors.push(`map "${loc.id}": default spawn differs from its location's spawn (${g.spawn.x}, ${g.spawn.y})`);
+    }
+  }
+  for (const source of Object.values(COLLECT_SOURCES)) {
+    if (!isLocationId(source.location)) errors.push(`Collect source ${source.id} names unknown location ${source.location}`);
+  }
 
   // 1. Validate items & unique IDs
   const itemIds = new Set<string>();
@@ -125,7 +156,7 @@ export function validateContentRegistry(): ContentValidationReport {
 
   // 7. Validate world maps: structure, geometry, anchors, spawns, transitions, assets (GUG-010)
   const assets = assetValidationView(ASSET_REGISTRY);
-  for (const input of Object.values(WORLD_MAP_INPUTS)) {
+  for (const input of WORLD_MAP_LIST) {
     const { diagnostics } = validateWorldMap(input, { assets, maps: WORLD_MAPS });
     errors.push(...diagnostics.map(formatDiagnostic));
   }

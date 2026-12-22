@@ -232,6 +232,7 @@ export function createWorldGeometryQueries(
   const cache = new Map<Location, { signature: string; geometry: WorldGeometry }>();
   const getGeometry = (mapId: Location): WorldGeometry => {
     const map = maps[mapId];
+    if (!map) throw new Error(`No world map for location "${mapId}"`);
     const state = getState();
     const signature = geometryStateSignature(map, state);
     const hit = cache.get(mapId);

@@ -1,7 +1,15 @@
 import { z } from 'zod';
+import { isLocationId } from './locations/registry.ts';
+import type { LocationId } from './locations/types.ts';
 
-export const LocationSchema = z.enum(['ranch', 'canyon', 'observatory']);
-export type Location = z.infer<typeof LocationSchema>;
+/**
+ * A registered location ID (GUG-009). Validated against LOCATION_REGISTRY rather than a fixed
+ * enum, so a new location is added in one place. Saves store the same string as before.
+ */
+export const LocationSchema = z
+  .string()
+  .refine(isLocationId, (id) => ({ message: `Unknown location "${String(id)}"` }));
+export type Location = LocationId;
 
 export const DecisionSchema = z.enum(['reconnect', 'isolate']);
 export type Decision = z.infer<typeof DecisionSchema>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LOCATION_GEOMETRY,
+  locationGeometry,
   clampPositionToLocation,
   createGameStore,
   createInitialState,
@@ -8,7 +8,7 @@ import {
   type Location,
   missionStep,
 } from '../domain/index.ts';
-import { WORLD_MAPS } from '../content/maps/index.ts';
+import { WORLD_MAPS, worldMapFor } from '../content/maps/index.ts';
 import {
   PLAYER_FOOTPRINT,
   WorldMapDefinitionSchema,
@@ -42,8 +42,8 @@ function envelope(state: GameState): string {
   return JSON.stringify({ version: CURRENT_SAVE_VERSION, savedAt: '2026-12-16T00:00:00.000Z', state });
 }
 
-const RANCH = WORLD_MAPS.ranch;
-const RANCH_SPAWN = LOCATION_GEOMETRY.ranch.spawn;
+const RANCH = worldMapFor('ranch');
+const RANCH_SPAWN = locationGeometry('ranch').spawn;
 const at = (location: Location, x: number, y: number): GameState => ({
   ...createInitialState(),
   location,
@@ -112,7 +112,7 @@ describe('GUG-002 validateRestoredPosition: footprint and bounds', () => {
     for (const p of [
       { x: -500, y: 99999 },
       { x: 5, y: 400 },
-      { x: 640, y: LOCATION_GEOMETRY.ranch.heightPx - 4 },
+      { x: 640, y: locationGeometry('ranch').heightPx - 4 },
     ]) {
       const r = validateRestoredPosition(RANCH, null, p);
       expect(r.status).toBe('recovered');
@@ -202,14 +202,14 @@ describe('GUG-002 shipped maps', () => {
 
   it('every default spawn is a valid restore position', () => {
     for (const id of locations) {
-      const r = validateRestoredPosition(WORLD_MAPS[id], createInitialState(), LOCATION_GEOMETRY[id].spawn);
-      expect(r, id).toEqual({ status: 'valid', position: LOCATION_GEOMETRY[id].spawn });
+      const r = validateRestoredPosition(worldMapFor(id), createInitialState(), locationGeometry(id).spawn);
+      expect(r, id).toEqual({ status: 'valid', position: locationGeometry(id).spawn });
     }
   });
 
   it('agrees with the movement geometry at every 8 px point', () => {
     for (const id of locations) {
-      const map = WORLD_MAPS[id];
+      const map = worldMapFor(id);
       const geo = resolveWorldGeometry(map, createInitialState());
       for (let y = 0; y <= map.bounds.height; y += 8) {
         for (let x = 0; x <= map.bounds.width; x += 8) {
@@ -223,7 +223,7 @@ describe('GUG-002 shipped maps', () => {
 
   it('the domain clamp never moves a valid restored position (store hydrate is a no-op for it)', () => {
     for (const id of locations) {
-      const map = WORLD_MAPS[id];
+      const map = worldMapFor(id);
       for (let y = 0; y <= map.bounds.height; y += 8) {
         for (let x = 0; x <= map.bounds.width; x += 8) {
           const r = validateRestoredPosition(map, createInitialState(), { x, y });
@@ -284,7 +284,7 @@ describe('GUG-002 save repository integration', () => {
     const res = createSaveRepository(storage).inspect();
     expect(res.status).toBe('recovered');
     if (res.status !== 'recovered') return;
-    expect(res.envelope.state.position).toEqual(LOCATION_GEOMETRY.observatory.spawn);
+    expect(res.envelope.state.position).toEqual(locationGeometry('observatory').spawn);
     expect(res.positionRecovery?.issue).toBe('outside-bounds');
   });
 
@@ -293,7 +293,7 @@ describe('GUG-002 save repository integration', () => {
     const res = repo.importJson(envelope(consistentAt('canyon', 0, 0)));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.envelope.state.position).toEqual(LOCATION_GEOMETRY.canyon.spawn);
+    expect(res.envelope.state.position).toEqual(locationGeometry('canyon').spawn);
     expect(res.positionRecovery?.location).toBe('canyon');
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WORLD_MAPS } from '../content/index.ts';
+import { WORLD_MAPS, worldMapFor } from '../content/index.ts';
 import {
   NavigationController,
   PLAYER_FOOTPRINT,
@@ -143,7 +143,7 @@ describe('GUG-001 pathfinding', () => {
   });
 
   it('marks a cell walkable exactly when manual movement could stand on its centre', () => {
-    const geo = resolveWorldGeometry(WORLD_MAPS.observatory);
+    const geo = resolveWorldGeometry(worldMapFor('observatory'));
     for (const cellSize of [8, 12]) {
       const grid = buildNavigationGrid(geo, PLAYER_FOOTPRINT, cellSize);
       for (let i = 0; i < grid.walkable.length; i++) {
@@ -392,7 +392,7 @@ describe('GUG-001 navigation on the First Contact maps', () => {
   }
 
   it('ranch: walks around the cabin from the yard to the strip behind it', () => {
-    const geo = resolveWorldGeometry(WORLD_MAPS.ranch);
+    const geo = resolveWorldGeometry(worldMapFor('ranch'));
     const origin = { x: 608, y: 544 };
     const destination = { x: 608, y: 100 };
     expect(isSegmentClear(geo, origin, destination, PLAYER_FOOTPRINT)).toBe(false);
@@ -405,7 +405,7 @@ describe('GUG-001 navigation on the First Contact maps', () => {
   });
 
   it('records typical path calculation time on the largest map (canyon)', () => {
-    const geo = resolveWorldGeometry(WORLD_MAPS.canyon);
+    const geo = resolveWorldGeometry(worldMapFor('canyon'));
     const service = nav();
     const t0 = performance.now();
     service.gridFor(geo);

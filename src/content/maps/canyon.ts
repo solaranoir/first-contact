@@ -5,10 +5,10 @@
 // B9 low-contrast dusty terracotta, sweeping irregular escarpments, soft-alpha sediment transitions,
 // a coherent Observatory Pass canyon passage, restored navigational trail hierarchy, 15%-enlarged
 // survey station anchors, carved dry-wash channels, and southern/SE foreground basin framing.
-import { LOCATION_GEOMETRY } from '../../domain/index.ts';
+import { locationGeometry } from '../../domain/index.ts';
 import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput, type WorldObjectInput } from '../../world/index.ts';
 
-const GEO = LOCATION_GEOMETRY.canyon;
+const GEO = locationGeometry('canyon');
 
 /** Shorthand for decorative Redshift Badlands dressing & geological formations (zero colliders). */
 function prop(
@@ -174,6 +174,8 @@ export const CANYON_MAP = {
   id: 'canyon',
   name: 'Redshift Badlands',
   regionLabel: 'Redshift Territory · Canyon Expedition',
+  // Muted terracotta beyond the Badlands rim.
+  camera: { overview: true, explorationZoom: 1, backdrop: '#BC7C5E' },
   ambientDescription:
     'Expansive low-contrast terracotta canyons framed by sweeping sandstone escarpments, where an informal Wayfarer clearing opens onto a clear compacted-sandstone expedition trail, a sheltered sandstone arch survey, an exposed ridge bearing post, a carved dry-wash canyon basin, a buried Meridian conduit, and the mountain-walled Observatory Pass.',
   // Bounds and default spawn are owned by the domain (single source of truth).
