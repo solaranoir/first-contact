@@ -37,7 +37,20 @@ const APPROVED_MIGRATIONS: Record<'ranch' | 'canyon' | 'observatory', { why: str
     { why: 'greenhouse hotspot', x: 200, y: 440, width: 160, height: 192 },
   ],
   canyon: [],
-  observatory: [],
+  observatory: [
+    // GUG-046, approved 2026-12-22 (issue #46): a telescope is added beside the moon window.
+    { why: 'telescope', x: 296, y: 160, width: 72, height: 40 },
+    // GUG-046, proposed for owner approval in the observatory art PR: the star chart table and
+    // relay rack now have art, so they get footprints instead of being walked through.
+    { why: 'star chart table', x: 632, y: 208, width: 112, height: 44 },
+    { why: 'relay rack', x: 760, y: 384, width: 80, height: 44 },
+    { why: 'battery bank', x: 88, y: 416, width: 96, height: 48 },
+    { why: 'power junction', x: 112, y: 488, width: 64, height: 40 },
+    { why: 'salvage crate (equipment cases)', x: 112, y: 328, width: 64, height: 40 },
+    { why: 'utility shelf', x: 80, y: 272, width: 96, height: 40 },
+    { why: 'workbench', x: 768, y: 272, width: 104, height: 40 },
+    { why: 'instrument trolley', x: 816, y: 496, width: 64, height: 36 },
+  ],
 };
 
 function migrated(loc: keyof typeof APPROVED_MIGRATIONS, x: number, y: number): boolean {

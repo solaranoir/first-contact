@@ -443,7 +443,14 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v4-fg-right': canyonV4FgRight,
   'art.canyon-v4-cliff-junction-b': canyonV4CliffJunctionB,
   ...cowgirlUrls(),
+  ...observatoryUrls(),
 };
+
+/** GUG-046: Redshift Observatory art, art.<file name>, e.g. art.obs-wall-north. */
+function observatoryUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/observatory/*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(Object.entries(files).map(([file, url]) => [`art.${file.split('/').pop()!.replace(/\.png$/, '')}`, url]));
+}
 
 /**
  * GUG-040: cowgirl sprites, art.<file name>, e.g. art.cowgirl-sage-west. Globbed because the set
