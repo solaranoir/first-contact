@@ -369,6 +369,13 @@ describe('render plan: depth, occlusion and artwork replacement', () => {
     expect(isPositionClear(resolveWorldGeometry(parse(mapInput([tower]))), { x: 200, y: 100 }, F)).toBe(true);
   });
 
+  it('draws a label at its visual centre, or moved by labelOffset (GUG-046)', () => {
+    const desk = { id: 'desk', label: 'Desk', position: { x: 200, y: 200 }, visuals: [{ assetId: 'placeholder.console-desk', displaySize: { width: 160, height: 80 } }] };
+    const labelAt = (o: WorldObjectInput) => buildRenderPlan(parse(mapInput([o])), []).find((i) => i.kind === 'label') as { at: { x: number; y: number } };
+    expect(labelAt(desk).at).toEqual({ x: 200, y: 160 });
+    expect(labelAt({ ...desk, labelOffset: { x: 0, y: -52 } }).at).toEqual({ x: 200, y: 108 });
+  });
+
   it('keeps ground decoration beneath actors', () => {
     const def = parse(mapInput([{ id: 'decal', position: { x: 200, y: 290 }, visuals: [{ assetId: 'placeholder.stone-block', displaySize: { width: 28, height: 24 }, layer: 'ground-detail' }] }]));
     const [decal] = buildRenderPlan(def, []);

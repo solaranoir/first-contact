@@ -172,9 +172,10 @@ export function buildRenderPlan(
     });
 
     if (obj.label) {
-      const at = firstRect
+      const centre = firstRect
         ? { x: firstRect.x + firstRect.width / 2, y: firstRect.y + firstRect.height / 2 }
         : { ...obj.position };
+      const at = { x: centre.x + (obj.labelOffset?.x ?? 0), y: centre.y + (obj.labelOffset?.y ?? 0) };
       const layer = firstVisual?.layer ?? obj.depth.layer;
       items.push({ kind: 'label', key: `${obj.id}#label`, objectId: obj.id, layer, depth: ownerDepth + 0.25, text: obj.label, at });
     }

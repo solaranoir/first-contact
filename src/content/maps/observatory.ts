@@ -79,6 +79,8 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-console',
       label: "Telemetry Console",
+      // Above the console, so the label never covers the screens that show the power state.
+      labelOffset: { x: 0, y: -52 },
       position: { x: 480, y: 288 },
       visuals: [
         { assetId: 'art.obs-console-dark', displaySize: { width: 160, height: 88 }, visibleWhen: { key: 'power-restored', equals: false } },

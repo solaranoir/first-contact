@@ -165,6 +165,8 @@ export const WorldObjectDefinitionSchema = z.object({
   id: kebabId,
   /** Optional in-world display label, drawn at the first visual's centre. Never baked into art. */
   label: z.string().min(1).optional(),
+  /** GUG-046: moves the label from the first visual's centre, e.g. off a console's screens. */
+  labelOffset: WorldPointSchema.optional(),
   position: WorldPointSchema,
   visuals: z.array(VisualDefinitionSchema).default([]),
   colliders: z.array(CollisionShapeSchema).default([]),
