@@ -1,9 +1,9 @@
 // GUG-010: generated from the v1.0 map definitions, then maintained by hand.
 // Object positions are ground-contact points; all offsets are relative to them.
-import { LOCATION_GEOMETRY } from '../../domain/index.ts';
+import { locationGeometry } from '../../domain/index.ts';
 import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput } from '../../world/index.ts';
 
-const GEO = LOCATION_GEOMETRY.observatory;
+const GEO = locationGeometry('observatory');
 
 export const OBSERVATORY_MAP = {
   id: 'observatory',

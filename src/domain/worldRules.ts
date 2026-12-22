@@ -1,6 +1,5 @@
 import type { Location, MissionStep, Position } from './schemas.ts';
-
-export const TILE_SIZE = 32;
+import { TILE_SIZE, locationGeometry } from './locations/registry.ts';
 
 export const MISSION_STEP_ORDER: readonly MissionStep[] = [
   'arrival',
@@ -29,44 +28,8 @@ export function advanceStep(current: MissionStep, target: MissionStep): MissionS
   return stepIndex(target) > stepIndex(current) ? target : current;
 }
 
-export interface LocationGeometry {
-  id: Location;
-  cols: number;
-  rows: number;
-  widthPx: number;
-  heightPx: number;
-  spawn: Position;
-}
-
-export const LOCATION_GEOMETRY: Record<Location, LocationGeometry> = {
-  ranch: {
-    id: 'ranch',
-    cols: 40,
-    rows: 30,
-    widthPx: 40 * TILE_SIZE,
-    heightPx: 30 * TILE_SIZE,
-    spawn: { x: 608, y: 544 },
-  },
-  canyon: {
-    id: 'canyon',
-    cols: 48,
-    rows: 32,
-    widthPx: 48 * TILE_SIZE,
-    heightPx: 32 * TILE_SIZE,
-    spawn: { x: 192, y: 512 },
-  },
-  observatory: {
-    id: 'observatory',
-    cols: 30,
-    rows: 24,
-    widthPx: 30 * TILE_SIZE,
-    heightPx: 24 * TILE_SIZE,
-    spawn: { x: 480, y: 640 },
-  },
-};
-
 export function clampPositionToLocation(location: Location, pos: Position): Position {
-  const geo = LOCATION_GEOMETRY[location];
+  const geo = locationGeometry(location);
   if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
     return { ...geo.spawn };
   }

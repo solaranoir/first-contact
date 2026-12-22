@@ -1,5 +1,5 @@
 import React from 'react';
-import { MAPS } from '../../content/index.ts';
+import { mapFor } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
 import type { LandmarkTravelMode } from '../../game/bridge.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
@@ -18,7 +18,7 @@ export const AreaDirectoryPanel: React.FC<AreaDirectoryPanelProps> = ({
   onSelectLandmark,
   onClose,
 }) => {
-  const map = MAPS[state.location];
+  const map = mapFor(state.location);
   const altMode: LandmarkTravelMode = travelMode === 'direct' ? 'guided' : 'direct';
 
   return (

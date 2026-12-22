@@ -2,9 +2,9 @@ import Phaser from 'phaser';
 import { COWGIRL_ASSET_IDS, COWGIRL_BOX } from '../content/assets/characterArt.ts';
 import {
   GEOMETRY_KIT_ASSETS,
-  WORLD_MAPS,
-  WORLD_MAP_INPUTS,
   applyGeometryKitPreview,
+  worldMapFor,
+  worldMapInputFor,
   type AssetDefinition,
   type MapInteractable,
 } from '../content/index.ts';
@@ -131,8 +131,8 @@ export class FrontierScene extends Phaser.Scene {
 
   /** Canonical world content, or, in development with ?worldPreview=geometry-kit, the replacement-art preview. */
   private loadWorld(location: Location): WorldMapDefinition {
-    if (!previewEnabled()) return WORLD_MAPS[location];
-    return WorldMapDefinitionSchema.parse(applyGeometryKitPreview(WORLD_MAP_INPUTS[location]));
+    if (!previewEnabled()) return worldMapFor(location);
+    return WorldMapDefinitionSchema.parse(applyGeometryKitPreview(worldMapInputFor(location)));
   }
 
   /**
@@ -306,7 +306,7 @@ export class FrontierScene extends Phaser.Scene {
         worldViewHeight: cam?.worldView.height ?? 0,
       },
       navigationPhase: this.routes.phase,
-      cameraMode: cameraModeFor(this.location, this.runtime.settings, !!this.interactions.nearby),
+      cameraMode: cameraModeFor(this.world.camera, this.runtime.settings, !!this.interactions.nearby),
       playerTexture: this.playerView.textureKey,
       dogTexture: this.scoutView.textureKey,
       frame: this.game.loop.frame,

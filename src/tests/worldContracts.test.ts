@@ -4,10 +4,10 @@ import {
   GEOMETRY_KIT_ASSETS,
   MAPS,
   PREVIEW_IRONWOOD,
-  WORLD_MAPS,
-  WORLD_MAP_INPUTS,
   applyGeometryKitPreview,
   assetValidationView,
+  worldMapFor,
+  worldMapInputFor,
 } from '../content/index.ts';
 import { createInitialState, type GameState } from '../domain/index.ts';
 import {
@@ -409,8 +409,8 @@ describe('render plan: depth, occlusion and artwork replacement', () => {
 // ---------- required demonstration ----------
 
 describe('artwork replacement demonstration (ranch workshop, geometry kit)', () => {
-  const original = WORLD_MAPS.ranch;
-  const preview = parse(applyGeometryKitPreview(WORLD_MAP_INPUTS.ranch));
+  const original = worldMapFor('ranch');
+  const preview = parse(applyGeometryKitPreview(worldMapInputFor('ranch')));
   const workshop = (def: WorldMapDefinition) => def.objects.find((o) => o.id === 'ranch-workshop')!;
 
   it('uses replacement art with different visual dimensions', () => {
@@ -436,7 +436,7 @@ describe('artwork replacement demonstration (ranch workshop, geometry kit)', () 
   });
 
   it('remains valid content (the preview is validated like any map)', () => {
-    expect(validate(applyGeometryKitPreview(WORLD_MAP_INPUTS.ranch)).diagnostics.map(formatDiagnostic)).toEqual([]);
+    expect(validate(applyGeometryKitPreview(worldMapInputFor('ranch'))).diagnostics.map(formatDiagnostic)).toEqual([]);
   });
 
   it('records provenance and a procedural fallback for every fixture image', () => {
@@ -481,7 +481,7 @@ describe('visibleWhen on visuals (GUG-037)', () => {
   });
 
   it('shows exactly one mast and one pennant on the ranch for every state', () => {
-    const plan = buildRenderPlan(WORLD_MAPS.ranch, []).filter((i) => i.kind === 'visual' && i.objectId === 'ranch-antenna');
+    const plan = buildRenderPlan(worldMapFor('ranch'), []).filter((i) => i.kind === 'visual' && i.objectId === 'ranch-antenna');
     for (const upgraded of [false, true]) {
       for (const pennant of ['rust', 'sage', 'gold'] as const) {
         const state = { ...createInitialState(), upgradeInstalled: upgraded, pennant };

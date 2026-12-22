@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { Location, Position } from '../../domain/index.ts';
 import type { GameSettings } from '../../persistence/settingsRepository.ts';
 import type { WorldMapDefinition } from '../../world/index.ts';
-import { EXPLORATION_ZOOM, RANCH_BASE_FOLLOW_OFFSET_Y, overviewAvailable, overviewZoom, ranchFollowOffset } from './cameraModes.ts';
+import { RANCH_BASE_FOLLOW_OFFSET_Y, overviewAvailable, overviewZoom, ranchFollowOffset } from './cameraModes.ts';
 
 export interface CameraDirectorHost {
   readonly location: Location;
@@ -34,15 +34,15 @@ export class CameraDirector {
   }
 
   get overviewActive(): boolean {
-    return overviewAvailable(this.host.location) && this.host.settings().cameraView === 'overview';
+    return overviewAvailable(this.host.world.camera) && this.host.settings().cameraView === 'overview';
   }
 
   /** Starts following the player, sets the backdrop colour and listens for resizes. */
   attach(followTarget: Phaser.GameObjects.GameObject): void {
     this.followTarget = followTarget;
-    // Warm outer desert sand outside the ranch perimeter and muted terracotta beyond the Badlands rim.
-    const { location, world } = this.host;
-    this.scene.cameras.main.setBackgroundColor(location === 'ranch' ? '#C7A579' : location === 'canyon' ? '#BC7C5E' : world.terrain.palette.cliff);
+    // The map's backdrop beyond its edge (sand at the ranch, terracotta past the Badlands rim), else its cliff colour.
+    const { world } = this.host;
+    this.scene.cameras.main.setBackgroundColor(world.camera.backdrop ?? world.terrain.palette.cliff);
     this.apply(true);
     this.scene.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.listening = true;
@@ -81,7 +81,7 @@ export class CameraDirector {
     } else {
       cam.setBounds(0, 0, worldW, worldH);
       if (this.followTarget) cam.startFollow(this.followTarget, true, 0.11, 0.11);
-      cam.setFollowOffset(0, this.host.location === 'ranch' ? RANCH_BASE_FOLLOW_OFFSET_Y : 0);
+      cam.setFollowOffset(0, this.host.world.camera.inspection ? RANCH_BASE_FOLLOW_OFFSET_Y : 0);
       if (instant || reducedMotion) cam.setZoom(this.targetZoom);
     }
   }
@@ -105,7 +105,7 @@ export class CameraDirector {
       } else {
         cam.setScroll(Phaser.Math.Linear(cam.scrollX, target.x, lerp), Phaser.Math.Linear(cam.scrollY, target.y, lerp));
       }
-    } else if (this.host.location === 'ranch') {
+    } else if (this.host.world.camera.inspection) {
       const target = ranchFollowOffset(player, nearby);
       const ox = Math.abs(cam.followOffset.x - target.x);
       const oy = Math.abs(cam.followOffset.y - target.y);
@@ -119,12 +119,12 @@ export class CameraDirector {
   }
 
   private desiredZoom(): number {
-    const location = this.host.location;
-    if (this.host.settings().cameraView === 'overview' && overviewAvailable(location)) {
+    const camera = this.host.world.camera;
+    if (this.host.settings().cameraView === 'overview' && overviewAvailable(camera)) {
       const cam = this.scene.cameras?.main;
       const { width, height } = this.host.world.bounds;
       return overviewZoom(cam?.width ?? 1280, cam?.height ?? 720, width, height);
     }
-    return EXPLORATION_ZOOM[location] ?? 1;
+    return camera.explorationZoom;
   }
 }

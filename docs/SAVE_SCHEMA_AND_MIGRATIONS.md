@@ -46,6 +46,9 @@
 - **One-way.** A v1.0 build sees a version 2 save as a newer version: it shows the "Newer Save Protected" notice and does not change it.
 - **Storage keys are unchanged.** `gug.save.v1` is a key name, not a schema version, so every build finds the same slot.
 
+### Location IDs (GUG-009)
+`location` is validated against the location registry (`src/domain/locations/registry.ts`) rather than a fixed enum. The stored value is the same string, so no version change or migration is needed. A save naming an unregistered location is rejected as invalid, exactly as an unknown enum value was. Removing or renaming a registered location would need a migration.
+
 ## Safety & Recovery Guarantees
 1. **Pre-Write Validation:** Every save passes `GameStateSchema` (Zod) and coordinate clamping (`clampPositionToLocation`) before serialization. Reads are validated more strictly (item 6).
 2. **Rolling Backup:** Before overwriting `gug.save.v1`, an existing valid primary save (current version, or an older one this build can upgrade) is copied to `gug.save.backup`.

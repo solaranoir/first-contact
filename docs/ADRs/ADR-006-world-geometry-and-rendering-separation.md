@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-15
 - **Issue:** GUG-010 (#10)
+- **Amended by:** ADR-013 (GUG-009): map definitions carry a presentation-only `camera` profile, and map IDs are validated against the location registry.
 - **Context:** In v1.0, one collider rectangle in `src/content/maps.ts` did four jobs: it blocked movement, it was drawn as the building, it positioned the in-world label, and it was hard-coded into `FrontierScene` drawing code. Replacing any building's artwork meant changing its collision. Upcoming work needs geometry it can trust independently of art: the illustrated art pass (GUG-035), pathfinding and accessible navigation (GUG-001), save-position restore (GUG-002) and companion navigation (GUG-011).
 
 ## Decision
