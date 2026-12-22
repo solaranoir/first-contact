@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { worldMapFor, type MapInteractable } from '../content/index.ts';
 import { gameStore } from '../domain/index.ts';
 import { createDefaultSettings } from '../persistence/settingsRepository.ts';
-import { PLAYER_FOOTPRINT, isPositionClear, resolveWorldGeometry, type WorldMapDefinition } from '../world/index.ts';
+import { resolveWorldGeometry, type WorldMapDefinition } from '../world/index.ts';
 import { NEUTRAL_POSE, stepCowgirlMotion, stepScoutMotion } from '../game/actors/characterMotion.ts';
 import { facingFromDelta } from '../game/actors/facing.ts';
 import { RANCH_BASE_FOLLOW_OFFSET_Y, cameraModeFor, overviewZoom, ranchFollowOffset } from '../game/camera/cameraModes.ts';
-import { companionAtStart, companionBesideAnchor, stepCompanion } from '../game/companion/scoutCompanion.ts';
+import { ScoutCompanion } from '../game/companion/scoutCompanion.ts';
 import { hasMovementInput, movementVector } from '../game/input/keyboardInput.ts';
 import { POINTER_SELECT_RADIUS, pointerSelection } from '../game/interaction/interactionRules.ts';
 import { PLAYER_SPEED, PlayerMovement } from '../game/movement/playerMovement.ts';
@@ -113,37 +113,31 @@ describe('player movement', () => {
 });
 
 describe('Scout companion', () => {
-  it('starts behind and left of the player, facing east', () => {
-    expect(companionAtStart({ x: 100, y: 100 })).toEqual({ position: { x: 72, y: 118 }, facing: 'east' });
+  it('starts behind and left of the player, facing east, where that spot is clear', () => {
+    expect(new ScoutCompanion(spawn, geometry).state).toEqual({ position: { x: spawn.x - 28, y: spawn.y + 18 }, facing: 'east' });
   });
 
-  it('stands beside a landmark anchor looking at the player', () => {
-    const s = companionBesideAnchor({ x: 200, y: 200 }, 'south');
-    expect(s.position).toEqual({ x: 174, y: 214 });
+  it('stands beside the player after landmark travel, looking at her', () => {
+    const scout = new ScoutCompanion(spawn, geometry);
+    const s = scout.placeBeside(spawn, geometry);
+    expect(s.position).toEqual({ x: spawn.x - 28, y: spawn.y + 18 });
     expect(s.facing).toBe('east');
   });
 
   it('faces where he trots, and looks at the player when standing', () => {
-    const start = companionAtStart(spawn);
-    const far = { x: spawn.x + 200, y: spawn.y + 18 };
-    const trot = stepCompanion(start, far, geometry, 0.05);
+    const scout = new ScoutCompanion(spawn, geometry);
+    const far = { x: spawn.x + 120, y: spawn.y };
+    const trot = scout.step(far, geometry, 0.05);
     expect(trot.moved).toBe(true);
     expect(trot.state.facing).toBe('east');
 
-    // At his resting offset he stays put; with the player more than 10 units away he looks at her.
-    const resting = { position: { x: spawn.x - 28, y: spawn.y + 18 }, facing: 'west' as const };
-    const still = stepCompanion(resting, spawn, geometry, 0.05);
+    // At heel he stays put; with the player more than 10 units away he looks at her.
+    const resting = new ScoutCompanion(spawn, geometry);
+    const still = resting.step(spawn, geometry, 0.05);
     expect(still.moved).toBe(false);
-    expect(still.state.position).toEqual(resting.position);
+    expect(still.mode).toBe('idle');
+    expect(still.state.position).toEqual({ x: spawn.x - 28, y: spawn.y + 18 });
     expect(still.state.facing).toBe('east');
-  });
-
-  it('catches up at once when very far away', () => {
-    const start = { position: { ...spawn }, facing: 'east' as const };
-    const player = { x: spawn.x + 400, y: spawn.y };
-    const desired = { x: player.x - 28, y: player.y + 18 };
-    const { state } = stepCompanion(start, player, geometry, 0.016);
-    expect(state.position).toEqual(isPositionClear(geometry, desired, PLAYER_FOOTPRINT) ? desired : player);
   });
 });
 

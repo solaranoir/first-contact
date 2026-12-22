@@ -9,12 +9,12 @@ import {
   validateContentRegistry,
 } from '../content/index.ts';
 import { createInitialState } from '../domain/index.ts';
+import { ScoutCompanion } from '../game/companion/scoutCompanion.ts';
 import {
   INTERACTION_RANGE_PX,
   findNearestInteractable,
   isPositionWalkable,
   resolveMovement,
-  stepCompanionFollow,
 } from '../game/collision.ts';
 
 describe('Content registry cross-reference validation', () => {
@@ -92,11 +92,14 @@ describe('Map collision, interaction range, and dog companion rules (A02, A06)',
     expect(findNearestInteractable({ x: 100, y: 100 + INTERACTION_RANGE_PX + 10 }, objs)).toBeNull();
   });
 
-  it('moves Scout toward player and safely teleports catch-up when far away without blocking', () => {
+  it('recovers Scout beside the player, on clear ground, when he is far away', () => {
     const map = mapFor('ranch');
     const playerPos = { x: 608, y: 544 };
-    const farDog = { x: 100, y: 100 };
-    const caughtUp = stepCompanionFollow(farDog, playerPos, map.geometry, 0.016);
-    expect(Math.hypot(caughtUp.x - playerPos.x, caughtUp.y - playerPos.y)).toBeLessThan(60);
+    const scout = new ScoutCompanion({ x: 608, y: 544 }, map.geometry);
+    scout.placeBeside({ x: 100, y: 100 }, map.geometry);
+    const res = scout.step(playerPos, map.geometry, 0.016);
+    expect(res.recovered).toBe('separated');
+    expect(Math.hypot(res.state.position.x - playerPos.x, res.state.position.y - playerPos.y)).toBeLessThan(60);
+    expect(isPositionWalkable(res.state.position.x, res.state.position.y, map.geometry)).toBe(true);
   });
 });

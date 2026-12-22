@@ -18,6 +18,8 @@ export type Diagnostics = {
   cameraMode?: string;
   playerTexture?: string;
   dogTexture?: string;
+  /** Scout's position and follow mode (GUG-011). */
+  scout?: { x: number; y: number; mode: string };
   frame: number;
 };
 

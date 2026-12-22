@@ -103,10 +103,24 @@ The target was under 16 ms per typical path, and these figures are roughly 25× 
   - The failure reasons add `search-limit` and `stalled`.
 - There is no observable `planning` phase, because planning is synchronous. The phases are `idle | following | arrived | cancelled | failed`.
 
+## Companion following (GUG-011)
+
+Scout's behaviour is in `src/game/companion/scoutFollower.ts` (Phaser-free) and `scoutCompanion.ts` (facing). He uses the player's 22×20 footprint and his own `NavigationService`, so the two grid caches never evict each other. Each frame he heads for his heel spot (28 px behind and left of the player, or the player herself when that spot is blocked), choosing the first of these that works:
+
+1. **Direct.** A straight, collision-checked line to the heel spot.
+2. **Trail.** The newest breadcrumb he can reach in a straight line. A breadcrumb is dropped wherever the player has walked 16 px, up to 80 of them, so the trail always goes the way she went. Older breadcrumbs behind the one he uses are discarded.
+3. **Route.** A planned path to the heel spot, used when the trail is broken (a gate closed, a landmark jump, a fresh map). Requests are throttled to one every 0.4 s and replanned when the heel spot drifts more than 48 px from the route's end.
+
+He walks at 138 px/s, or 205 px/s once more than 110 px behind. That is a little faster than the player's 190 px/s, so he catches up on foot. (v1.0 used 185 px/s and relocated him past 340 px.)
+
+**Recovery.** He is relocated when he has been unable to move for 2 s (nowhere to go, or blocked to under a third of his stride), when he is more than 520 px away, or when a collider becomes solid where he stands. The new spot is the first clear spot, heel side first, in a ring around the player that has a clear straight line to her, so never inside scenery or across a wall. If no ring spot qualifies, it is the nearest navigation cell she can reach in a straight line, then her own spot. In the scene he cross-fades across (220 ms); with Reduced Motion the move is instant. After landmark travel he is placed the same way, and his trail starts again.
+
+The diagnostics bridge reports `scout: { x, y, mode }`, and the GUG-004 traversal checks that he keeps up on every map and ends beside the player.
+
 ## Limitations and follow-ups
 
 - **Invalid saved positions.** GUG-002 now moves an unsafe restored position to a safe spawn when a save is loaded (see `docs/SAVE_SCHEMA_AND_MIGRATIONS.md`). Navigation still refuses to plan from an invalid position and does not relocate the player itself, so there is a single recovery policy.
-- **GUG-011 (companion).** The companion still uses the v1.0 follow behaviour. The service is ready for a companion footprint.
+- **GUG-011 (companion).** Done: Scout follows with breadcrumbs and this service. See [Companion following](#companion-following-gug-011).
 - **GUG-013 (input lifecycle).** Manual input cancels routes. Clearing virtual or touch input on lifecycle changes remains with GUG-013.
 - **Interaction transitions.** All current transitions are interaction-activated. Automatic transition regions are not avoided when planning, so a route through one would trigger it. No current map has one.
 - **Fixed footprint.** The grid assumes the fixed `PLAYER_FOOTPRINT`. Actors of different sizes need their own service, which costs one grid each.
@@ -119,7 +133,9 @@ The target was under 16 ms per typical path, and these figures are roughly 25× 
 | Keyboard only | Open the directory with **L**. Tab to **Walk there** or **Go directly** and activate with Enter. During guided travel, Tab to **Stop**, or press any movement key to cancel. |
 | Pointer | Click ground behind a building: the player walks around it. Click a building's centre: you see a "×" and a notice. Click an object: the player walks to it and the panel opens on arrival. |
 | Touch | Tap to move. A D-pad press cancels the route. |
-| Reduced motion | Settings → Reduced Motion. The destination star is static and the × doesn't fade. |
+| Reduced motion | Settings → Reduced Motion. The destination star is static and the × doesn't fade. Scout's relocation is instant instead of a cross-fade. |
+| Scout around obstacles | Walk round the ranch cabin or a canyon mesa and keep going. Scout follows your way round instead of pressing against the wall. |
+| Scout after landmark travel | Use the landmark directory's direct travel. Scout appears beside you on your side of any wall, looking at you, and follows from there. Stuck and separated recovery is unit-tested (`scoutNavigation.test.ts`). |
 | Rapid changes | Click repeatedly in different spots. Each click replaces the route, and nothing lags or queues. |
 | Map edges | Clicking near a wall walks to the nearest clear point. Clicking outside the map gives "No clear route…". |
 | Narrow passages | Observatory pillars and canyon mesa gaps are traversed. A gap narrower than the 22×20 footprint is refused (unit-tested). |
