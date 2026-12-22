@@ -35,6 +35,8 @@ export const OBSERVATORY_ART_ASSETS: readonly AssetDefinition[] = [
   art('obs-pillar-south', 'placeholder.structure', 256, 164, 'S5: buttressed support column from the structure atlas, 128 wide to match its footprint.'),
   art('obs-feeder-broken', 'placeholder.blank', 320, 72, 'I4: feeder cable channel, cut (before power is restored).'),
   art('obs-feeder-spliced', 'placeholder.blank', 320, 72, 'I4: feeder cable channel, spliced (after power is restored).'),
+  art('obs-exterior-dark', 'placeholder.structure', 384, 296, 'E1: the observatory seen from the Badlands, before power is restored. Origin at the base (0.5, 0.94). Not placed yet: placement belongs to GUG-048.'),
+  art('obs-exterior-lit', 'placeholder.structure', 384, 296, 'E1: the same, lit once power is restored; registered to obs-exterior-dark.'),
   art('obs-emergency-glow', 'placeholder.blank', 192, 70, 'Red emergency-light pool on the floor, dormant state only.'),
   art('obs-console-dark', 'placeholder.console-desk', 320, 176, 'I1: telemetry console, unpowered.'),
   art('obs-console-powered', 'placeholder.console-desk', 320, 176, 'I1: telemetry console, powered (amber displays).'),

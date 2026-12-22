@@ -27,7 +27,7 @@ First batch in engine for the owner's review, 2026-12-22. All assets are registe
 | I5 | Star chart | In engine | `obs-star-chart` | — |
 | I6 | Salvage crate | In engine | `obs-equipment-cases` | O5 transit cases. |
 | P1 | Storage crates | In engine | `obs-toolbox` | O5 open repair toolbox, replacing the crate placeholder. |
-| E1 | Exterior | Received, not placed | `obs-exterior-badlands` (reference) | A diorama on its own ground island; see the review in PR #131. Placing it is Badlands-map work (GUG-048). |
+| E1 | Exterior | Ready, not placed | `obs-exterior-dark`, `obs-exterior-lit` | The building alone, unlit and lit, registered on one canvas (origin 0.5, 0.94; 192 × 148 units). The unlit version still has a lit lamp over the door. Placing it on the Badlands map is GUG-048: the only space north of the pass gate is the north-east canyon wall. |
 | — | Telescope | In engine | `obs-telescope` | Owner-approved addition, aimed at the moon window. |
 | — | Furniture | In engine | `obs-utility-shelf`, `obs-workbench`, `obs-trolley` | O4, against the walls of the west and east bays. |
 | — | Small props | In engine | `obs-diagnostic-instrument`, `obs-cable-bundle` | The cable bundle shows only until power is restored. |
@@ -45,6 +45,8 @@ Recorded in `APPROVED_MIGRATIONS` in `src/tests/worldMigration.test.ts`:
 ## Not placed yet
 - **Cable coil:** the Shielded Feeder Cable item, for an inventory icon or pickup.
 - **Conduits and floor channel:** for I4 and T4.
+- **Relay rack, routed (green) state:** not used. It is a different drawing from the in-game fault rack (different frame, no A/B/C plates), so swapping between them would look like a different object. It matches the amber rack in the structure atlas instead.
+- **Square and long wall panels** (asset sheet 1): front faces, so neither works as a top-view side wall (S3) or a floor-edge strip (T6).
 - **Signal workstation:** decoration, waiting for an approved spot.
 - **O5 notebook and rolled star charts:** for the journal, not the room.
 

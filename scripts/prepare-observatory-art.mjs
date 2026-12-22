@@ -74,6 +74,9 @@ const ATLAS = {
   panelEnd: [452, 424, 300, 244],
   feederBroken: [376, 52, 576, 128],
   feederSpliced: [376, 252, 576, 128],
+  // obs-exterior-and-rack: the two exterior states, registered to each other (lit = unlit + 724, 2).
+  exteriorDark: [30, 428, 740, 568],
+  exteriorLit: [754, 430, 740, 568],
   emergencyGlow: [1024, 884, 308, 112],
 };
 
@@ -140,6 +143,9 @@ function jobs() {
     { out: 'obs-pillar-south', ...fit('obs-structure-atlas', ATLAS.pillarWide, [256, 164]) },
     { out: 'obs-feeder-broken', ...fit('obs-structure-atlas', ATLAS.feederBroken, [320, 72]) },
     { out: 'obs-feeder-spliced', ...fit('obs-structure-atlas', ATLAS.feederSpliced, [320, 72]) },
+    // E1: the observatory seen from the Badlands, unlit and lit, on one registered canvas.
+    { out: 'obs-exterior-dark', ...fit('obs-exterior-and-rack', ATLAS.exteriorDark, [384, 296]) },
+    { out: 'obs-exterior-lit', ...fit('obs-exterior-and-rack', ATLAS.exteriorLit, [384, 296]) },
     { out: 'obs-emergency-glow', ...fit('obs-structure-atlas', ATLAS.emergencyGlow, [192, 70]) },
     { out: 'obs-console-dark', ...fit('obs-console-dark', BOX.consoleDark, [320, 176]) },
     { out: 'obs-console-powered', ...fit('obs-console-powered', BOX.consolePowered, [320, 176]) },
