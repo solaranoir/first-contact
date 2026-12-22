@@ -7,9 +7,8 @@
 // canvas (installed for the e2e suite), halving in steps, so no image library is needed. Outputs
 // are committed; the build and CI never run this script.
 //
-// Some outputs are composed from several pieces (the north and south walls), or derived from a
-// piece because the dedicated asset has not been drawn yet (the side walls and the pillar plinths).
-// Those are marked "derived" in the asset manifest and are replaced when the art arrives.
+// Some outputs are composed from several pieces (the north, south and side walls), and the
+// battery's unlit state is derived from its lit one. The asset registry says which.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +65,18 @@ const BOX = {
  */
 const KEY = [240, 232, 228];
 
+/** obs-structure-atlas: the structural set answering design-brief requests O-R2 to O-R7. */
+const ATLAS = {
+  pillarNarrow: [800, 408, 276, 264],
+  pillarWide: [1100, 408, 396, 256],
+  lampModule: [472, 712, 512, 276],
+  // The long star panel's right-hand bays, from one steel post to its end.
+  panelEnd: [452, 424, 300, 244],
+  feederBroken: [376, 52, 576, 128],
+  feederSpliced: [376, 252, 576, 128],
+  emergencyGlow: [1024, 884, 308, 112],
+};
+
 /**
  * Each job: out (file name), size [w, h] in pixels, and parts drawn in order. A part is
  * { src, box, x, y, w, h, flipX } in output pixels; `tileY` repeats it down to the bottom edge.
@@ -74,8 +85,9 @@ const KEY = [240, 232, 228];
 function jobs() {
   const N = 192; // north wall height in pixels (96 units)
   const w = (box, h) => (box[2] / box[3]) * h;
-  // North wall, 960 × 96: corner, utility wall, wall station, moon window (centred), then the
-  // same mirrored. Neighbours overlap slightly at their steel posts; the window sits on top.
+  // North wall, 960 × 96: corner, utility wall, wall station, moon window (centred); east of the
+  // window, the atlas lamp module and the end of the long star panel, then the other corner.
+  // Neighbours overlap slightly at their steel posts; the window sits on top.
   const win = w(BOX.window, N);
   const winX = 960 - win / 2;
   const cw = w(BOX.cornerWest, N);
@@ -85,14 +97,15 @@ function jobs() {
   const stationWestX = winX + 12 - st;
   const stationEastX = winX + win - 12;
   const utilWestX = (cw + stationWestX - ut) / 2;
-  const utilEastX = (stationEastX + st + (1920 - ce) - ut) / 2;
+  const lamp = w(ATLAS.lampModule, N);
+  const panel = w(ATLAS.panelEnd, N);
   const north = [
     { src: 'obs-wall-corners-inside', box: BOX.cornerWest, x: 0, y: 0, w: cw, h: N },
     { src: 'obs-wall-corners-inside', box: BOX.cornerEast, x: 1920 - ce, y: 0, w: ce, h: N },
     { src: 'obs-wall-utility', box: BOX.utility, x: utilWestX, y: 0, w: ut, h: N },
-    { src: 'obs-wall-utility', box: BOX.utility, x: utilEastX, y: 0, w: ut, h: N, flipX: true },
+    { src: 'obs-structure-atlas', box: ATLAS.panelEnd, x: 1920 - ce + 6 - panel, y: 0, w: panel, h: N },
     { src: 'obs-wall-station', box: BOX.station, x: stationWestX, y: 0, w: st, h: N },
-    { src: 'obs-wall-station', box: BOX.station, x: stationEastX, y: 0, w: st, h: N, flipX: true },
+    { src: 'obs-structure-atlas', box: ATLAS.lampModule, x: stationEastX, y: 0, w: lamp, h: N },
     { src: 'obs-moon-window', box: BOX.window, x: winX, y: 0, w: win, h: N },
   ];
 
@@ -110,21 +123,6 @@ function jobs() {
     { src: 'obs-airlock-portal', box: BOX.airlock, x: lockX, y: 0, w: lock, h: S },
   ];
 
-  // Pillars: the column at its own proportions, standing on a plinth as wide as the collider.
-  const pillar = (footW) => {
-    const ph = 240;
-    const pw = w(BOX.pillar, ph);
-    const plinthH = 36;
-    const H = ph + plinthH - 8;
-    return {
-      size: [footW, H],
-      parts: [
-        { plinth: true, x: 0, y: H - plinthH, w: footW, h: plinthH },
-        { src: 'obs-pillar', box: BOX.pillar, x: (footW - pw) / 2, y: 0, w: pw, h: ph },
-      ],
-    };
-  };
-
   const fit = (src, box, size) => ({ size, parts: [{ src, box, x: 0, y: 0, w: size[0], h: size[1] }] });
 
   return [
@@ -135,10 +133,14 @@ function jobs() {
     { out: 'obs-walkway', size: [96, 512], wrapX: 40, parts: [{ src: 'obs-walkway-crosswalk', box: [490, 0, 274, 1254], x: 0, y: 0, w: 112, h: 512 }] },
     { out: 'obs-wall-north', size: [1920, N], parts: north },
     { out: 'obs-wall-south', size: [1920, S], parts: south },
-    // Side wall (derived): the utility wall's steel post, repeated down the wall.
+    // Side wall (derived): the utility wall's steel post, repeated down the wall. The atlas wall
+    // strip is a front face, not the top view a side wall needs, so it is not used here.
     { out: 'obs-wall-side', size: [160, 1216], parts: [{ src: 'obs-wall-utility', box: [80, 380, 136, 380], x: 0, y: 0, w: 160, h: 447, tileY: true }] },
-    { out: 'obs-pillar-north', ...pillar(192) },
-    { out: 'obs-pillar-south', ...pillar(256) },
+    { out: 'obs-pillar-north', ...fit('obs-structure-atlas', ATLAS.pillarNarrow, [192, 184]) },
+    { out: 'obs-pillar-south', ...fit('obs-structure-atlas', ATLAS.pillarWide, [256, 164]) },
+    { out: 'obs-feeder-broken', ...fit('obs-structure-atlas', ATLAS.feederBroken, [320, 72]) },
+    { out: 'obs-feeder-spliced', ...fit('obs-structure-atlas', ATLAS.feederSpliced, [320, 72]) },
+    { out: 'obs-emergency-glow', ...fit('obs-structure-atlas', ATLAS.emergencyGlow, [192, 70]) },
     { out: 'obs-console-dark', ...fit('obs-console-dark', BOX.consoleDark, [320, 176]) },
     { out: 'obs-console-powered', ...fit('obs-console-powered', BOX.consolePowered, [320, 176]) },
     { out: 'obs-telescope', ...fit('obs-telescope', BOX.telescope, [152, 148]) },
@@ -181,10 +183,10 @@ async function main() {
 
   for (const job of jobs()) {
     if (only && job.out !== only) continue;
-    const names = [...new Set(job.parts.filter((p) => p.src).map((p) => p.src)), ...(job.parts.some((p) => p.plinth) ? ['obs-pillar'] : [])];
+    const names = [...new Set(job.parts.map((p) => p.src))];
     const sources = Object.fromEntries(names.map((n) => [n, source(n)]));
     const dataUrl = await page.evaluate(
-      async ({ job, sources, opaqueFrom, pillarBox }) => {
+      async ({ job, sources, opaqueFrom }) => {
         const images = {};
         for (const [name, b64] of Object.entries(sources)) {
           const img = new Image();
@@ -243,22 +245,6 @@ async function main() {
         g.imageSmoothingQuality = 'high';
 
         for (const p of job.parts) {
-          if (p.plinth) {
-            // Plinth: the pillar's bottom step, end caps kept and the middle repeated to width.
-            const [px, , pw] = pillarBox;
-            const rows = [1440, 77];
-            const capW = 119;
-            const k = p.h / rows[1];
-            const cap = Math.round(capW * k);
-            const left = resample(images['obs-pillar'], [px, rows[0], capW, rows[1]], cap, p.h);
-            const right = resample(images['obs-pillar'], [px + pw - capW, rows[0], capW, rows[1]], cap, p.h);
-            const midSrcW = 180;
-            const mid = resample(images['obs-pillar'], [px + (pw - midSrcW) / 2, rows[0], midSrcW, rows[1]], Math.round(midSrcW * k), p.h);
-            for (let x = p.x + cap - 2; x < p.x + p.w - cap; x += mid.width - 2) g.drawImage(mid, Math.round(x), p.y);
-            g.drawImage(left, p.x, p.y);
-            g.drawImage(right, p.x + p.w - cap, p.y);
-            continue;
-          }
           const piece = resample(images[p.src], p.box, p.w, p.h, p.key);
           const ys = p.tileY ? Array.from({ length: Math.ceil((H - p.y) / (piece.height - 2)) }, (_, i) => p.y + i * (piece.height - 2)) : [p.y];
           for (const y of ys) {
@@ -310,7 +296,7 @@ async function main() {
         g.putImageData(data, 0, 0);
         return out.toDataURL('image/png');
       },
-      { job, sources, opaqueFrom: OPAQUE_FROM, pillarBox: BOX.pillar },
+      { job, sources, opaqueFrom: OPAQUE_FROM },
     );
     const file = path.join(OUT, `${job.out}.png`);
     fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));

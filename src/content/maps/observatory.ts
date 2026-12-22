@@ -103,7 +103,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-nw',
       position: { x: 160, y: 224 },
       visuals: [
-        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 134 } },
+        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 92 } },
       ],
       colliders: [{ id: 'obs-pillar-nw', kind: 'rectangle', offset: { x: -48, y: -96 }, width: 96, height: 96 }],
     },
@@ -111,7 +111,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-ne',
       position: { x: 800, y: 224 },
       visuals: [
-        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 134 } },
+        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 92 } },
       ],
       colliders: [{ id: 'obs-pillar-ne', kind: 'rectangle', offset: { x: -48, y: -96 }, width: 96, height: 96 }],
     },
@@ -119,7 +119,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-sw',
       position: { x: 176, y: 672 },
       visuals: [
-        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 134 } },
+        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 82 } },
       ],
       colliders: [{ id: 'obs-pillar-sw', kind: 'rectangle', offset: { x: -64, y: -80 }, width: 128, height: 80 }],
     },
@@ -127,7 +127,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-se',
       position: { x: 784, y: 672 },
       visuals: [
-        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 134 } },
+        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 82 } },
       ],
       colliders: [{ id: 'obs-pillar-se', kind: 'rectangle', offset: { x: -64, y: -80 }, width: 128, height: 80 }],
     },
@@ -293,6 +293,16 @@ export const OBSERVATORY_MAP = {
       ['obs-floor-hatch', 640, 616, 'art.obs-floor-hatch', 72, 36, 1],
       ['obs-window-light', 480, 150, 'art.obs-window-light', 144, 64, 0.55],
     ]),
+    // Dormant: the feeder channel cut open, and red glow under the emergency lights.
+    ...decals(
+      [
+        ['obs-feeder-run', 250, 548, 'art.obs-feeder-broken', 160, 36, 1],
+        ['obs-emergency-glow-west', 132, 444, 'art.obs-emergency-glow', 96, 35, 0.8],
+        ['obs-emergency-glow-east', 828, 444, 'art.obs-emergency-glow', 96, 35, 0.8, true],
+      ],
+      { key: 'power-restored', equals: false },
+    ),
+    ...decals([['obs-feeder-run-spliced', 250, 548, 'art.obs-feeder-spliced', 160, 36, 1]], { key: 'power-restored', equals: true }),
     ...decals(
       [
         ['obs-lamp-pool-1', 122, 130, 'art.obs-light-pool-medium', 88, 41, 0.5],

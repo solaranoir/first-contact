@@ -97,6 +97,8 @@ The observatory should be seen before it is entered.
 
 ## 8. Still to request
 
+**Received after this brief was first written** (structure atlas and exterior): the I4 straight channel pieces in both states (O-R2, in engine), the S4 and S5 pillars at their footprint sizes (O-R4, in engine), east wall modules (O-R6, in engine), the red emergency glow (O-R7, in engine), and the exterior (O-R8, under review). The atlas wall strip is a front face, so O-R3 is still open.
+
 Each item below is ready to paste after the style block. Every request needs real transparency (S-10): no cream or white matte, no coloured fringe, one object per file, and paired states on identical canvases.
 
 **Needed for the room's states and layout**
