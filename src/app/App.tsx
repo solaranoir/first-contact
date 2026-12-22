@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { DialoguePayload, MapInteractable } from '../content/index.ts';
 import { gameStore, type Location } from '../domain/index.ts';
 import { saveRepository, type SaveLoadResult } from '../persistence/saveRepository.ts';
@@ -11,6 +12,7 @@ import { ModalLayer } from './modals/ModalLayer.tsx';
 import { routeInteraction } from './modals/interactionRouter.ts';
 import { useModalController } from './modals/useModalController.ts';
 import { createSavePersistence, type NewGameOptions } from './persistence/savePersistence.ts';
+import { useSaveLifecycle } from './persistence/useSaveLifecycle.ts';
 import { dispatchWithFeedback } from './session/commands.ts';
 import { useDomainFeedback } from './session/useDomainFeedback.ts';
 import { useGameSession } from './session/useGameSession.ts';
@@ -33,6 +35,7 @@ export const App: React.FC = () => {
   const persistence = useMemo(() => createSavePersistence(saveRepository, gameStore), []);
   const [saveStatus, setSaveStatus] = useState<SaveLoadResult>(() => persistence.inspect());
   const [titleSettingsOpen, setTitleSettingsOpen] = useState(false);
+  const saveConflict = useSyncExternalStore(persistence.subscribeConflict, persistence.getConflict);
 
   const { notice, showNotice, dismissNotice, showNavigationNotice } = useNotices();
   const { settings, updateSettings, toggleCameraView } = useSettingsController(bridgeRef);
@@ -59,6 +62,12 @@ export const App: React.FC = () => {
 
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
   useDomainFeedback(persistence, showNotice, openEnding);
+  useSaveLifecycle(persistence, bridgeRef, session.screen === 'playing');
+
+  // GUG-012: ask as soon as another tab's save is detected; the open panel pauses the world.
+  useEffect(() => {
+    if (saveConflict.conflict && session.screen === 'playing') openModal({ type: 'save-conflict' });
+  }, [saveConflict, session.screen, openModal]);
 
   const handleWorldInteract = (interactable: MapInteractable) => {
     soundAdapter.play('uiClick');
@@ -73,6 +82,19 @@ export const App: React.FC = () => {
     setSaveStatus(outcome.status);
     if (outcome.warning) showNotice('warning', outcome.warning);
     if (outcome.started) session.setScreen('playing');
+  };
+
+  /** Conflict choice: tear the world down first, so its exit checkpoint can't land on the loaded save. */
+  const handleLoadLatestSave = () => {
+    closeModal();
+    flushSync(() => session.setScreen('title'));
+    handleContinue();
+  };
+
+  const handleKeepThisTab = () => {
+    const res = persistence.keepThisTabsProgress();
+    showNotice(res.ok ? 'info' : 'warning', res.text);
+    if (res.ok) closeModal();
   };
 
   const handleStartNewGame = (options: NewGameOptions) => {
@@ -167,6 +189,9 @@ export const App: React.FC = () => {
             onUpdateSettings={updateSettings}
             onSelectLandmark={handleSelectLandmark}
             onReturnToTitle={handleReturnToTitle}
+            autosavePaused={saveConflict.conflict}
+            onLoadLatestSave={handleLoadLatestSave}
+            onKeepThisTab={handleKeepThisTab}
           />
         </main>
       )}

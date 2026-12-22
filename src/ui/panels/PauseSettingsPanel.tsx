@@ -9,6 +9,9 @@ interface PauseSettingsPanelProps {
   settings: GameSettings;
   onUpdateSettings: (next: GameSettings) => void;
   onManualSave?: () => { ok: boolean; text: string };
+  /** GUG-012: another tab saved over this session's save, so autosave is paused. */
+  autosavePaused?: boolean;
+  onResolveSaveConflict?: () => void;
   onExportSave?: () => string;
   onImportSave?: (raw: string) => { ok: boolean; text: string };
   onUpdateNames?: (playerName: string, dogName: string) => void;
@@ -30,6 +33,8 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
   settings,
   onUpdateSettings,
   onManualSave,
+  autosavePaused = false,
+  onResolveSaveConflict,
   onExportSave,
   onImportSave,
   onUpdateNames,
@@ -120,6 +125,16 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
           <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
             Frontier Log &amp; Saves
           </h3>
+          {autosavePaused && (
+            <div className="feedback-note error" role="alert" data-testid="autosave-paused-note">
+              <strong>Autosave paused:</strong> this expedition was saved in another tab or window.{' '}
+              {onResolveSaveConflict && (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={onResolveSaveConflict}>
+                  Choose Which Progress to Keep
+                </button>
+              )}
+            </div>
+          )}
           <div className="step-controls-row">
             <button type="button" className="btn btn-solar btn-sm" onClick={handleSaveNow} data-testid="manual-save-btn">
               Save Progress Now

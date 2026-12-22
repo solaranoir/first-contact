@@ -18,6 +18,7 @@ import { InventoryPanel } from '../../ui/panels/InventoryPanel.tsx';
 import { PauseSettingsPanel } from '../../ui/panels/PauseSettingsPanel.tsx';
 import { EndingPanel } from '../../ui/panels/EndingPanel.tsx';
 import { AreaDirectoryPanel } from '../../ui/panels/AreaDirectoryPanel.tsx';
+import { SaveConflictPanel } from '../../ui/panels/SaveConflictPanel.tsx';
 import type { SavePersistence } from '../persistence/savePersistence.ts';
 import { dispatchForPanel, dispatchWithFeedback } from '../session/commands.ts';
 import type { ActiveModal, OpenModal } from './activeModal.ts';
@@ -33,6 +34,10 @@ interface ModalLayerProps {
   onUpdateSettings: (next: GameSettings) => void;
   onSelectLandmark: (id: string, mode: LandmarkTravelMode) => void;
   onReturnToTitle: () => void;
+  /** GUG-012 conflict choices. */
+  autosavePaused: boolean;
+  onLoadLatestSave: () => void;
+  onKeepThisTab: () => void;
 }
 
 /** Renders the one open in-game panel and wires its actions to commands. */
@@ -47,6 +52,9 @@ export const ModalLayer: React.FC<ModalLayerProps> = ({
   onUpdateSettings,
   onSelectLandmark,
   onReturnToTitle,
+  autosavePaused,
+  onLoadLatestSave,
+  onKeepThisTab,
 }) => {
   switch (modal?.type) {
     case undefined:
@@ -148,6 +156,8 @@ export const ModalLayer: React.FC<ModalLayerProps> = ({
           settings={settings}
           onUpdateSettings={onUpdateSettings}
           onManualSave={persistence.manualSave}
+          autosavePaused={autosavePaused}
+          onResolveSaveConflict={() => openModal({ type: 'save-conflict' })}
           onExportSave={persistence.exportSave}
           onImportSave={persistence.importSave}
           onUpdateNames={(playerName, dogName) => {
@@ -157,6 +167,8 @@ export const ModalLayer: React.FC<ModalLayerProps> = ({
           onClose={closeModal}
         />
       );
+    case 'save-conflict':
+      return <SaveConflictPanel onLoadLatest={onLoadLatestSave} onKeepThisTab={onKeepThisTab} onClose={closeModal} />;
     case 'ending':
       return <EndingPanel state={state} onContinueExploring={closeModal} onReturnToTitle={onReturnToTitle} />;
   }

@@ -81,6 +81,9 @@ export function mountFrontierGame(
     cancelNavigation() {
       getScene()?.cancelNavigation();
     },
+    commitCheckpoint() {
+      getScene()?.commitCheckpoint();
+    },
     destroy() {
       const scene = getScene();
       scene?.commitCheckpoint();

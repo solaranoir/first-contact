@@ -16,6 +16,8 @@ export type ActiveModal =
   | { type: 'inventory' }
   | { type: 'directory' }
   | { type: 'pause' }
+  /** GUG-012: another tab or window saved over this session's save. */
+  | { type: 'save-conflict' }
   | { type: 'ending' };
 
 export type OpenModal = Exclude<ActiveModal, null>;

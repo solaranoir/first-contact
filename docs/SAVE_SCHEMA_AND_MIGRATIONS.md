@@ -104,6 +104,16 @@ Validation uses the rounded whole-pixel position, because that is the point the 
 
 **What is not changed.** Reading never rewrites storage on its own. The write path still clamps with `clampPositionToLocation` as before. For every valid restored position on the shipped maps, that clamp is a no-op, and a test checks this.
 
+## Session Exit and Multiple Tabs (GUG-012)
+See ADR-014. The storage format is unchanged.
+
+- **Write guard.** Each session remembers the exact primary-slot text it loaded or last wrote. Autosave and manual save write only if the slot still holds that text (`save(state, { expectedPrimary })`). Otherwise the write is refused with `conflict: true`, and the slot and backup are not touched.
+- **Detection.** A refused write, a `storage` event for `gug.save.v1` from another tab, or returning to a tab whose slot has changed all put the session into a conflict: autosave pauses and the "Saved in another tab" panel opens.
+- **Choices.** *Load Newer Save* continues from the slot (the world is unmounted first). *Keep This Tab's Progress* overwrites it. *Decide later* keeps playing unsaved; Pause shows "Autosave paused" with a button to choose. New Game and Import also overwrite and clear the conflict.
+- **Session exit.** Hiding the tab or closing the page checkpoints the player's position at once, unless the slot has already changed.
+
+**Manual check.** Start a game, then open the game in a second tab and Continue. Walk in the first tab and press Esc. The second tab shows "Saved in another tab". Choose *Keep This Tab's Progress*, and the first tab now shows the panel. Choose *Load Newer Save* there, and the player appears where the second tab left them.
+
 ## Future Migrations (v2 → v3+)
 When incrementing `CURRENT_SAVE_VERSION`:
 1. Keep each older envelope schema (`SaveEnvelopeV1Schema` and the current one) and add the new one.
