@@ -1,0 +1,83 @@
+import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
+import type { MapInteractable } from '../../content/index.ts';
+import { gameStore, type Location } from '../../domain/index.ts';
+import { mountFrontierGame } from '../../game/createGame.ts';
+import type { GameBridge, NavigationUpdate } from '../../game/bridge.ts';
+import type { GameSettings } from '../../persistence/settingsRepository.ts';
+
+export type Screen = 'title' | 'playing';
+
+declare global {
+  interface Window {
+    __GUG_DIAGNOSTICS__?: () => ReturnType<GameBridge['getDiagnostics']> & {
+      storeListeners: { stateListeners: number; eventListeners: number };
+      location: Location;
+      step: string;
+    };
+  }
+}
+
+interface SessionCallbacks {
+  onInteract: (interactable: MapInteractable) => void;
+  onAutomaticTransition: (destination: Location) => void;
+  onNavigationNotice: (message: string) => void;
+}
+
+/**
+ * Session controller: which screen is showing, and the Phaser world's lifetime.
+ * The world mounts when play starts and is destroyed on return to title; settings
+ * changes reach it through the bridge, never by remounting.
+ */
+export function useGameSession(
+  hostRef: RefObject<HTMLDivElement | null>,
+  bridgeRef: MutableRefObject<GameBridge | null>,
+  settings: GameSettings,
+  callbacks: SessionCallbacks,
+) {
+  const [screen, setScreen] = useState<Screen>('title');
+  const [nearby, setNearby] = useState<MapInteractable | null>(null);
+  const [guidedTravel, setGuidedTravel] = useState<{ targetName: string | null } | null>(null);
+
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const callbacksRef = useRef(callbacks);
+  callbacksRef.current = callbacks;
+
+  useEffect(() => {
+    if (screen !== 'playing' || !hostRef.current) return;
+
+    const bridge = mountFrontierGame(hostRef.current, settingsRef.current, {
+      onInteract: (interactable) => callbacksRef.current.onInteract(interactable),
+      onNearbyChange: setNearby,
+      onNavigation: (update: NavigationUpdate) => {
+        if (update.type === 'status') {
+          setGuidedTravel(update.active && update.guided ? { targetName: update.targetName } : null);
+        } else {
+          callbacksRef.current.onNavigationNotice(update.message);
+        }
+      },
+      onAutomaticTransition: (destination) => callbacksRef.current.onAutomaticTransition(destination),
+    });
+    bridgeRef.current = bridge;
+
+    window.__GUG_DIAGNOSTICS__ = () => {
+      const snap = gameStore.getSnapshot();
+      return {
+        ...bridge.getDiagnostics(),
+        storeListeners: gameStore.getListenerCounts(),
+        location: snap.location,
+        step: snap.step,
+      };
+    };
+
+    return () => {
+      delete window.__GUG_DIAGNOSTICS__;
+      bridge.destroy();
+      bridgeRef.current = null;
+      setNearby(null);
+      setGuidedTravel(null);
+    };
+  }, [screen, hostRef, bridgeRef]);
+
+  return { screen, setScreen, nearby, guidedTravel };
+}
