@@ -7,7 +7,7 @@ import { NEUTRAL_POSE, stepCowgirlMotion, stepScoutMotion } from '../game/actors
 import { facingFromDelta } from '../game/actors/facing.ts';
 import { RANCH_BASE_FOLLOW_OFFSET_Y, cameraModeFor, overviewZoom, ranchFollowOffset } from '../game/camera/cameraModes.ts';
 import { ScoutCompanion } from '../game/companion/scoutCompanion.ts';
-import { hasMovementInput, movementVector } from '../game/input/keyboardInput.ts';
+import { KeyboardInput, NO_MOVEMENT, hasMovementInput, movementVector } from '../game/input/keyboardInput.ts';
 import { POINTER_SELECT_RADIUS, pointerSelection } from '../game/interaction/interactionRules.ts';
 import { PLAYER_SPEED, PlayerMovement } from '../game/movement/playerMovement.ts';
 
@@ -33,6 +33,82 @@ describe('keyboard input', () => {
   it('ignores stick drift', () => {
     expect(hasMovementInput({ x: 0.005, y: -0.01 })).toBe(false);
     expect(hasMovementInput({ x: 0.02, y: 0 })).toBe(true);
+  });
+});
+
+describe('held input reset (GUG-013)', () => {
+  const setup = (paused = false) => {
+    const state = { paused };
+    const lost = vi.fn();
+    const interact = vi.fn();
+    const input = new KeyboardInput({
+      isPaused: () => state.paused,
+      interactCode: () => bindings.interact,
+      onInteract: interact,
+      onToggleOverlay: () => {},
+      onHeldInputLost: lost,
+    });
+    input.attach();
+    const press = (code: string, repeat = false) => window.dispatchEvent(new KeyboardEvent('keydown', { code, repeat }));
+    const held = () => input.vector(bindings, NO_MOVEMENT);
+    return { state, lost, interact, input, press, held };
+  };
+  const right = { x: 1, y: 0 };
+
+  it('drops held keys and reports the loss on window blur', () => {
+    const { input, lost, press, held } = setup();
+    press(bindings.moveRight);
+    expect(held()).toEqual(right);
+    window.dispatchEvent(new Event('blur'));
+    expect(held()).toEqual(NO_MOVEMENT);
+    expect(lost).toHaveBeenCalledTimes(1);
+    input.detach();
+  });
+
+  it('drops held keys when the page is hidden, not when it becomes visible', () => {
+    const { input, lost, press, held } = setup();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    press(bindings.moveRight);
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(held()).toEqual(right);
+    visibility.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(held()).toEqual(NO_MOVEMENT);
+    expect(lost).toHaveBeenCalledTimes(1);
+    input.detach();
+  });
+
+  it('needs a fresh press after a reset: auto-repeat of a key held through it is ignored', () => {
+    const { input, press, held } = setup();
+    press(bindings.moveRight);
+    input.clear(); // pause, resume or scene change
+    press(bindings.moveRight, true);
+    expect(held()).toEqual(NO_MOVEMENT);
+    press(bindings.moveRight); // released and pressed again
+    expect(held()).toEqual(right);
+    press(bindings.moveRight, true); // repeats of a key that is held are harmless
+    expect(held()).toEqual(right);
+    input.detach();
+  });
+
+  it('ignores key presses while paused, so none are waiting on resume', () => {
+    const { state, input, interact, press, held } = setup(true);
+    press(bindings.moveRight);
+    press(bindings.interact);
+    state.paused = false;
+    expect(held()).toEqual(NO_MOVEMENT);
+    expect(interact).not.toHaveBeenCalled();
+    input.detach();
+  });
+
+  it('stops listening once detached', () => {
+    const { input, lost, press, held } = setup();
+    input.detach();
+    press(bindings.moveRight);
+    window.dispatchEvent(new Event('blur'));
+    expect(held()).toEqual(NO_MOVEMENT);
+    expect(lost).not.toHaveBeenCalled();
   });
 });
 

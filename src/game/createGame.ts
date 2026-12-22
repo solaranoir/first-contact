@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { GameBridge, GameBridgeCallbacks, VirtualInputVector } from './bridge.ts';
 import { FrontierScene, type FrontierSceneRuntime } from './FrontierScene.ts';
+import { NO_MOVEMENT } from './input/keyboardInput.ts';
 
 export function mountFrontierGame(
   parent: HTMLElement,
@@ -59,14 +60,16 @@ export function mountFrontierGame(
   return {
     setPaused(paused: boolean) {
       runtime.paused = paused;
-      if (paused) {
-        const scene = getScene();
-        scene?.clearKeys();
-        scene?.commitCheckpoint();
-      }
+      // GUG-013: drop held input on pause and again on resume, so nothing pressed before or
+      // during the pause moves the player afterwards without a fresh press.
+      runtime.virtualInput = NO_MOVEMENT;
+      const scene = getScene();
+      scene?.clearKeys();
+      if (paused) scene?.commitCheckpoint();
     },
     setVirtualInput(vec: VirtualInputVector) {
-      runtime.virtualInput = vec;
+      // On-screen stick presses while paused are ignored, not stored for the resume.
+      runtime.virtualInput = runtime.paused ? NO_MOVEMENT : vec;
     },
     updateSettings(settings: GameSettings) {
       runtime.settings = settings;

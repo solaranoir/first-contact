@@ -27,7 +27,7 @@ import { CameraDirector } from './camera/cameraDirector.ts';
 import { cameraModeFor } from './camera/cameraModes.ts';
 import { ScoutCompanion } from './companion/scoutCompanion.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
-import { KeyboardInput, hasMovementInput } from './input/keyboardInput.ts';
+import { KeyboardInput, NO_MOVEMENT, hasMovementInput } from './input/keyboardInput.ts';
 import { InteractionController } from './interaction/interactionController.ts';
 import { PlayerMovement } from './movement/playerMovement.ts';
 import { NAVIGATION_MESSAGES } from './navigation/navigationMessages.ts';
@@ -119,7 +119,10 @@ export class FrontierScene extends Phaser.Scene {
       interactCode: () => this.runtime.settings.keyBindings.interact,
       onInteract: () => this.triggerInteract(),
       onToggleOverlay: () => this.overlay?.toggle(),
+      onHeldInputLost: () => this.clearKeys(),
     });
+    // GUG-013: nothing held before a scene change (keys or the on-screen stick) carries into it.
+    this.runtime.virtualInput = NO_MOVEMENT;
     // Routes never survive a scene change or save restore: navigation always starts idle.
     this.routes.reset();
     this.worldRenderer = null;
@@ -322,9 +325,13 @@ export class FrontierScene extends Phaser.Scene {
     this.movement.commitCheckpoint();
   }
 
-  /** Clears held input (pause, blur). An active route is suspended while paused, not discarded. */
+  /**
+   * Clears held input: keys and the on-screen stick (pause, resume, blur, hidden page). An active
+   * route is suspended while paused, not discarded.
+   */
   public clearKeys(): void {
     this.keyboard.clear();
+    this.runtime.virtualInput = NO_MOVEMENT;
   }
 
   // ---- Interactions ----
