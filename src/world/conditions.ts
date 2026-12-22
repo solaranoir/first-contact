@@ -33,6 +33,11 @@ export const WORLD_STATE_KEYS = {
     values: [true, false],
     read: (s) => s.upgradeInstalled,
   },
+  'relay-solved': {
+    description: 'Relay routed through the healthy channel.',
+    values: [true, false],
+    read: (s) => s.relaySolved,
+  },
   'recording-decoded': {
     description: 'Recording fragments decoded in order.',
     values: [true, false],

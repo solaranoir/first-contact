@@ -31,7 +31,6 @@ const BOX = {
   consoleDark: [163, 28, 1512, 835],
   consolePowered: [175, 27, 1509, 833],
   telescope: [92, 14, 1193, 1166],
-  relay: [118, 15, 914, 1337],
   chart: [159, 48, 1213, 944],
   // obs-power-components: both junctions share one 288 × 404 box, centred on each, so they
   // register when the state swaps.
@@ -74,15 +73,25 @@ const ATLAS = {
   panelEnd: [452, 424, 300, 244],
   feederBroken: [376, 52, 576, 128],
   feederSpliced: [376, 252, 576, 128],
-  // obs-exterior-and-rack: the two exterior states, registered to each other (lit = unlit + 724, 2).
-  exteriorDark: [30, 428, 740, 568],
-  exteriorLit: [754, 430, 740, 568],
+  // Matched state pairs, each drawn side by side on one sheet and registered (offsets measured).
+  rackFault: [88, 20, 620, 980], // obs-relay-rack-pair; online = fault + (704, 0)
+  rackOnline: [792, 20, 620, 980],
+  exteriorLit: [40, 104, 804, 704], // obs-exterior-pair-compact; unlit = lit + (887, 0)
+  exteriorDark: [927, 104, 804, 704],
+  // obs-wall-side-strip: one 520 px repeat of the steel wall strip, cut at its cleanest seam.
+  sideRepeat: [352, 793, 184, 520],
+  // obs-grime-strips (grey) and obs-grime-strips-rust: wall-base grime, wall edge at the bottom
+  // (horizontal) or on the right (vertical).
+  grimeH: [48, 628, 1480, 172],
+  grimeV: [1572, 24, 160, 816],
+  rustH: [48, 640, 1476, 160],
+  rustV: [1584, 24, 144, 812],
   emergencyGlow: [1024, 884, 308, 112],
 };
 
 /**
  * Each job: out (file name), size [w, h] in pixels, and parts drawn in order. A part is
- * { src, box, x, y, w, h, flipX } in output pixels; `tileY` repeats it down to the bottom edge.
+ * { src, box, x, y, w, h, flipX, flipY } in output pixels; `tileY` repeats it down to the bottom edge.
  * `mirrorTile` makes a seamless tile from a plain crop by mirroring it 2 × 2.
  */
 function jobs() {
@@ -136,21 +145,27 @@ function jobs() {
     { out: 'obs-walkway', size: [96, 512], wrapX: 40, parts: [{ src: 'obs-walkway-crosswalk', box: [490, 0, 274, 1254], x: 0, y: 0, w: 112, h: 512 }] },
     { out: 'obs-wall-north', size: [1920, N], parts: north },
     { out: 'obs-wall-south', size: [1920, S], parts: south },
-    // Side wall (derived): the utility wall's steel post, repeated down the wall. The atlas wall
-    // strip is a front face, not the top view a side wall needs, so it is not used here.
-    { out: 'obs-wall-side', size: [160, 1216], parts: [{ src: 'obs-wall-utility', box: [80, 380, 136, 380], x: 0, y: 0, w: 160, h: 447, tileY: true }] },
+    // Side wall (S3): the steel wall strip, one repeat tiled down the wall.
+    { out: 'obs-wall-side', size: [160, 1216], parts: [{ src: 'obs-wall-side-strip', box: ATLAS.sideRepeat, x: 0, y: 0, w: 160, h: 452, tileY: true }] },
     { out: 'obs-pillar-north', ...fit('obs-structure-atlas', ATLAS.pillarNarrow, [192, 184]) },
     { out: 'obs-pillar-south', ...fit('obs-structure-atlas', ATLAS.pillarWide, [256, 164]) },
     { out: 'obs-feeder-broken', ...fit('obs-structure-atlas', ATLAS.feederBroken, [320, 72]) },
     { out: 'obs-feeder-spliced', ...fit('obs-structure-atlas', ATLAS.feederSpliced, [320, 72]) },
-    // E1: the observatory seen from the Badlands, unlit and lit, on one registered canvas.
-    { out: 'obs-exterior-dark', ...fit('obs-exterior-and-rack', ATLAS.exteriorDark, [384, 296]) },
-    { out: 'obs-exterior-lit', ...fit('obs-exterior-and-rack', ATLAS.exteriorLit, [384, 296]) },
+    // E1: the observatory seen from the Badlands, unlit and lit, on one registered canvas,
+    // at three-quarter scale so it reads as further away.
+    { out: 'obs-exterior-dark', ...fit('obs-exterior-pair-compact', ATLAS.exteriorDark, [288, 252]) },
+    { out: 'obs-exterior-lit', ...fit('obs-exterior-pair-compact', ATLAS.exteriorLit, [288, 252]) },
+    // T6: wall-base grime. North is the horizontal strip flipped (its wall edge at the top).
+    { out: 'obs-grime-south', ...fit('obs-grime-strips', ATLAS.grimeH, [376, 44]) },
+    { out: 'obs-grime-north', size: [376, 44], parts: [{ src: 'obs-grime-strips', box: ATLAS.grimeH, x: 0, y: 0, w: 376, h: 44, flipY: true }] },
+    { out: 'obs-grime-side', ...fit('obs-grime-strips', ATLAS.grimeV, [44, 224]) },
+    { out: 'obs-grime-rust', ...fit('obs-grime-strips-rust', ATLAS.rustH, [376, 40]) },
     { out: 'obs-emergency-glow', ...fit('obs-structure-atlas', ATLAS.emergencyGlow, [192, 70]) },
     { out: 'obs-console-dark', ...fit('obs-console-dark', BOX.consoleDark, [320, 176]) },
     { out: 'obs-console-powered', ...fit('obs-console-powered', BOX.consolePowered, [320, 176]) },
     { out: 'obs-telescope', ...fit('obs-telescope', BOX.telescope, [152, 148]) },
-    { out: 'obs-relay-rack', ...fit('obs-relay-rack-fault', BOX.relay, [142, 208]) },
+    { out: 'obs-relay-rack', ...fit('obs-relay-rack-pair', ATLAS.rackFault, [132, 208]) },
+    { out: 'obs-relay-rack-online', ...fit('obs-relay-rack-pair', ATLAS.rackOnline, [132, 208]) },
     { out: 'obs-star-chart', ...fit('obs-star-chart-table', BOX.chart, [192, 150]) },
     { out: 'obs-junction-damaged', ...fit('obs-power-components', BOX.junctionDamaged, [112, 156]) },
     { out: 'obs-junction-repaired', ...fit('obs-power-components', BOX.junctionRepaired, [112, 156]) },
@@ -259,6 +274,10 @@ async function main() {
               g.translate(Math.round(p.x) + piece.width, 0);
               g.scale(-1, 1);
               g.drawImage(piece, 0, Math.round(y));
+            } else if (p.flipY) {
+              g.translate(0, Math.round(y) + piece.height);
+              g.scale(1, -1);
+              g.drawImage(piece, Math.round(p.x), 0);
             } else {
               g.drawImage(piece, Math.round(p.x), Math.round(y));
             }

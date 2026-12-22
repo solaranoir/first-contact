@@ -171,8 +171,10 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-relay',
       position: { x: 800, y: 416 },
-      // GUG-046 draft: the fault-state rack; the routed state is still to be drawn.
-      visuals: [{ assetId: 'art.obs-relay-rack', displaySize: { width: 71, height: 104 } }],
+      visuals: [
+        { assetId: 'art.obs-relay-rack', displaySize: { width: 66, height: 104 }, visibleWhen: { key: 'relay-solved', equals: false } },
+        { assetId: 'art.obs-relay-rack-online', displaySize: { width: 66, height: 104 }, visibleWhen: { key: 'relay-solved', equals: true } },
+      ],
       colliders: [{ id: 'obs-relay-rack', kind: 'rectangle', offset: { x: -24, y: -22 }, width: 48, height: 22 }],
       interaction: {
         interactionId: 'observatory-relay',
@@ -292,6 +294,23 @@ export const OBSERVATORY_MAP = {
       ['obs-scuff-relay', 760, 432, 'art.obs-scuff-grid', 96, 44, 0.45, true],
       ['obs-floor-hatch', 640, 616, 'art.obs-floor-hatch', 72, 36, 1],
       ['obs-window-light', 480, 150, 'art.obs-window-light', 144, 64, 0.55],
+    ]),
+    // T6: grime where the floor meets the walls; rust-red sand along the airlock wall.
+    ...decals([
+      ['obs-grime-n1', 172, 107, 'art.obs-grime-north', 188, 22, 0.9],
+      ['obs-grime-n2', 340, 107, 'art.obs-grime-north', 188, 22, 0.9, true],
+      ['obs-grime-n3', 480, 107, 'art.obs-grime-north', 188, 22, 0.9],
+      ['obs-grime-n4', 620, 107, 'art.obs-grime-north', 188, 22, 0.9, true],
+      ['obs-grime-n5', 788, 107, 'art.obs-grime-north', 188, 22, 0.9],
+      ['obs-grime-s1', 172, 694, 'art.obs-grime-south', 188, 22, 0.9],
+      ['obs-grime-s2', 788, 694, 'art.obs-grime-south', 188, 22, 0.9, true],
+      ['obs-grime-r1', 336, 695, 'art.obs-grime-rust', 188, 20, 0.9],
+      ['obs-grime-r2', 480, 695, 'art.obs-grime-rust', 188, 20, 0.9, true],
+      ['obs-grime-r3', 624, 695, 'art.obs-grime-rust', 188, 20, 0.9],
+      ...[152, 258, 364, 470, 576, 682].flatMap((y, i): Decal[] => [
+        [`obs-grime-w${i + 1}`, 91, y, 'art.obs-grime-side', 22, 112, 0.9, true],
+        [`obs-grime-e${i + 1}`, 869, y, 'art.obs-grime-side', 22, 112, 0.9],
+      ]),
     ]),
     // Dormant: the feeder channel cut open, and red glow under the emergency lights.
     ...decals(
