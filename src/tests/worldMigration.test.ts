@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LOCATION_GEOMETRY, TILE_SIZE } from '../domain/index.ts';
-import { MAPS, WORLD_MAPS, validateContentRegistry } from '../content/index.ts';
+import { locationGeometry, TILE_SIZE } from '../domain/index.ts';
+import { MAPS, mapFor, validateContentRegistry, worldMapFor } from '../content/index.ts';
 import { findNearestInteractable, isPositionWalkable, resolveMovement, stepCompanionFollow } from '../game/collision.ts';
 
 // GUG-010 migration proof. The golden fixture was captured from the v1.0 implementation
@@ -46,7 +46,7 @@ function migrated(loc: keyof typeof APPROVED_MIGRATIONS, x: number, y: number): 
 
 describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour preserved on %s', (loc) => {
   const g = golden.maps[loc]!;
-  const map = MAPS[loc];
+  const map = mapFor(loc);
 
   it('keeps identical map bounds', () => {
     expect([map.cols * TILE_SIZE, map.rows * TILE_SIZE]).toEqual([g.width, g.height]);
@@ -99,7 +99,7 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
 });
 
 describe('GUG-037 ranch migration', () => {
-  const map = MAPS.ranch;
+  const map = mapFor('ranch');
   const nearest = (x: number, y: number) => findNearestInteractable({ x, y }, map.interactables)?.id;
 
   it('frees the v1.0 hull and blocks the new one', () => {
@@ -110,7 +110,7 @@ describe('GUG-037 ranch migration', () => {
   it('boards the Wayfarer at the foot of its ramp, and the travel regions follow', () => {
     expect(nearest(1002, 628)).toBe('ranch-wayfarer');
     expect(isPositionWalkable(1002, 628, map.geometry)).toBe(true);
-    const def = WORLD_MAPS.ranch;
+    const def = worldMapFor('ranch');
     for (const t of def.transitions) expect(t.region).toEqual({ x: 978, y: 604, width: 48, height: 48 });
   });
 
@@ -151,9 +151,9 @@ describe('migrated content', () => {
 
   it('takes bounds and default spawn from the domain (no duplicate definitions)', () => {
     for (const loc of ['ranch', 'canyon', 'observatory'] as const) {
-      const def = WORLD_MAPS[loc];
-      expect(def.bounds).toEqual({ width: LOCATION_GEOMETRY[loc].widthPx, height: LOCATION_GEOMETRY[loc].heightPx });
-      expect(def.spawns.find((s) => s.purpose === 'default')?.position).toEqual(LOCATION_GEOMETRY[loc].spawn);
+      const def = worldMapFor(loc);
+      expect(def.bounds).toEqual({ width: locationGeometry(loc).widthPx, height: locationGeometry(loc).heightPx });
+      expect(def.spawns.find((s) => s.purpose === 'default')?.position).toEqual(locationGeometry(loc).spawn);
     }
   });
 });

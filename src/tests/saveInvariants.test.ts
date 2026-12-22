@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LOCATION_GEOMETRY,
+  locationGeometry,
   checkStateInvariants,
   createInitialState,
   reconcileState,
@@ -314,7 +314,7 @@ describe('GUG-003 save repository integration', () => {
     const res = createSaveRepository(storage).inspect();
     if (res.status !== 'ok') throw new Error(res.status);
     expect(res.envelope.state.location).toBe('canyon');
-    expect(res.envelope.state.position).toEqual(LOCATION_GEOMETRY.canyon.spawn);
+    expect(res.envelope.state.position).toEqual(locationGeometry('canyon').spawn);
     expect(res.positionRecovery).toBeUndefined();
   });
 

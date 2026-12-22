@@ -2,11 +2,11 @@
 // Object positions are ground-contact points; all offsets are relative to them.
 // All approved V1 building footprints, colliders, and interaction anchors are preserved intact;
 // V2 adds organic footpaths, functional districts, natural desert clusters, and environmental dressing.
-import { LOCATION_GEOMETRY } from '../../domain/index.ts';
+import { locationGeometry } from '../../domain/index.ts';
 import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput, type WorldObjectInput } from '../../world/index.ts';
 import { ranchFence } from './ranchFence.ts';
 
-const GEO = LOCATION_GEOMETRY.ranch;
+const GEO = locationGeometry('ranch');
 
 /** Shared registration for the R9 mast layers: the base's ground contact, 97.5% down the canvas. */
 const MAST_LAYER = { displaySize: { width: 90, height: 166 }, origin: { x: 0.48, y: 0.975 } } as const;
@@ -183,6 +183,8 @@ export const RANCH_MAP = {
   id: 'ranch',
   name: 'Standing Wave Ranch',
   regionLabel: 'Standing Wave Territory · Homestead',
+  // Warm outer desert sand outside the ranch perimeter.
+  camera: { overview: true, explorationZoom: 1.5, inspection: true, backdrop: '#C7A579' },
   ambientDescription:
     'A lived-in desert homestead connected by a natural hierarchy of boot-worn trails: a primary spine from the southern arrival gate to the cabin porch and Scout’s water bowl, a direct kitchen-garden path to the Sun-Dome greenhouse, a cable-lined service track to the consolidated radio yard, and a workshop-to-Wayfarer equipment route.',
   // Bounds and default spawn are owned by the domain (single source of truth).

@@ -5,16 +5,15 @@ import {
   type CommandResult,
   type DomainEvent,
   type GameState,
-  type Location,
 } from './schemas.ts';
 import {
   COLLECT_SOURCES,
-  LOCATION_GEOMETRY,
   SURVEY_POST_IDS,
   clampPositionToLocation,
   isStepAtLeast,
   isSurveyPostId,
 } from './worldRules.ts';
+import { HOME_LOCATION_ID, canTravelToLocation, locationGeometry } from './locations/index.ts';
 import { applyQuestEvents, newGameQuestLog } from './quests/engine.ts';
 import { missionStep } from './quests/missionProgress.ts';
 import { QUEST_REGISTRY } from './quests/registry.ts';
@@ -44,8 +43,8 @@ export function createInitialState(options: NewGameOptions = {}): GameState {
     schemaVersion: 2,
     playerName,
     dogName,
-    location: 'ranch',
-    position: { ...LOCATION_GEOMETRY.ranch.spawn },
+    location: HOME_LOCATION_ID,
+    position: { ...locationGeometry(HOME_LOCATION_ID).spawn },
     quests: newGameQuestLog(QUEST_REGISTRY),
     inventory: {},
     collectedSources: [],
@@ -94,45 +93,6 @@ function consumeItem(inventory: Record<string, number>, itemId: string, qty: num
   return next;
 }
 
-export function canTravelToLocation(
-  state: GameState,
-  destination: Location,
-): { allowed: boolean; reason?: string } {
-  if (state.location === destination) {
-    return { allowed: false, reason: 'Already at this location.' };
-  }
-
-  if (destination === 'canyon') {
-    if (!isStepAtLeast(missionStep(state), 'depart')) {
-      return {
-        allowed: false,
-        reason:
-          'Complete the radio check and pack the repair kit and spare fuse from the ranch locker before departing.',
-      };
-    }
-    return { allowed: true };
-  }
-
-  if (destination === 'observatory') {
-    if (!state.cableFound) {
-      return {
-        allowed: false,
-        reason:
-          'Observatory approach is obscured by canyon scree. Complete the survey and ask your companion to investigate the buried cable first.',
-      };
-    }
-    return { allowed: true };
-  }
-
-  // destination === 'ranch'
-  if (!isStepAtLeast(missionStep(state), 'survey')) {
-    return {
-      allowed: false,
-      reason: 'You are already at Standing Wave Ranch.',
-    };
-  }
-  return { allowed: true };
-}
 
 /**
  * Applies a command, then lets every quest react to the events it produced (GUG-008).
@@ -242,7 +202,7 @@ function reduceCommand(state: GameState, command: Command): CommandResult {
         return { ok: false, reason: check.reason ?? 'Destination unavailable.' };
       }
       const from = state.location;
-      const spawn = LOCATION_GEOMETRY[command.destination].spawn;
+      const spawn = locationGeometry(command.destination).spawn;
       const next: GameState = {
         ...state,
         location: command.destination,

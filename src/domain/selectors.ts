@@ -1,24 +1,12 @@
-import type { GameState, Location } from './schemas.ts';
-import { MISSION_STEP_ORDER, SURVEY_POST_IDS, isStepAtLeast, stepIndex } from './worldRules.ts';
-import { canTravelToLocation } from './reducer.ts';
+import type { GameState } from './schemas.ts';
+import { MISSION_STEP_ORDER, SURVEY_POST_IDS, stepIndex } from './worldRules.ts';
 import { isPowerRestored } from './puzzles/engineering.ts';
 import { missionStep } from './quests/missionProgress.ts';
 
-export { isPowerRestored, canTravelToLocation };
+export { isPowerRestored };
 
 export function selectHasSupplies(state: GameState): boolean {
   return (state.inventory['repair-kit'] ?? 0) >= 1 && (state.inventory['spare-fuse'] ?? 0) >= 1;
-}
-
-export function selectUnlockedLocations(state: GameState): Location[] {
-  const unlocked: Location[] = ['ranch'];
-  if (isStepAtLeast(missionStep(state), 'depart')) {
-    unlocked.push('canyon');
-  }
-  if (state.cableFound) {
-    unlocked.push('observatory');
-  }
-  return unlocked;
 }
 
 export function selectMissionProgressPercent(state: GameState): number {

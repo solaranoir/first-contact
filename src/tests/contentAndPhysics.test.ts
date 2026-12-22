@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAPS,
   getAntennaDialogue,
   getBuriedCableDialogue,
   getGreenhouseDialogue,
   getRanchRadioIntroDialogue,
   getStarChartDialogue,
+  mapFor,
   validateContentRegistry,
 } from '../content/index.ts';
 import { createInitialState } from '../domain/index.ts';
@@ -48,7 +48,7 @@ describe('Content registry cross-reference validation', () => {
 describe('Map collision, interaction range, and dog companion rules (A02, A06)', () => {
   it('prevents player from escaping bounds or clipping into walls across all three maps', () => {
     for (const loc of ['ranch', 'canyon', 'observatory'] as const) {
-      const map = MAPS[loc];
+      const map = mapFor(loc);
       expect(isPositionWalkable(map.spawn.x, map.spawn.y, map.geometry)).toBe(true);
 
       // Push hard north for 100 steps -> must never escape wall
@@ -93,7 +93,7 @@ describe('Map collision, interaction range, and dog companion rules (A02, A06)',
   });
 
   it('moves Scout toward player and safely teleports catch-up when far away without blocking', () => {
-    const map = MAPS.ranch;
+    const map = mapFor('ranch');
     const playerPos = { x: 608, y: 544 };
     const farDog = { x: 100, y: 100 };
     const caughtUp = stepCompanionFollow(farDog, playerPos, map.geometry, 0.016);

@@ -1,5 +1,6 @@
 export * from './schemas.ts';
 export * from './worldRules.ts';
+export * from './locations/index.ts';
 export * from './reducer.ts';
 export * from './selectors.ts';
 export * from './store.ts';

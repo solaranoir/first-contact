@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WORLD_MAPS } from '../content/index.ts';
+import { worldMapFor } from '../content/index.ts';
 import { createInitialState, withMissionStep } from '../domain/index.ts';
 import { objectiveInteractableIds } from '../world/index.ts';
 import {
@@ -24,7 +24,7 @@ function memoryStorage(): StorageLike {
 
 describe('V2/V3 Ranch environmental composition, characters & settings', () => {
   it('defines a hierarchical non-radial route network and V3 terrain/district dressing on Standing Wave Ranch', () => {
-    const ranch = WORLD_MAPS.ranch;
+    const ranch = worldMapFor('ranch');
     const organic = ranch.terrain.organicPaths ?? [];
     expect(organic.length).toBeGreaterThanOrEqual(7);
     const courtyards = organic.filter((e) => e.kind === 'courtyard');
@@ -105,7 +105,7 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
   });
 
   it('upgrades Redshift Badlands to V3 native-resolution escarpments, calm ground, readable trails, and foreground framing', () => {
-    const canyon = WORLD_MAPS.canyon;
+    const canyon = worldMapFor('canyon');
     expect(canyon.terrain.groundTexture?.assetId).toBe('art.canyon-v3-ground');
     expect(canyon.terrain.pathTexture?.assetId).toBe('art.canyon-v3-trail');
     expect((canyon.terrain.organicPaths ?? []).length).toBeGreaterThanOrEqual(6);

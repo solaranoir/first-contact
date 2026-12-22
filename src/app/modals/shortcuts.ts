@@ -1,3 +1,4 @@
+import { mapFor } from '../../content/index.ts';
 import type { Location } from '../../domain/index.ts';
 import type { OpenModal } from './activeModal.ts';
 
@@ -10,9 +11,9 @@ const OPENERS: Record<string, OpenModal> = {
   l: { type: 'directory' },
 };
 
-/** The camera view toggle only applies to the outdoor maps. */
+/** The camera view toggle applies where the map's camera profile offers Overview (the outdoor maps). */
 export function cameraToggleAvailable(location: Location): boolean {
-  return location === 'ranch' || location === 'canyon';
+  return mapFor(location).definition.camera.overview;
 }
 
 /**

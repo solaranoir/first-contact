@@ -2,16 +2,16 @@ import { z } from 'zod';
 import {
   GameStateSchema,
   GameStateV1Schema,
-  LOCATION_GEOMETRY,
   migrateV1State,
   clampPositionToLocation,
+  locationGeometry,
   missionStep,
   reconcileState,
   type GameState,
   type InvariantIssue,
 } from '../domain/index.ts';
 import { MISSION_STEP_MAP } from '../content/mission.ts';
-import { WORLD_MAPS } from '../content/maps/index.ts';
+import { worldMapFor } from '../content/maps/index.ts';
 import { validateRestoredPosition, type RestoreIssue } from '../world/index.ts';
 
 // The storage keys predate save versioning and stay fixed, so every build finds the same slot.
@@ -68,13 +68,13 @@ export interface PositionRecovery {
 }
 
 export function positionRecoveryMessage(location: GameState['location']): string {
-  const mapName = WORLD_MAPS[location].name;
+  const mapName = worldMapFor(location).name;
   return `Your saved position at ${mapName} wasn't safe to stand on, so you're back at the ${mapName} arrival point. Your progress is unchanged.`;
 }
 
 /** Replaces an unsafe restored position with a safe spawn (GUG-002). */
 export function restorePosition(state: GameState): { state: GameState; positionRecovery?: PositionRecovery } {
-  const result = validateRestoredPosition(WORLD_MAPS[state.location], state, state.position);
+  const result = validateRestoredPosition(worldMapFor(state.location), state, state.position);
   if (result.status === 'valid') {
     return { state: { ...state, position: result.position } };
   }
@@ -113,7 +113,7 @@ export function restoreState(state: GameState): {
 } {
   const reconciled = reconcileState(state);
   const repaired = reconciled.locationChanged
-    ? { ...reconciled.state, position: { ...LOCATION_GEOMETRY[reconciled.state.location].spawn } }
+    ? { ...reconciled.state, position: { ...locationGeometry(reconciled.state.location).spawn } }
     : reconciled.state;
   const restored = restorePosition(repaired);
   return {
