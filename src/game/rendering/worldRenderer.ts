@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { ASSET_REGISTRY, type AssetDefinition } from '../../content/index.ts';
-import { TILE_SIZE, type GameState } from '../../domain/index.ts';
+import { TILE_SIZE, missionStep, type GameState } from '../../domain/index.ts';
 import {
   LAYER_BASE,
   buildRenderPlan,
@@ -281,7 +281,7 @@ export class WorldRenderer {
   /** Updates objective halo & chevron visibility when mission step or progress changes. */
   private syncObjectiveHighlights(state: GameState): void {
     const activeIds = objectiveInteractableIds(state);
-    const key = `${state.step}|${state.location}|${[...activeIds].sort().join(',')}`;
+    const key = `${missionStep(state)}|${state.location}|${[...activeIds].sort().join(',')}`;
     if (key === this.lastObjectiveKey) return;
     this.lastObjectiveKey = key;
 

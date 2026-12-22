@@ -15,6 +15,7 @@ All game content lives under `src/content/` and is strictly validated at test an
 - **Items:** Add to `ITEMS` in `src/content/items.ts`.
 - **Discoveries / Badges / Mission Beats:** Add to `src/content/mission.ts`.
 - **Dialogue:** Add state-driven functions to `src/content/dialogue.ts`.
+- **Quests (GUG-008):** Define a `QuestDefinition` and add it to `QUEST_REGISTRY` in `src/domain/quests/registry.ts`. A quest lists its stages in order, says how it starts (`{ on: 'new-game' }` or a domain event), and declares each transition as `{ from, to, on: <event type>, when? }`. Transitions must move forward, every stage must be reachable from the first, and a stage with no outgoing transition is terminal. The registry is validated at startup and by `validateContentRegistry()`. Quests react to domain events, so a new quest usually needs no reducer change; put world facts (items, flags) in game state and read them in `when`. See [ADR-012](ADRs/ADR-012-quest-engine-and-save-v2.md).
 - **Maps & Interactables:** Edit the map files in `src/content/maps/` (world objects with separate visuals, colliders, depth and interactions), then run `npm run test` to confirm `validateContentRegistry()` reports zero errors. To replace artwork without changing gameplay, follow [Art Asset Integration](world/ART_ASSET_INTEGRATION.md).
 
 ## Narrative continuity review (GUG-091)

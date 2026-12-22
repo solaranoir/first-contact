@@ -9,7 +9,7 @@
    - Primary save: `gug.save.v1`
    - Backup save: `gug.save.backup`
    - Separate settings key: `gug.settings.v1`
-2. **Envelope Format:** `{ version: 1, savedAt: ISO8601, state: GameState }`.
+2. **Envelope Format:** `{ version: 1, savedAt: ISO8601, state: GameState }`. *Amended by ADR-012 (GUG-008): version 2, with version 1 saves upgraded on read.*
 3. **Write Safety:** Every save validates `GameState` with Zod before serialization. Before overwriting `gug.save.v1`, if an existing valid primary save is present, it is copied to `gug.save.backup`. All `localStorage` calls are wrapped in `try/catch`; failures return a structured warning surfaced in a non-blocking banner without crashing gameplay.
 4. **Load & Recovery:**
    - Inspect primary first. If its numeric `version > 1`, report `newer_version` and refuse to overwrite unless the user explicitly confirms New Game.

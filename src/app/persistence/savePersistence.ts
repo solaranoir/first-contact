@@ -53,8 +53,8 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
       store.hydrate(status.envelope.state);
       const corrections = restoreNoticeMessages(status);
       const notices = [...(status.status === 'recovered' ? [status.warning] : []), ...corrections];
-      if (corrections.length) {
-        // Persist the corrected save so the next Continue does not repeat the notice.
+      if (corrections.length || status.migratedFrom) {
+        // Persist the corrected or upgraded save so the next Continue does not repeat the work.
         write(store.getSnapshot());
       }
       return { status, started: true, warning: notices.length ? notices.join(' ') : undefined };

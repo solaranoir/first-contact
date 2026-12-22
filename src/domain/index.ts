@@ -7,3 +7,5 @@ export * from './puzzles/radio.ts';
 export * from './puzzles/survey.ts';
 export * from './puzzles/engineering.ts';
 export * from './invariants.ts';
+export * from './quests/index.ts';
+export * from './migrations.ts';

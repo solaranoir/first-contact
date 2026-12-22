@@ -6,7 +6,7 @@ import {
   getStarChartDialogue,
   type MapInteractable,
 } from '../../content/index.ts';
-import type { Command, GameState } from '../../domain/index.ts';
+import { missionStep, type Command, type GameState } from '../../domain/index.ts';
 import type { OpenModal } from './activeModal.ts';
 
 /**
@@ -23,7 +23,7 @@ export function routeInteraction(interactable: MapInteractable, state: GameState
 
   switch (interactable.kind) {
     case 'radio':
-      return state.step === 'arrival'
+      return missionStep(state) === 'arrival'
         ? modal({ type: 'dialogue', payload: getRanchRadioIntroDialogue(state) })
         : modal({ type: 'radio' });
     case 'locker':

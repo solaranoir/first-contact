@@ -57,8 +57,12 @@ test('a save inside the ranch cabin restores to the yard spawn with an explanati
   expect((await player(page)).x).toBeGreaterThan(608);
 
   // The corrected position was written back, so the next Continue does not repeat the notice.
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gug.save.v1') ?? '{}').state);
-  expect(stored.step).toBe('prepare');
+  // The seed is a version 1 save; it is written back upgraded to version 2 (GUG-008).
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('gug.save.v1') ?? '{}'));
+  const stored = saved.state;
+  expect(saved.version).toBe(2);
+  expect(stored.quests['last-broadcast'].stage).toBe('prepare');
+  expect(stored.step).toBeUndefined();
   expect(stored.position.y).toBe(544);
 });
 
@@ -89,7 +93,7 @@ test('GUG-003: an inconsistent save is repaired, explained, and stays playable',
   await expect(page.getByTestId('hud-banner')).toContainText("Some of your saved progress didn't fit together");
   await expect(page.getByTestId('hud-banner')).not.toContainText('position');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gug.save.v1') ?? '{}').state);
-  expect(stored.step).toBe('decide');
+  expect(stored.quests['last-broadcast'].stage).toBe('decide');
   expect(stored.decision).toBeNull();
   expect(stored.recordingDecoded).toBe(true);
   expect(stored.inventory).toEqual({ 'repair-kit': 1, recording: 1 });

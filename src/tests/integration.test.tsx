@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createInitialState, reduceGameState } from '../domain/index.ts';
+import { createInitialState, reduceGameState, missionStep } from '../domain/index.ts';
 import { RadioPanel } from '../ui/panels/RadioPanel.tsx';
 import { PowerPanel } from '../ui/panels/PowerPanel.tsx';
 import { JournalPanel } from '../ui/panels/JournalPanel.tsx';
@@ -51,14 +51,14 @@ describe('UI Panel integration with domain evaluators', () => {
 
     fireEvent.click(screen.getByTestId('radio-identify-btn'));
     expect(current.radioIdentified).toBe(true);
-    expect(current.step).toBe('prepare');
+    expect(missionStep(current)).toBe('prepare');
   });
 
   it('PowerPanel surfaces diagnostic error when closing switch before parts installed', () => {
     const state = {
       ...createInitialState(),
       location: 'observatory' as const,
-      step: 'power' as const,
+      quests: { 'last-broadcast': { stage: 'power' } },
       inventory: { 'repair-kit': 1, 'spare-fuse': 1 },
     };
 

@@ -1,6 +1,11 @@
 import type { GameState, Location, MissionStep } from './schemas.ts';
 import { COLLECT_SOURCES, MISSION_STEP_ORDER, SURVEY_POST_IDS, stepIndex } from './worldRules.ts';
 import { isPowerRestored } from './puzzles/engineering.ts';
+import { isKnownStage } from './quests/engine.ts';
+import { FIRST_CONTACT_QUEST_ID } from './quests/firstContact.ts';
+import { missionStep } from './quests/missionProgress.ts';
+import { QUEST_BY_ID } from './quests/registry.ts';
+import type { QuestProgress } from './quests/types.ts';
 
 /**
  * GUG-003: cross-field save invariants. Pure.
@@ -11,6 +16,9 @@ import { isPowerRestored } from './puzzles/engineering.ts';
  * have produced:
  *
  * 1. **The mission step is the spine.** It is what the HUD shows, so it is kept wherever possible.
+ *    Since GUG-008 the step is First Contact's stage in the quest log. A missing or unknown stage
+ *    is rebuilt from the evidence, starting at `arrival`. Quests the game does not define, or
+ *    stages a quest does not have, are dropped.
  * 2. **A stalled advance is completed.** When the evidence for the next milestone is present (for
  *    example all three survey posts sampled while the step still says `survey`), the step moves
  *    forward, repeatedly, exactly as the reducer would have done.
@@ -24,7 +32,7 @@ import { isPowerRestored } from './puzzles/engineering.ts';
  */
 
 export interface InvariantIssue {
-  /** Dotted path of the corrected field, e.g. `step`, `power.switchClosed`, `inventory.spare-fuse`. */
+  /** Dotted path of the corrected field, e.g. `quests.last-broadcast`, `power.switchClosed`, `inventory.spare-fuse`. */
   readonly field: string;
   readonly detail: string;
 }
@@ -84,7 +92,7 @@ function nextMilestoneReached(step: MissionStep, s: GameState): boolean {
 
 /** The step the evidence supports, starting from the saved step (rules 1–3). */
 export function reconcileStep(s: GameState): MissionStep {
-  let step = s.step;
+  let step = missionStep(s);
   if (stepIndex(step) >= stepIndex('return') && s.decision === null) {
     return 'decide';
   }
@@ -116,17 +124,33 @@ function reconcileList(original: readonly string[], keep: (id: string) => boolea
 
 export function reconcileState(input: GameState): ReconcileResult {
   const issues: InvariantIssue[] = [];
-  const step = reconcileStep(input);
+  const FC = `quests.${FIRST_CONTACT_QUEST_ID}`;
+
+  // The quest log holds only quests the game defines, each at a stage it has.
+  const quests: Record<string, QuestProgress> = {};
+  for (const [id, progress] of Object.entries(input.quests)) {
+    const def = QUEST_BY_ID[id];
+    if (def && isKnownStage(def, progress.stage)) quests[id] = progress;
+    else issues.push({ field: `quests.${id}`, detail: def ? `unknown stage "${progress.stage}" dropped` : 'unknown quest dropped' });
+  }
+  const savedStep = quests[FIRST_CONTACT_QUEST_ID]?.stage as MissionStep | undefined;
+  if (savedStep === undefined && input.quests[FIRST_CONTACT_QUEST_ID] === undefined) {
+    issues.push({ field: FC, detail: 'missing; rebuilt from the saved progress' });
+  }
+
+  const step = reconcileStep({ ...input, quests });
   const at = (m: MissionStep) => stepIndex(step) >= stepIndex(m);
-  if (step !== input.step) {
+  const fromStep = savedStep ?? 'arrival';
+  if (step !== fromStep) {
     issues.push({
-      field: 'step',
+      field: FC,
       detail:
-        stepIndex(step) > stepIndex(input.step)
-          ? `advanced from "${input.step}" to "${step}" because the next milestone was already complete`
-          : `rolled back from "${input.step}" to "${step}" because no ending decision was recorded`,
+        stepIndex(step) > stepIndex(fromStep)
+          ? `advanced from "${fromStep}" to "${step}" because the next milestone was already complete`
+          : `rolled back from "${fromStep}" to "${step}" because no ending decision was recorded`,
     });
   }
+  quests[FIRST_CONTACT_QUEST_ID] = { stage: step };
 
   const flag = <K extends keyof GameState>(field: K, expected: GameState[K]): GameState[K] => {
     if (input[field] !== expected) issues.push({ field, detail: `set to ${String(expected)} to match step "${step}"` });
@@ -224,7 +248,7 @@ export function reconcileState(input: GameState): ReconcileResult {
   return {
     state: {
       ...input,
-      step,
+      quests,
       location,
       radioIdentified,
       cableFound,

@@ -1,4 +1,4 @@
-import { COLLECT_SOURCES, SURVEY_POST_IDS } from '../domain/index.ts';
+import { COLLECT_SOURCES, QUEST_REGISTRY, SURVEY_POST_IDS, validateQuestRegistry } from '../domain/index.ts';
 import { formatDiagnostic, validateWorldMap, validateWorldSet } from '../world/index.ts';
 import {
   BadgeDefinitionSchema,
@@ -29,6 +29,9 @@ export interface ContentValidationReport {
 
 export function validateContentRegistry(): ContentValidationReport {
   const errors: string[] = [];
+
+  // 0. Quest definitions (GUG-008)
+  errors.push(...validateQuestRegistry(QUEST_REGISTRY));
 
   // 1. Validate items & unique IDs
   const itemIds = new Set<string>();

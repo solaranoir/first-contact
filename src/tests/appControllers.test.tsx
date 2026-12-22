@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MutableRefObject } from 'react';
-import { createGameStore, createInitialState } from '../domain/index.ts';
+import { createGameStore, createInitialState, withMissionStep } from '../domain/index.ts';
 import { InteractableKindSchema, type InteractableKind } from '../world/schemas.ts';
 import type { MapInteractable } from '../world/interactions.ts';
 import type { GameBridge } from '../game/bridge.ts';
@@ -63,9 +63,9 @@ describe('GUG-007 interaction routing', () => {
   });
 
   it('opens the intro dialogue on arrival and the radio afterwards', () => {
-    const arrival = routeInteraction(interactable('radio'), { ...base, step: 'arrival' });
+    const arrival = routeInteraction(interactable('radio'), withMissionStep({ ...base }, 'arrival'));
     expect(arrival).toMatchObject({ kind: 'modal', modal: { type: 'dialogue' } });
-    const later = routeInteraction(interactable('radio'), { ...base, step: 'prepare' });
+    const later = routeInteraction(interactable('radio'), withMissionStep({ ...base }, 'prepare'));
     expect(later).toEqual({ kind: 'modal', modal: { type: 'radio' } });
   });
 

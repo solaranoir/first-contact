@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Appearance } from '../../domain/index.ts';
+import { missionStep, type Appearance } from '../../domain/index.ts';
 import type { SaveLoadResult } from '../../persistence/saveRepository.ts';
 import { MAPS, MISSION_STEP_MAP } from '../../content/index.ts';
 import { BADGE_LABEL, OUTFIT_LABEL } from '../appearanceLabels.ts';
@@ -112,8 +112,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--color-stardust)' }}>
                 Location: {MAPS[saveStatus.envelope.state.location].name} · Beat:{' '}
-                {MISSION_STEP_MAP[saveStatus.envelope.state.step]?.title ??
-                  saveStatus.envelope.state.step}
+                {MISSION_STEP_MAP[missionStep(saveStatus.envelope.state)]?.title ??
+                  missionStep(saveStatus.envelope.state)}
               </div>
             </div>
           )}

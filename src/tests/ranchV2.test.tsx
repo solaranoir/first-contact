@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WORLD_MAPS } from '../content/index.ts';
-import { createInitialState } from '../domain/index.ts';
+import { createInitialState, withMissionStep } from '../domain/index.ts';
 import { objectiveInteractableIds } from '../world/index.ts';
 import {
   SETTINGS_KEY,
@@ -67,10 +67,10 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
   it('highlights the active mission objective interactable across mission steps', () => {
     const base = createInitialState();
     expect([...objectiveInteractableIds(base)]).toEqual(['ranch-radio']);
-    expect([...objectiveInteractableIds({ ...base, step: 'prepare' })]).toEqual(['ranch-locker']);
-    expect([...objectiveInteractableIds({ ...base, step: 'depart' })]).toEqual(['ranch-wayfarer']);
-    expect([...objectiveInteractableIds({ ...base, step: 'return', location: 'ranch' })]).toEqual(['ranch-workshop']);
-    expect([...objectiveInteractableIds({ ...base, step: 'complete' })]).toEqual([]);
+    expect([...objectiveInteractableIds(withMissionStep({ ...base }, 'prepare'))]).toEqual(['ranch-locker']);
+    expect([...objectiveInteractableIds(withMissionStep({ ...base }, 'depart'))]).toEqual(['ranch-wayfarer']);
+    expect([...objectiveInteractableIds(withMissionStep({ ...base, location: 'ranch' }, 'return'))]).toEqual(['ranch-workshop']);
+    expect([...objectiveInteractableIds(withMissionStep({ ...base }, 'complete'))]).toEqual([]);
   });
 
   it('renders Frontier Field Instrument HUD with Overview toggle and collapsible Field Guide', () => {
@@ -100,7 +100,7 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     expect(onToggleView).toHaveBeenCalledTimes(1);
 
     // Beat 2+: Field Guide auto-collapses to keep the ranch uncluttered
-    rerender(<GameHud {...baseProps} state={{ ...createInitialState(), step: 'tune' }} />);
+    rerender(<GameHud {...baseProps} state={withMissionStep({ ...createInitialState() }, 'tune')} />);
     expect(screen.getByTestId('hud-controls-guide').textContent).not.toContain('WASD / Arrows Move');
   });
 

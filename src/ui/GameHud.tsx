@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MAPS, MISSION_STEP_MAP, type MapInteractable } from '../content/index.ts';
-import type { GameState } from '../domain/index.ts';
+import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
 
@@ -40,12 +40,13 @@ export const GameHud: React.FC<GameHudProps> = ({
   guidedTravel = null,
   onCancelTravel,
 }) => {
+  const step = missionStep(state);
   const [isSmallViewport, setIsSmallViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 760 : false,
   );
   // Collapsible field-guide controls: visible during intro Beat 1, tucked away cleanly afterwards
   const [controlsOverride, setControlsOverride] = useState<boolean | null>(null);
-  const controlsExpanded = controlsOverride ?? state.step === 'arrival';
+  const controlsExpanded = controlsOverride ?? step === 'arrival';
 
   useEffect(() => {
     const onResize = () => setIsSmallViewport(window.innerWidth <= 760);
@@ -54,7 +55,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   }, []);
 
   const map = MAPS[state.location];
-  const guide = MISSION_STEP_MAP[state.step];
+  const guide = MISSION_STEP_MAP[step];
   const interactKeyLabel = settings.keyBindings.interact.replace('Key', '');
   const showDpad =
     settings.touchControls === 'always' ||
@@ -80,7 +81,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               Beat {guide?.beatNumber ?? 1}/12
             </span>
           </div>
-          <div className="hud-mission-title">{guide?.title ?? state.step}</div>
+          <div className="hud-mission-title">{guide?.title ?? step}</div>
           <div className="hud-mission-divider" aria-hidden="true" />
           <div className="hud-objective-kicker">Current Objective</div>
           <p className="hud-objective-text" role="status" aria-live="polite" data-testid="hud-objective">

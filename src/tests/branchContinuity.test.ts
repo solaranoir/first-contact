@@ -12,6 +12,7 @@ import {
   type Command,
   type Decision,
   type GameState,
+  missionStep,
 } from '../domain/index.ts';
 
 // GUG-091 Lore Bible, "Branch continuity" and "Writing and accessibility": both endings are
@@ -70,8 +71,8 @@ describe('branch parity (Lore Bible: both endings equally valid)', () => {
     expect(r.badges).toEqual(i.badges);
     expect(r.inventory['receiver-upgrade']).toBe(1);
     expect(i.inventory['receiver-upgrade']).toBe(1);
-    expect(r.step).toBe('complete');
-    expect(i.step).toBe('complete');
+    expect(missionStep(r)).toBe('complete');
+    expect(missionStep(i)).toBe('complete');
   });
 
   it('records branch-specific journal entries without the other branch', () => {

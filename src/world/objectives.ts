@@ -1,4 +1,4 @@
-import type { GameState } from '../domain/index.ts';
+import { missionStep, type GameState } from '../domain/index.ts';
 
 /**
  * Pure selector returning the interactable IDs that correspond to the player's
@@ -6,7 +6,7 @@ import type { GameState } from '../domain/index.ts';
  */
 export function objectiveInteractableIds(state: GameState): ReadonlySet<string> {
   const ids = new Set<string>();
-  switch (state.step) {
+  switch (missionStep(state)) {
     case 'arrival':
     case 'tune':
       ids.add('ranch-radio');
