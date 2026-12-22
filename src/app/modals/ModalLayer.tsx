@@ -1,0 +1,163 @@
+import React from 'react';
+import type { DialoguePayload } from '../../content/index.ts';
+import type { GameState, Location, PennantColor, RelayChannel } from '../../domain/index.ts';
+import { soundAdapter } from '../../audio/soundAdapter.ts';
+import type { LandmarkTravelMode } from '../../game/bridge.ts';
+import type { GameSettings } from '../../persistence/settingsRepository.ts';
+import { RadioPanel } from '../../ui/panels/RadioPanel.tsx';
+import { LockerPanel } from '../../ui/panels/LockerPanel.tsx';
+import { NavigationPanel } from '../../ui/panels/NavigationPanel.tsx';
+import { SurveyPanel } from '../../ui/panels/SurveyPanel.tsx';
+import { PowerPanel } from '../../ui/panels/PowerPanel.tsx';
+import { RelayPanel } from '../../ui/panels/RelayPanel.tsx';
+import { ObservatoryConsolePanel } from '../../ui/panels/ObservatoryConsolePanel.tsx';
+import { WorkshopPanel } from '../../ui/panels/WorkshopPanel.tsx';
+import { DialoguePanel } from '../../ui/panels/DialoguePanel.tsx';
+import { JournalPanel } from '../../ui/panels/JournalPanel.tsx';
+import { InventoryPanel } from '../../ui/panels/InventoryPanel.tsx';
+import { PauseSettingsPanel } from '../../ui/panels/PauseSettingsPanel.tsx';
+import { EndingPanel } from '../../ui/panels/EndingPanel.tsx';
+import { AreaDirectoryPanel } from '../../ui/panels/AreaDirectoryPanel.tsx';
+import type { SavePersistence } from '../persistence/savePersistence.ts';
+import { dispatchForPanel, dispatchWithFeedback } from '../session/commands.ts';
+import type { ActiveModal, OpenModal } from './activeModal.ts';
+
+interface ModalLayerProps {
+  modal: ActiveModal;
+  state: GameState;
+  settings: GameSettings;
+  persistence: SavePersistence;
+  openModal: (modal: OpenModal) => void;
+  closeModal: () => void;
+  onDialogueAction: (kind: DialoguePayload['actionKind']) => void;
+  onUpdateSettings: (next: GameSettings) => void;
+  onSelectLandmark: (id: string, mode: LandmarkTravelMode) => void;
+  onReturnToTitle: () => void;
+}
+
+/** Renders the one open in-game panel and wires its actions to commands. */
+export const ModalLayer: React.FC<ModalLayerProps> = ({
+  modal,
+  state,
+  settings,
+  persistence,
+  openModal,
+  closeModal,
+  onDialogueAction,
+  onUpdateSettings,
+  onSelectLandmark,
+  onReturnToTitle,
+}) => {
+  switch (modal?.type) {
+    case undefined:
+      return null;
+    case 'radio':
+      return (
+        <RadioPanel
+          state={state}
+          reducedMotion={settings.reducedMotion}
+          onStepSound={() => soundAdapter.play('radioStep')}
+          onIdentify={(frequencyHz) => dispatchForPanel({ type: 'IDENTIFY_SIGNAL', frequencyHz })}
+          onClose={closeModal}
+        />
+      );
+    case 'locker':
+      return (
+        <LockerPanel
+          state={state}
+          onCollect={(sourceId) => dispatchForPanel({ type: 'COLLECT', sourceId })}
+          onClose={closeModal}
+        />
+      );
+    case 'navigation':
+      return (
+        <NavigationPanel
+          state={state}
+          onTravel={(destination: Location) => dispatchForPanel({ type: 'TRAVEL', destination })}
+          onClose={closeModal}
+        />
+      );
+    case 'survey':
+      return (
+        <SurveyPanel
+          state={state}
+          activePostId={modal.postId}
+          onSamplePost={(postId) => dispatchForPanel({ type: 'SAMPLE_POST', postId })}
+          onClose={closeModal}
+        />
+      );
+    case 'power':
+      return (
+        <PowerPanel
+          state={state}
+          onInstallFuse={() => dispatchForPanel({ type: 'INSTALL_FUSE' })}
+          onInstallCable={() => dispatchForPanel({ type: 'INSTALL_CABLE' })}
+          onSetSwitch={(closed) => dispatchForPanel({ type: 'SET_SWITCH', closed })}
+          onClose={closeModal}
+        />
+      );
+    case 'relay':
+      return (
+        <RelayPanel
+          state={state}
+          onSelectRelay={(channel: RelayChannel) => dispatchForPanel({ type: 'SELECT_RELAY', channel })}
+          onClose={closeModal}
+        />
+      );
+    case 'console':
+      return (
+        <ObservatoryConsolePanel
+          state={state}
+          onDecodeRecording={(order) => dispatchForPanel({ type: 'DECODE_RECORDING', order })}
+          onChooseDecision={(decision) => dispatchForPanel({ type: 'CHOOSE_DECISION', decision })}
+          onClose={closeModal}
+        />
+      );
+    case 'workshop':
+      return (
+        <WorkshopPanel
+          state={state}
+          onInstallUpgrade={() => dispatchForPanel({ type: 'INSTALL_UPGRADE' })}
+          onSetPennant={(color: PennantColor) => {
+            dispatchWithFeedback({ type: 'SET_PENNANT', color });
+          }}
+          onViewEnding={() => openModal({ type: 'ending' })}
+          onClose={closeModal}
+        />
+      );
+    case 'dialogue':
+      return <DialoguePanel dialogue={modal.payload} onAction={onDialogueAction} onClose={closeModal} />;
+    case 'journal':
+      return <JournalPanel state={state} onClose={closeModal} />;
+    case 'inventory':
+      return <InventoryPanel state={state} onClose={closeModal} />;
+    case 'directory':
+      return (
+        <AreaDirectoryPanel
+          state={state}
+          travelMode={settings.landmarkTravel}
+          onSelectLandmark={onSelectLandmark}
+          onClose={closeModal}
+        />
+      );
+    case 'pause':
+      return (
+        <PauseSettingsPanel
+          inGame={true}
+          state={state}
+          settings={settings}
+          onUpdateSettings={onUpdateSettings}
+          onManualSave={persistence.manualSave}
+          onExportSave={persistence.exportSave}
+          onImportSave={persistence.importSave}
+          onUpdateNames={(playerName, dogName) => {
+            dispatchWithFeedback({ type: 'UPDATE_PROFILE', playerName, dogName });
+          }}
+          onReturnToTitle={onReturnToTitle}
+          onClose={closeModal}
+        />
+      );
+    case 'ending':
+      return <EndingPanel state={state} onContinueExploring={closeModal} onReturnToTitle={onReturnToTitle} />;
+  }
+};
