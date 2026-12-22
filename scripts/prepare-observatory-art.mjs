@@ -39,7 +39,32 @@ const BOX = {
   junctionDamaged: [202, 10, 288, 404],
   junctionRepaired: [630, 10, 288, 404],
   battery: [48, 432, 528, 376],
+  workbench: [84, 27, 1235, 1077],
+  trolley: [92, 40, 1084, 1175],
+  shelf: [82, 45, 1153, 1125],
+  cases: [160, 37, 1155, 918],
+  toolbox: [245, 13, 1059, 945],
+  cableBundle: [211, 61, 1104, 937],
+  diagnostic: [141, 16, 1079, 1157],
+  // obs-fixture-atlas: solid pieces, used as they are.
+  emergencyLight: [52, 16, 288, 372],
+  hatch: [368, 56, 664, 328],
+  // obs-light-dust-scuffs: soft decals on a partly removed cream matte (keyed out, see KEY).
+  sandA: [308, 32, 404, 252],
+  sandB: [688, 56, 448, 216],
+  sandC: [1028, 48, 468, 224],
+  scuffPatch: [284, 268, 692, 272],
+  scuffGrid: [908, 264, 604, 280],
+  poolLarge: [44, 512, 560, 252],
+  poolMedium: [652, 544, 428, 200],
+  windowLight: [32, 740, 584, 260],
 };
+
+/**
+ * The decal sheet's soft pieces sit on a cream matte that was only partly removed (alpha up to
+ * ~0.85). Colour-to-alpha against this colour recovers their real transparency and colour.
+ */
+const KEY = [240, 232, 228];
 
 /**
  * Each job: out (file name), size [w, h] in pixels, and parts drawn in order. A part is
@@ -124,6 +149,25 @@ function jobs() {
     { out: 'obs-battery-lit', ...fit('obs-power-components', BOX.battery, [168, 120]) },
     // Derived unpowered state: the amber cell windows and lamps dimmed to dark glass.
     { out: 'obs-battery-dark', unlight: true, ...fit('obs-power-components', BOX.battery, [168, 120]) },
+    { out: 'obs-workbench', ...fit('obs-workbench', BOX.workbench, [192, 168]) },
+    { out: 'obs-trolley', ...fit('obs-trolley', BOX.trolley, [104, 112]) },
+    { out: 'obs-utility-shelf', ...fit('obs-utility-shelf', BOX.shelf, [160, 156]) },
+    { out: 'obs-equipment-cases', ...fit('obs-equipment-cases', BOX.cases, [96, 76]) },
+    { out: 'obs-toolbox', ...fit('obs-toolbox', BOX.toolbox, [64, 56]) },
+    { out: 'obs-cable-bundle', ...fit('obs-cable-bundle', BOX.cableBundle, [72, 60]) },
+    { out: 'obs-diagnostic-instrument', ...fit('obs-diagnostic-instrument', BOX.diagnostic, [52, 56]) },
+    { out: 'obs-emergency-light', ...fit('obs-fixture-atlas', BOX.emergencyLight, [48, 62]) },
+    { out: 'obs-floor-hatch', ...fit('obs-fixture-atlas', BOX.hatch, [144, 72]) },
+    ...[
+      ['obs-sand-a', 'sandA', [176, 110]],
+      ['obs-sand-b', 'sandB', [192, 92]],
+      ['obs-sand-c', 'sandC', [192, 92]],
+      ['obs-scuff-patch', 'scuffPatch', [224, 88]],
+      ['obs-scuff-grid', 'scuffGrid', [192, 88]],
+      ['obs-light-pool-large', 'poolLarge', [480, 216]],
+      ['obs-light-pool-medium', 'poolMedium', [176, 82]],
+      ['obs-window-light', 'windowLight', [288, 128]],
+    ].map(([out, box, size]) => ({ out, size, parts: [{ src: 'obs-light-dust-scuffs', box: BOX[box], key: KEY, x: 0, y: 0, w: size[0], h: size[1] }] })),
   ];
 }
 
@@ -149,11 +193,29 @@ async function main() {
           images[name] = img;
         }
         /** Crop, then halve in steps and finish with one high-quality resample. */
-        const resample = (img, [bx, by, bw, bh], w, h) => {
+        const resample = (img, [bx, by, bw, bh], w, h, key) => {
           let c = document.createElement('canvas');
           c.width = bw;
           c.height = bh;
           c.getContext('2d').drawImage(img, bx, by, bw, bh, 0, 0, bw, bh);
+          if (key) {
+            // Colour-to-alpha: how far each pixel is from the matte sets its opacity, and its colour
+            // is un-mixed from the matte.
+            const cg = c.getContext('2d');
+            const id = cg.getImageData(0, 0, bw, bh);
+            const d = id.data;
+            for (let i = 0; i < d.length; i += 4) {
+              let a = 0;
+              for (let ch = 0; ch < 3; ch++) {
+                const v = d[i + ch], k = key[ch];
+                a = Math.max(a, v < k ? (k - v) / k : (v - k) / (255 - k));
+              }
+              a = Math.min(1, a * 1.15);
+              if (a > 0.001) for (let ch = 0; ch < 3; ch++) d[i + ch] = Math.max(0, Math.min(255, Math.round(key[ch] + (d[i + ch] - key[ch]) / a)));
+              d[i + 3] = Math.round(d[i + 3] * a);
+            }
+            cg.putImageData(id, 0, 0);
+          }
           while (c.width / 2 >= w && c.height / 2 >= h) {
             const n = document.createElement('canvas');
             n.width = Math.round(c.width / 2);
@@ -197,7 +259,7 @@ async function main() {
             g.drawImage(right, p.x + p.w - cap, p.y);
             continue;
           }
-          const piece = resample(images[p.src], p.box, p.w, p.h);
+          const piece = resample(images[p.src], p.box, p.w, p.h, p.key);
           const ys = p.tileY ? Array.from({ length: Math.ceil((H - p.y) / (piece.height - 2)) }, (_, i) => p.y + i * (piece.height - 2)) : [p.y];
           for (const y of ys) {
             g.save();

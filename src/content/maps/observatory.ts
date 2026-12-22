@@ -5,6 +5,18 @@ import { DEFAULT_ACTIVATION_RANGE, type WorldMapInput } from '../../world/index.
 
 const GEO = locationGeometry('observatory');
 
+type Decal = [id: string, x: number, y: number, assetId: string, width: number, height: number, opacity: number, flipX?: boolean];
+
+/** Ground-detail decals, centred on their position; no colliders. */
+function decals(list: Decal[], visibleWhen?: { key: 'power-restored'; equals: boolean }) {
+  return list.map(([id, x, y, assetId, width, height, opacity, flipX]) => ({
+    id,
+    position: { x, y },
+    visuals: [{ assetId, displaySize: { width, height }, origin: { x: 0.5, y: 0.5 }, opacity, flipX: flipX ?? false, ...(visibleWhen ? { visibleWhen } : {}) }],
+    depth: { layer: 'ground-detail' as const },
+  }));
+}
+
 export const OBSERVATORY_MAP = {
   id: 'observatory',
   name: "Redshift Observatory",
@@ -120,6 +132,8 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-salvage-crate',
       position: { x: 144, y: 352 },
+      visuals: [{ assetId: 'art.obs-equipment-cases', displaySize: { width: 48, height: 38 } }],
+      colliders: [{ id: 'obs-salvage-crate', kind: 'rectangle', offset: { x: -20, y: -12 }, width: 40, height: 12 }],
       interaction: {
         interactionId: 'observatory-salvage-crate',
         kind: 'salvage-crate',
@@ -220,8 +234,73 @@ export const OBSERVATORY_MAP = {
     {
       id: 'obs-crates',
       position: { x: 240, y: 252 },
-      visuals: [{ assetId: 'placeholder.crate-block', displaySize: { width: 28, height: 24 } }],
+      visuals: [{ assetId: 'art.obs-toolbox', displaySize: { width: 32, height: 28 } }],
     },
+    // GUG-046 furniture, against the walls of the maintenance bays.
+    {
+      id: 'obs-utility-shelf',
+      position: { x: 124, y: 300 },
+      visuals: [{ assetId: 'art.obs-utility-shelf', displaySize: { width: 80, height: 78 } }],
+      colliders: [{ id: 'obs-utility-shelf', kind: 'rectangle', offset: { x: -32, y: -14 }, width: 64, height: 14 }],
+    },
+    {
+      id: 'obs-workbench',
+      position: { x: 820, y: 300 },
+      visuals: [{ assetId: 'art.obs-workbench', displaySize: { width: 96, height: 84 } }],
+      colliders: [{ id: 'obs-workbench', kind: 'rectangle', offset: { x: -36, y: -14 }, width: 72, height: 14 }],
+    },
+    {
+      id: 'obs-trolley',
+      position: { x: 846, y: 520 },
+      visuals: [{ assetId: 'art.obs-trolley', displaySize: { width: 52, height: 56 } }],
+      colliders: [{ id: 'obs-trolley', kind: 'rectangle', offset: { x: -18, y: -12 }, width: 36, height: 12 }],
+    },
+    // Small props without footprints.
+    {
+      id: 'obs-diagnostic-instrument',
+      position: { x: 846, y: 452 },
+      visuals: [{ assetId: 'art.obs-diagnostic-instrument', displaySize: { width: 26, height: 28 } }],
+    },
+    {
+      // The disconnected feeder cable lies by the junction until power is restored.
+      id: 'obs-cable-bundle',
+      position: { x: 102, y: 562 },
+      visuals: [{ assetId: 'art.obs-cable-bundle', displaySize: { width: 36, height: 30 }, visibleWhen: { key: 'power-restored', equals: false } }],
+    },
+    {
+      id: 'obs-emergency-light-w',
+      position: { x: 72, y: 420 },
+      visuals: [{ assetId: 'art.obs-emergency-light', displaySize: { width: 24, height: 31 } }],
+      depth: { layer: 'terrain', sortOffset: 11 },
+    },
+    {
+      id: 'obs-emergency-light-e',
+      position: { x: 888, y: 420 },
+      visuals: [{ assetId: 'art.obs-emergency-light', displaySize: { width: 24, height: 31 }, flipX: true }],
+      depth: { layer: 'terrain', sortOffset: 11 },
+    },
+    // Floor decals (T3 drifted sand, T5 wear), the floor hatch, and light: daylight through the moon
+    // window always; lamp pools only once power is restored.
+    ...decals([
+      ['obs-sand-drift-a', 452, 686, 'art.obs-sand-b', 96, 46, 0.9],
+      ['obs-sand-drift-b', 522, 662, 'art.obs-sand-a', 88, 55, 0.85],
+      ['obs-sand-drift-c', 430, 640, 'art.obs-sand-c', 96, 46, 0.7, true],
+      ['obs-scuff-console', 480, 326, 'art.obs-scuff-patch', 112, 44, 0.55],
+      ['obs-scuff-junction', 198, 500, 'art.obs-scuff-grid', 96, 44, 0.5],
+      ['obs-scuff-relay', 760, 432, 'art.obs-scuff-grid', 96, 44, 0.45, true],
+      ['obs-floor-hatch', 640, 616, 'art.obs-floor-hatch', 72, 36, 1],
+      ['obs-window-light', 480, 150, 'art.obs-window-light', 144, 64, 0.55],
+    ]),
+    ...decals(
+      [
+        ['obs-lamp-pool-1', 122, 130, 'art.obs-light-pool-medium', 88, 41, 0.5],
+        ['obs-lamp-pool-2', 286, 130, 'art.obs-light-pool-medium', 88, 41, 0.5],
+        ['obs-lamp-pool-3', 674, 130, 'art.obs-light-pool-medium', 88, 41, 0.5],
+        ['obs-lamp-pool-4', 838, 130, 'art.obs-light-pool-medium', 88, 41, 0.5],
+        ['obs-lamp-pool-room', 480, 440, 'art.obs-light-pool-large', 240, 108, 0.4],
+      ],
+      { key: 'power-restored', equals: true },
+    ),
   ],
   transitions: [
     { id: 'observatory-exit-to-canyon', region: { x: 456, y: 624, width: 48, height: 80 }, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'observatory-exit' },

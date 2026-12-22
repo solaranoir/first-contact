@@ -46,6 +46,10 @@ const APPROVED_MIGRATIONS: Record<'ranch' | 'canyon' | 'observatory', { why: str
     { why: 'relay rack', x: 760, y: 384, width: 80, height: 44 },
     { why: 'battery bank', x: 88, y: 416, width: 96, height: 48 },
     { why: 'power junction', x: 112, y: 488, width: 64, height: 40 },
+    { why: 'salvage crate (equipment cases)', x: 112, y: 328, width: 64, height: 40 },
+    { why: 'utility shelf', x: 80, y: 272, width: 96, height: 40 },
+    { why: 'workbench', x: 768, y: 272, width: 104, height: 40 },
+    { why: 'instrument trolley', x: 816, y: 496, width: 64, height: 36 },
   ],
 };
 
