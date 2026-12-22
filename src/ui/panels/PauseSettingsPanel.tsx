@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { GameState } from '../../domain/index.ts';
+import { missionStep, type GameState } from '../../domain/index.ts';
 import type { GameSettings, KeyBindings } from '../../persistence/settingsRepository.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
@@ -79,7 +79,7 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `giddy-up-galaxy-save-${state.step}.json`;
+    a.download = `giddy-up-galaxy-save-${missionStep(state)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setFeedback({ kind: 'success', text: 'Exported save JSON file.' });

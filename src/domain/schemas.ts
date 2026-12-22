@@ -50,13 +50,18 @@ export const PowerStateSchema = z.object({
 });
 export type PowerState = z.infer<typeof PowerStateSchema>;
 
+/** GUG-008: each started quest's stage, keyed by quest ID. */
+export const QuestLogSchema = z.record(z.string(), z.object({ stage: z.string().min(1) }));
+
+export const GAME_STATE_VERSION = 2;
+
 export const GameStateSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(GAME_STATE_VERSION),
   playerName: z.string().trim().min(1).max(32),
   dogName: z.string().trim().min(1).max(24),
   location: LocationSchema,
   position: PositionSchema,
-  step: MissionStepSchema,
+  quests: QuestLogSchema,
   inventory: z.record(z.string(), z.number().int().nonnegative()),
   collectedSources: z.array(z.string()),
   surveyPosts: z.array(z.string()),
@@ -74,6 +79,16 @@ export const GameStateSchema = z.object({
 });
 
 export type GameState = z.infer<typeof GameStateSchema>;
+
+/**
+ * Version 1 state (v1.0 to GUG-007): a single mission `step` instead of a quest log.
+ * Read only, to upgrade old saves (see migrations.ts).
+ */
+export const GameStateV1Schema = GameStateSchema.omit({ schemaVersion: true, quests: true }).extend({
+  schemaVersion: z.literal(1),
+  step: MissionStepSchema,
+});
+export type GameStateV1 = z.infer<typeof GameStateV1Schema>;
 
 export const RelayChannelSchema = z.enum(['A', 'B', 'C']);
 export type RelayChannel = z.infer<typeof RelayChannelSchema>;
@@ -122,7 +137,9 @@ export type DomainEvent =
   | { type: 'BADGE_AWARDED'; badgeId: string }
   | { type: 'PENNANT_CHANGED'; color: PennantColor }
   | { type: 'POSITION_CHECKPOINTED'; position: Position }
-  | { type: 'PROFILE_UPDATED' };
+  | { type: 'PROFILE_UPDATED' }
+  | { type: 'QUEST_STARTED'; questId: string; stage: string }
+  | { type: 'QUEST_ADVANCED'; questId: string; from: string; to: string; completed: boolean };
 
 export type CommandResult =
   | { ok: true; state: GameState; events: DomainEvent[] }

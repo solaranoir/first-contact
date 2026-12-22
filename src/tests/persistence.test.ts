@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, reduceGameState } from '../domain/index.ts';
+import { createInitialState, reduceGameState, missionStep } from '../domain/index.ts';
 import {
+  CURRENT_SAVE_VERSION,
   SAVE_BACKUP_KEY,
   SAVE_PRIMARY_KEY,
   createSaveRepository,
@@ -46,7 +47,7 @@ describe('Save repository resilience & recovery (A11, A12)', () => {
     const loaded = repo.inspect();
     expect(loaded.status).toBe('ok');
     if (loaded.status === 'ok') {
-      expect(loaded.envelope.state.step).toBe('tune');
+      expect(missionStep(loaded.envelope.state)).toBe('tune');
       expect(loaded.envelope.state.playerName).toBe('Ada');
     }
   });
@@ -68,7 +69,7 @@ describe('Save repository resilience & recovery (A11, A12)', () => {
     expect(loaded.status).toBe('recovered');
     if (loaded.status === 'recovered') {
       expect(loaded.source).toBe('backup');
-      expect(loaded.envelope.state.step).toBe('tune');
+      expect(missionStep(loaded.envelope.state)).toBe('tune');
     }
   });
 
@@ -87,7 +88,7 @@ describe('Save repository resilience & recovery (A11, A12)', () => {
     const storage = createMemoryStorage();
     storage.setItem(
       SAVE_PRIMARY_KEY,
-      JSON.stringify({ version: 2, savedAt: '2027-01-01T00:00:00Z', state: {} }),
+      JSON.stringify({ version: CURRENT_SAVE_VERSION + 1, savedAt: '2027-01-01T00:00:00Z', state: {} }),
     );
     const repo = createSaveRepository(storage);
 

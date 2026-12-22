@@ -306,11 +306,11 @@ test('Backup recovery, newer schema protection, and new game confirmation (A11, 
   await page.getByTestId('continue-game-btn').click();
   await expect(page.getByTestId('hud-step')).toContainText('Beat 3/12');
 
-  // Seed newer schema version v2 and verify protection + confirmation modal
+  // Seed a newer schema version (v3; this build writes v2) and verify protection + confirmation modal
   await page.evaluate(() => {
     localStorage.setItem(
       'gug.save.v1',
-      JSON.stringify({ version: 2, savedAt: '2027-05-01T00:00:00Z', state: {} }),
+      JSON.stringify({ version: 3, savedAt: '2027-05-01T00:00:00Z', state: {} }),
     );
   });
   await page.reload();

@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import {
   GameStateSchema,
+  GameStateV1Schema,
   LOCATION_GEOMETRY,
+  migrateV1State,
   clampPositionToLocation,
+  missionStep,
   reconcileState,
   type GameState,
   type InvariantIssue,
@@ -11,15 +14,38 @@ import { MISSION_STEP_MAP } from '../content/mission.ts';
 import { WORLD_MAPS } from '../content/maps/index.ts';
 import { validateRestoredPosition, type RestoreIssue } from '../world/index.ts';
 
+// The storage keys predate save versioning and stay fixed, so every build finds the same slot.
 export const SAVE_PRIMARY_KEY = 'gug.save.v1';
 export const SAVE_BACKUP_KEY = 'gug.save.backup';
-export const CURRENT_SAVE_VERSION = 1;
+/** 2 since GUG-008 (quest log). Version 1 saves are upgraded on load. */
+export const CURRENT_SAVE_VERSION = 2;
 
 export const SaveEnvelopeSchema = z.object({
   version: z.literal(CURRENT_SAVE_VERSION),
   savedAt: z.string().min(1),
   state: GameStateSchema,
 });
+
+/** v1.0 to GUG-007 saves: one mission `step`, no quest log. */
+const SaveEnvelopeV1Schema = z.object({
+  version: z.literal(1),
+  savedAt: z.string().min(1),
+  state: GameStateV1Schema,
+});
+
+/** Reads a current or older envelope into the current shape. */
+function readEnvelope(json: unknown): { envelope: SaveEnvelope; migratedFrom?: number } | null {
+  const current = SaveEnvelopeSchema.safeParse(json);
+  if (current.success) return { envelope: current.data };
+  const v1 = SaveEnvelopeV1Schema.safeParse(json);
+  if (v1.success) {
+    return {
+      envelope: { version: CURRENT_SAVE_VERSION, savedAt: v1.data.savedAt, state: migrateV1State(v1.data.state) },
+      migratedFrom: 1,
+    };
+  }
+  return null;
+}
 
 export type SaveEnvelope = z.infer<typeof SaveEnvelopeSchema>;
 
@@ -74,7 +100,8 @@ export interface StateRepair {
 }
 
 export function stateRepairMessage(state: GameState): string {
-  const title = MISSION_STEP_MAP[state.step]?.title ?? state.step;
+  const step = missionStep(state);
+  const title = MISSION_STEP_MAP[step]?.title ?? step;
   return `Some of your saved progress didn't fit together, so it was repaired. Your mission continues from: ${title}.`;
 }
 
@@ -106,6 +133,8 @@ export type SaveWriteResult =
 export interface RestoreNotices {
   stateRepair?: StateRepair;
   positionRecovery?: PositionRecovery;
+  /** Set when the save was written by an older version and upgraded in memory. Silent to the player. */
+  migratedFrom?: number;
 }
 
 /** Player-facing notices for a restore, in display order. */
@@ -153,13 +182,17 @@ function parseEnvelope(raw: string):
     return { kind: 'newer_version', version: (json as { version: number }).version };
   }
 
-  const parsed = SaveEnvelopeSchema.safeParse(json);
-  if (!parsed.success) {
+  const read = readEnvelope(json);
+  if (!read) {
     return { kind: 'invalid' };
   }
 
-  const { state, ...notices } = restoreState(parsed.data.state);
-  return { kind: 'ok', envelope: { ...parsed.data, state }, notices };
+  const { state, ...notices } = restoreState(read.envelope.state);
+  return {
+    kind: 'ok',
+    envelope: { ...read.envelope, state },
+    notices: read.migratedFrom ? { ...notices, migratedFrom: read.migratedFrom } : notices,
+  };
 }
 
 export function createSaveRepository(storageOverride?: StorageLike | null) {

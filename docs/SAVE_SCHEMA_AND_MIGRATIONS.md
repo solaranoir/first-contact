@@ -5,18 +5,18 @@
 - **Backup Save:** `gug.save.backup`
 - **Settings (separate):** `gug.settings.v1`
 
-## Envelope Format (Schema Version 1)
+## Envelope Format (Schema Version 2, since GUG-008)
 ```json
 {
-  "version": 1,
-  "savedAt": "2026-12-15T12:00:00.000Z",
+  "version": 2,
+  "savedAt": "2026-12-21T12:00:00.000Z",
   "state": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "playerName": "Juno",
     "dogName": "Scout",
     "location": "ranch",
     "position": { "x": 608, "y": 544 },
-    "step": "arrival",
+    "quests": { "last-broadcast": { "stage": "arrival" } },
     "inventory": {},
     "collectedSources": [],
     "surveyPosts": [],
@@ -35,17 +35,28 @@
 }
 ```
 
+`quests` holds each started quest's stage, keyed by quest ID. First Contact is `last-broadcast`, and its stages are the twelve v1.0 mission steps. The mission step that the HUD, journal and objectives show is read from it with `missionStep(state)`.
+
+**Version 1 (v1.0 to GUG-007)** was identical except for `"version": 1`, `"schemaVersion": 1` and a single `"step": "<mission step>"` in place of `quests`.
+
+## Migration v1 → v2 (GUG-008)
+- **Automatic on every read.** Continue, backup recovery and JSON import accept a version 1 envelope, convert it with the pure `migrateV1State()` in `src/domain/migrations.ts` (`step` becomes `quests["last-broadcast"].stage`; nothing else changes), then run the usual cross-field and position checks on the result.
+- **Silent.** An upgrade is not a repair, so the player sees no notice. The load result carries `migratedFrom: 1`.
+- **Persisted on Continue.** Continue writes the upgraded state as version 2 straight away. The rolling backup keeps the original version 1 save until the next write replaces it.
+- **One-way.** A v1.0 build sees a version 2 save as a newer version: it shows the "Newer Save Protected" notice and does not change it.
+- **Storage keys are unchanged.** `gug.save.v1` is a key name, not a schema version, so every build finds the same slot.
+
 ## Safety & Recovery Guarantees
 1. **Pre-Write Validation:** Every save passes `GameStateSchema` (Zod) and coordinate clamping (`clampPositionToLocation`) before serialization. Reads are validated more strictly (item 6).
-2. **Rolling Backup:** Before overwriting `gug.save.v1`, an existing valid v1 primary save is copied to `gug.save.backup`.
+2. **Rolling Backup:** Before overwriting `gug.save.v1`, an existing valid primary save (current version, or an older one this build can upgrade) is copied to `gug.save.backup`.
 3. **Backup Fallback:** If `gug.save.v1` is corrupt or truncated, `saveRepository.inspect()` validates and restores `gug.save.backup` and displays a non-blocking recovery banner.
-4. **Newer-Version Protection:** If `version > 1` is detected, the repository refuses automatic overwrites and displays a warning on the Title Screen; overwriting requires explicit user confirmation via New Game.
+4. **Newer-Version Protection:** If a `version` above the build's own (2 since GUG-008) is detected, the repository refuses automatic overwrites and displays a warning on the Title Screen; overwriting requires explicit user confirmation via New Game.
 5. **Storage Error Resilience:** Quota or privacy/security exceptions are caught and surfaced via a non-blocking HUD warning; players can export/import JSON snapshots from Pause & Settings.
 6. **Cross-Field Invariants (GUG-003):** Every read reconciles quest, puzzle, inventory, badge, discovery and location fields so they agree with each other. See "Cross-Field Invariants" below.
 7. **Restored Position Validation (GUG-002):** Every read (Continue, backup recovery and JSON import) checks the saved position against the map. It runs after the invariant reconciliation. See the section after that.
 
 ## Cross-Field Invariants (GUG-003)
-The Zod schema checks each field on its own. `reconcileState()` in `src/domain/invariants.ts` checks that the fields agree with each other. In First Contact, almost every field follows from the mission `step`:
+The Zod schema checks each field on its own. `reconcileState()` in `src/domain/invariants.ts` checks that the fields agree with each other. In First Contact, almost every field follows from the mission step (First Contact's stage in `quests`):
 
 | Field | Rule |
 |---|---|
@@ -69,6 +80,7 @@ The Zod schema checks each field on its own. `reconcileState()` in `src/domain/i
 2. **A stalled advance is completed.** If the evidence for the next milestone is already there (for example, all three survey posts sampled while the step still says `survey`), the step moves forward exactly as the reducer would have, repeating while the evidence continues.
 3. **A choice is never invented.** If the step is `return` or later but there is no ending decision, the save rolls back to `decide` and the player chooses again.
 4. **Everything else follows the step.** Flags behind the step are filled in, flags ahead of it are cleared, and derived fields are rebuilt. If the location changes, the player is placed at that map's default spawn.
+5. **The quest log holds only known quests (GUG-008).** Entries for quests the game does not define, or at a stage their quest does not have, are dropped. A missing or unknown First Contact stage is rebuilt from the evidence, starting at `arrival` and advancing by rule 2.
 
 For every state the reducer can produce, the reconciliation changes nothing. Tests check the full story, both endings and 2,000 randomised play sessions that reach every step. Saves that fail the schema are still rejected as before, and the backup save is used if it is valid.
 
@@ -89,9 +101,9 @@ Validation uses the rounded whole-pixel position, because that is the point the 
 
 **What is not changed.** Reading never rewrites storage on its own. The write path still clamps with `clampPositionToLocation` as before. For every valid restored position on the shipped maps, that clamp is a no-op, and a test checks this.
 
-## Future Migrations (v1 → v2+)
+## Future Migrations (v2 → v3+)
 When incrementing `CURRENT_SAVE_VERSION`:
-1. Keep `SaveEnvelopeV1Schema` alongside `SaveEnvelopeV2Schema`.
-2. Add a pure `migrateV1ToV2(v1): v2` function in `src/persistence/saveRepository.ts`.
+1. Keep each older envelope schema (`SaveEnvelopeV1Schema` and the current one) and add the new one.
+2. Add a pure `migrateV2State(v2): v3` in `src/domain/migrations.ts`, and chain it after `migrateV1State` so every older save reaches the current shape.
 3. Record the contract change in a new ADR under `docs/ADRs/`.
-4. Add unit tests verifying v1 fixture upgrade and v3 newer-schema protection.
+4. Add unit tests for upgrading each older version and for protecting the next version up.

@@ -6,6 +6,7 @@ import {
   createInitialState,
   type GameState,
   type Location,
+  missionStep,
 } from '../domain/index.ts';
 import { WORLD_MAPS } from '../content/maps/index.ts';
 import {
@@ -24,6 +25,7 @@ import {
   SAVE_PRIMARY_KEY,
   createSaveRepository,
   type StorageLike,
+  CURRENT_SAVE_VERSION,
 } from '../persistence/saveRepository.ts';
 
 function memoryStorage(): StorageLike & { map: Map<string, string> } {
@@ -37,7 +39,7 @@ function memoryStorage(): StorageLike & { map: Map<string, string> } {
 }
 
 function envelope(state: GameState): string {
-  return JSON.stringify({ version: 1, savedAt: '2026-12-16T00:00:00.000Z', state });
+  return JSON.stringify({ version: CURRENT_SAVE_VERSION, savedAt: '2026-12-16T00:00:00.000Z', state });
 }
 
 const RANCH = WORLD_MAPS.ranch;
@@ -53,7 +55,7 @@ function consistentAt(location: Location, x: number, y: number): GameState {
   const base = at(location, x, y);
   const survey: GameState = {
     ...base,
-    step: 'survey',
+    quests: { 'last-broadcast': { stage: 'survey' } },
     radioIdentified: true,
     collectedSources: ['ranch-locker-kit', 'ranch-locker-fuse'],
     inventory: { 'repair-kit': 1, 'spare-fuse': 1 },
@@ -62,7 +64,7 @@ function consistentAt(location: Location, x: number, y: number): GameState {
   if (location !== 'observatory') return survey;
   return {
     ...survey,
-    step: 'power',
+    quests: { 'last-broadcast': { stage: 'power' } },
     surveyPosts: ['survey-post-north', 'survey-post-ridge', 'survey-post-basin'],
     cableFound: true,
     badges: ['signal-wrangler'],
@@ -248,7 +250,7 @@ describe('GUG-002 save repository integration', () => {
     const storage = memoryStorage();
     const saved: GameState = {
       ...at('ranch', 608, 200),
-      step: 'prepare',
+      quests: { 'last-broadcast': { stage: 'prepare' } },
       radioIdentified: true,
       discoveries: ['ranch-radio-log', 'signal-7113'],
       collectedSources: ['ranch-locker-kit'],
@@ -259,7 +261,7 @@ describe('GUG-002 save repository integration', () => {
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
     expect(res.envelope.state.position).toEqual(RANCH_SPAWN);
-    expect(res.envelope.state.step).toBe('prepare');
+    expect(missionStep(res.envelope.state)).toBe('prepare');
     expect(res.envelope.state.inventory).toEqual({ 'repair-kit': 1 });
     expect(res.positionRecovery).toMatchObject({
       location: 'ranch',

@@ -5,7 +5,7 @@ import {
   MISSION_STEPS,
   MISSION_TITLE,
 } from '../../content/index.ts';
-import { selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
+import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface JournalPanelProps {
@@ -19,7 +19,8 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
   const [tab, setTab] = useState<JournalTab>('mission');
   const [hintsOpen, setHintsOpen] = useState(false);
 
-  const currentIdx = stepIndex(state.step);
+  const step = missionStep(state);
+  const currentIdx = stepIndex(step);
   const currentGuide = MISSION_STEPS[currentIdx] ?? MISSION_STEPS[0]!;
   const pct = selectMissionProgressPercent(state);
 
@@ -99,8 +100,8 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
 
           <div className="card-list">
             {MISSION_STEPS.map((beat, idx) => {
-              const done = idx < currentIdx || state.step === 'complete';
-              const active = idx === currentIdx && state.step !== 'complete';
+              const done = idx < currentIdx || step === 'complete';
+              const active = idx === currentIdx && step !== 'complete';
               return (
                 <div key={beat.step} className="item-card" style={{ padding: '0.6rem 0.8rem' }}>
                   <div>

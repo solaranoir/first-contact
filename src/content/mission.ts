@@ -1,3 +1,4 @@
+import { FIRST_CONTACT_QUEST_ID } from '../domain/index.ts';
 import type {
   BadgeDefinition,
   DiscoveryDefinition,
@@ -6,7 +7,8 @@ import type {
   TerritoryCard,
 } from './schemas.ts';
 
-export const MISSION_ID = 'last-broadcast';
+/** The First Contact quest's ID in the quest registry (GUG-008). */
+export const MISSION_ID = FIRST_CONTACT_QUEST_ID;
 export const MISSION_TITLE = 'First Contact: The Last Broadcast';
 
 export const MISSION_STEPS: readonly MissionStepGuide[] = [

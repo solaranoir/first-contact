@@ -20,6 +20,8 @@ import {
   selectUnlockedLocations,
   type Command,
   type GameState,
+  missionStep,
+  withMissionStep,
 } from '../domain/index.ts';
 
 function runSequence(start: GameState, commands: Command[]): GameState {
@@ -122,7 +124,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
       { type: 'START_MISSION' },
       { type: 'START_MISSION' }, // idempotent
     ]);
-    expect(s.step).toBe('tune');
+    expect(missionStep(s)).toBe('tune');
 
     // Incorrect frequency rejected
     expect(reduceGameState(s, { type: 'IDENTIFY_SIGNAL', frequencyHz: 7_110_000 }).ok).toBe(false);
@@ -135,7 +137,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
       { type: 'COLLECT', sourceId: 'ranch-locker-kit' }, // duplicate collect must not add second item
     ]);
     expect(sPrep.inventory['repair-kit']).toBe(1);
-    expect(sPrep.step).toBe('prepare');
+    expect(missionStep(sPrep)).toBe('prepare');
     expect(canTravelToLocation(sPrep, 'canyon').allowed).toBe(false);
 
     const sDepart = runSequence(sPrep, [
@@ -143,7 +145,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
       { type: 'COLLECT', sourceId: 'ranch-locker-fuse' },
     ]);
     expect(sDepart.inventory['spare-fuse']).toBe(1);
-    expect(sDepart.step).toBe('depart');
+    expect(missionStep(sDepart)).toBe('depart');
     expect(selectHasSupplies(sDepart)).toBe(true);
     expect(selectUnlockedLocations(sDepart)).toEqual(['ranch', 'canyon']);
   });
@@ -157,7 +159,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'COLLECT', sourceId: 'ranch-locker-fuse' },
         { type: 'TRAVEL', destination: 'canyon' },
       ]);
-      expect(s.step).toBe('survey');
+      expect(missionStep(s)).toBe('survey');
 
       // Early return to ranch and revisit canyon must NOT regress step (A17)
       s = runSequence(s, [
@@ -166,7 +168,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'TRAVEL', destination: 'ranch' },
         { type: 'TRAVEL', destination: 'canyon' },
       ]);
-      expect(s.step).toBe('survey');
+      expect(missionStep(s)).toBe('survey');
       expect(s.surveyPosts).toEqual(['survey-post-north']);
 
       // Cannot investigate cable before all 3 survey posts
@@ -176,7 +178,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'SAMPLE_POST', postId: 'survey-post-ridge' },
         { type: 'SAMPLE_POST', postId: 'survey-post-basin' },
       ]);
-      expect(s.step).toBe('companion');
+      expect(missionStep(s)).toBe('companion');
       expect(s.badges).toEqual(['signal-wrangler']);
       expect(selectSurveyProgress(s).complete).toBe(true);
 
@@ -188,7 +190,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'INVESTIGATE_CABLE' }, // idempotent
         { type: 'TRAVEL', destination: 'observatory' },
       ]);
-      expect(s.step).toBe('power');
+      expect(missionStep(s)).toBe('power');
       expect(selectUnlockedLocations(s)).toEqual(['ranch', 'canyon', 'observatory']);
 
       // Failed power switch attempts preserve items (A07)
@@ -210,14 +212,14 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'SET_SWITCH', closed: true },
       ]);
       expect(isPowerRestored(s.power)).toBe(true);
-      expect(s.step).toBe('relay');
+      expect(missionStep(s)).toBe('relay');
 
       // Wrong relay channels rejected (A08)
       expect(reduceGameState(s, { type: 'SELECT_RELAY', channel: 'A' }).ok).toBe(false);
       expect(reduceGameState(s, { type: 'SELECT_RELAY', channel: 'C' }).ok).toBe(false);
 
       s = runSequence(s, [{ type: 'SELECT_RELAY', channel: 'B' }]);
-      expect(s.step).toBe('decode');
+      expect(missionStep(s)).toBe('decode');
       expect(s.inventory['recording']).toBe(1);
       expect(s.badges).toEqual(['signal-wrangler', 'frontier-engineer']);
 
@@ -225,7 +227,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
       expect(reduceGameState(s, { type: 'DECODE_RECORDING', order: [3, 2, 1] }).ok).toBe(false);
 
       s = runSequence(s, [{ type: 'DECODE_RECORDING', order: [1, 2, 3] }]);
-      expect(s.step).toBe('decide');
+      expect(missionStep(s)).toBe('decide');
       return s;
     };
 
@@ -235,7 +237,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
       { type: 'CHOOSE_DECISION', decision: 'reconnect' },
     ]);
     expect(reconnected.decision).toBe('reconnect');
-    expect(reconnected.step).toBe('return');
+    expect(missionStep(reconnected)).toBe('return');
     // Decision is immutable
     expect(reduceGameState(reconnected, { type: 'CHOOSE_DECISION', decision: 'isolate' }).ok).toBe(false);
 
@@ -294,13 +296,13 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
     expect(seenEvents).toEqual([]);
 
     store.dispatch({ type: 'START_MISSION' });
-    expect(seenEvents).toEqual(['MISSION_STARTED']);
+    expect(seenEvents).toEqual(['MISSION_STARTED', 'QUEST_ADVANCED']);
 
-    store.hydrate({ ...createInitialState(), step: 'depart', location: 'ranch' });
-    expect(store.getSnapshot().step).toBe('depart');
+    store.hydrate(withMissionStep({ ...createInitialState(), location: 'ranch' }, 'depart'));
+    expect(missionStep(store.getSnapshot())).toBe('depart');
     store.reset({ playerName: 'Wren', dogName: 'Pip' });
     expect(store.getSnapshot().playerName).toBe('Wren');
-    expect(store.getSnapshot().step).toBe('arrival');
+    expect(missionStep(store.getSnapshot())).toBe('arrival');
     unsubEvents();
   });
 
@@ -336,7 +338,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
     const atCanyon: GameState = {
       ...base,
       location: 'canyon',
-      step: 'power',
+      quests: { 'last-broadcast': { stage: 'power' } },
       radioIdentified: false,
       cableFound: true,
       inventory: { 'repair-kit': 1, 'spare-fuse': 1, 'replacement-cable': 1 },
@@ -356,7 +358,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
     const atObs: GameState = {
       ...base,
       location: 'observatory',
-      step: 'power',
+      quests: { 'last-broadcast': { stage: 'power' } },
       cableFound: true,
       inventory: {},
     };
@@ -379,7 +381,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
     // Already solved power / relay / decode idempotent branches
     const solvedObs: GameState = {
       ...atObs,
-      step: 'decide',
+      quests: { 'last-broadcast': { stage: 'decide' } },
       power: { fuseInstalled: true, cableInstalled: true, switchClosed: true },
       relaySolved: true,
       recordingDecoded: true,

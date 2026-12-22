@@ -11,11 +11,14 @@ import {
   COLLECT_SOURCES,
   LOCATION_GEOMETRY,
   SURVEY_POST_IDS,
-  advanceStep,
   clampPositionToLocation,
   isStepAtLeast,
   isSurveyPostId,
 } from './worldRules.ts';
+import { applyQuestEvents, newGameQuestLog } from './quests/engine.ts';
+import { missionStep } from './quests/missionProgress.ts';
+import { QUEST_REGISTRY } from './quests/registry.ts';
+import type { QuestDefinition } from './quests/types.ts';
 import { evaluateRadioSignal } from './puzzles/radio.ts';
 import {
   evaluateRecordingOrder,
@@ -38,12 +41,12 @@ export function createInitialState(options: NewGameOptions = {}): GameState {
   };
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     playerName,
     dogName,
     location: 'ranch',
     position: { ...LOCATION_GEOMETRY.ranch.spawn },
-    step: 'arrival',
+    quests: newGameQuestLog(QUEST_REGISTRY),
     inventory: {},
     collectedSources: [],
     surveyPosts: [],
@@ -100,7 +103,7 @@ export function canTravelToLocation(
   }
 
   if (destination === 'canyon') {
-    if (!isStepAtLeast(state.step, 'depart')) {
+    if (!isStepAtLeast(missionStep(state), 'depart')) {
       return {
         allowed: false,
         reason:
@@ -122,7 +125,7 @@ export function canTravelToLocation(
   }
 
   // destination === 'ranch'
-  if (!isStepAtLeast(state.step, 'survey')) {
+  if (!isStepAtLeast(missionStep(state), 'survey')) {
     return {
       allowed: false,
       reason: 'You are already at Standing Wave Ranch.',
@@ -131,23 +134,42 @@ export function canTravelToLocation(
   return { allowed: true };
 }
 
-export function reduceGameState(state: GameState, rawCommand: Command): CommandResult {
+/**
+ * Applies a command, then lets every quest react to the events it produced (GUG-008).
+ * `quests` defaults to the game's registry; tests pass their own to exercise the engine.
+ */
+export function reduceGameState(
+  state: GameState,
+  rawCommand: Command,
+  quests: readonly QuestDefinition[] = QUEST_REGISTRY,
+): CommandResult {
   const parsed = CommandSchema.safeParse(rawCommand);
   if (!parsed.success) {
     return { ok: false, reason: 'Invalid command payload.' };
   }
+  const result = reduceCommand(state, parsed.data);
+  if (!result.ok || result.events.length === 0) return result;
 
-  const command = parsed.data;
+  const progressed = applyQuestEvents(quests, result.state.quests, result.state, result.events);
+  if (progressed.events.length === 0) return result;
+  return {
+    ok: true,
+    state: { ...result.state, quests: progressed.log },
+    events: [...result.events, ...progressed.events],
+  };
+}
+
+/** The command's own effect on the world. Quest progress is not touched here. */
+function reduceCommand(state: GameState, command: Command): CommandResult {
   const events: DomainEvent[] = [];
 
   switch (command.type) {
     case 'START_MISSION': {
-      if (state.step !== 'arrival') {
+      if (missionStep(state) !== 'arrival') {
         return { ok: true, state, events };
       }
       const next: GameState = {
         ...state,
-        step: 'tune',
         discoveries: addUnique(state.discoveries, 'ranch-radio-log'),
       };
       events.push({ type: 'MISSION_STARTED' });
@@ -158,7 +180,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'ranch') {
         return { ok: false, reason: 'Use the ranch radio console at Standing Wave Ranch to tune the beacon.' };
       }
-      if (!isStepAtLeast(state.step, 'tune')) {
+      if (!isStepAtLeast(missionStep(state), 'tune')) {
         return { ok: false, reason: 'Read the radio console briefing before tuning the receiver.' };
       }
       if (state.radioIdentified) {
@@ -177,7 +199,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         radioIdentified: true,
-        step: advanceStep(state.step, 'prepare'),
         discoveries: addUnique(state.discoveries, 'signal-7113'),
       };
       events.push({ type: 'SIGNAL_IDENTIFIED', frequencyHz: evaluation.frequencyHz });
@@ -192,7 +213,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== source.location) {
         return { ok: false, reason: 'You must be at the source location to collect this item.' };
       }
-      if (!isStepAtLeast(state.step, source.minStep)) {
+      if (!isStepAtLeast(missionStep(state), source.minStep)) {
         return { ok: false, reason: 'You do not need to salvage this source yet.' };
       }
       if (state.collectedSources.includes(source.id)) {
@@ -201,20 +222,10 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
 
       const nextInventory = addItem(state.inventory, source.itemId, source.quantity);
       const nextSources = addUnique(state.collectedSources, source.id);
-      const hasPreparedSupplies =
-        getItemCount(nextInventory, 'repair-kit') >= 1 &&
-        getItemCount(nextInventory, 'spare-fuse') >= 1;
-
-      const nextStep =
-        state.step === 'prepare' && hasPreparedSupplies
-          ? advanceStep(state.step, 'depart')
-          : state.step;
-
       const next: GameState = {
         ...state,
         inventory: nextInventory,
         collectedSources: nextSources,
-        step: nextStep,
       };
       events.push({
         type: 'ITEM_COLLECTED',
@@ -232,16 +243,10 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       }
       const from = state.location;
       const spawn = LOCATION_GEOMETRY[command.destination].spawn;
-      let nextStep = state.step;
-      if (command.destination === 'canyon' && state.step === 'depart') {
-        nextStep = 'survey';
-      }
-
       const next: GameState = {
         ...state,
         location: command.destination,
         position: { ...spawn },
-        step: nextStep,
       };
       events.push({ type: 'TRAVELED', from, to: command.destination });
       return { ok: true, state: next, events };
@@ -251,7 +256,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'canyon') {
         return { ok: false, reason: 'Survey posts are located in Redshift Badlands.' };
       }
-      if (!isStepAtLeast(state.step, 'survey')) {
+      if (!isStepAtLeast(missionStep(state), 'survey')) {
         return { ok: false, reason: 'Depart for Redshift Badlands before conducting the survey.' };
       }
       if (!isSurveyPostId(command.postId)) {
@@ -264,7 +269,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const nextPosts = [...state.surveyPosts, command.postId];
       const allSampled = SURVEY_POST_IDS.every((id) => nextPosts.includes(id));
 
-      let nextStep = state.step;
       let nextDiscoveries = state.discoveries;
       let nextBadges = state.badges;
 
@@ -275,7 +279,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       });
 
       if (allSampled) {
-        nextStep = advanceStep(state.step, 'companion');
         nextDiscoveries = addUnique(nextDiscoveries, 'observatory-bearing');
         if (!nextBadges.includes('signal-wrangler')) {
           nextBadges = addUnique(nextBadges, 'signal-wrangler');
@@ -287,7 +290,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         surveyPosts: nextPosts,
-        step: nextStep,
         discoveries: nextDiscoveries,
         badges: nextBadges,
       };
@@ -298,7 +300,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'canyon') {
         return { ok: false, reason: 'The buried conduit is in Redshift Badlands.' };
       }
-      if (!isStepAtLeast(state.step, 'companion')) {
+      if (!isStepAtLeast(missionStep(state), 'companion')) {
         return {
           ok: false,
           reason: 'Sample all three canyon survey posts so you know which direction to search first.',
@@ -310,7 +312,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         cableFound: true,
-        step: advanceStep(state.step, 'power'),
         discoveries: addUnique(state.discoveries, 'buried-conduit'),
       };
       events.push({ type: 'CABLE_DISCOVERED' });
@@ -321,7 +322,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'observatory') {
         return { ok: false, reason: 'The power junction is inside Redshift Observatory.' };
       }
-      if (!isStepAtLeast(state.step, 'power')) {
+      if (!isStepAtLeast(missionStep(state), 'power')) {
         return { ok: false, reason: 'Reach the observatory power junction first.' };
       }
       if (state.power.fuseInstalled) {
@@ -348,7 +349,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'observatory') {
         return { ok: false, reason: 'The power junction is inside Redshift Observatory.' };
       }
-      if (!isStepAtLeast(state.step, 'power')) {
+      if (!isStepAtLeast(missionStep(state), 'power')) {
         return { ok: false, reason: 'Reach the observatory power junction first.' };
       }
       if (state.power.cableInstalled) {
@@ -378,7 +379,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'observatory') {
         return { ok: false, reason: 'The main breaker switch is inside Redshift Observatory.' };
       }
-      if (!isStepAtLeast(state.step, 'power')) {
+      if (!isStepAtLeast(missionStep(state), 'power')) {
         return { ok: false, reason: 'Inspect the observatory power junction first.' };
       }
       if (isPowerRestored(state.power)) {
@@ -413,7 +414,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         power: nextPower,
-        step: powered ? advanceStep(state.step, 'relay') : state.step,
         discoveries: powered
           ? addUnique(state.discoveries, 'observatory-powered')
           : state.discoveries,
@@ -454,7 +454,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
         ...state,
         relaySolved: true,
         inventory: nextInventory,
-        step: advanceStep(state.step, 'decode'),
         discoveries: addUnique(state.discoveries, 'relay-channel-b'),
         badges: nextBadges,
       };
@@ -480,7 +479,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         recordingDecoded: true,
-        step: advanceStep(state.step, 'decide'),
         discoveries: addUnique(state.discoveries, 'beyond-the-line'),
       };
       events.push({ type: 'RECORDING_DECODED' });
@@ -506,7 +504,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       const next: GameState = {
         ...state,
         decision: command.decision,
-        step: advanceStep(state.step, 'return'),
         discoveries: addUnique(state.discoveries, discoveryId),
       };
       events.push({ type: 'DECISION_MADE', decision: command.decision });
@@ -517,7 +514,7 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
       if (state.location !== 'ranch') {
         return { ok: false, reason: 'Return to Standing Wave Ranch workshop to install the receiver upgrade.' };
       }
-      if (state.decision === null || !isStepAtLeast(state.step, 'return')) {
+      if (state.decision === null || !isStepAtLeast(missionStep(state), 'return')) {
         return { ok: false, reason: 'Resolve the Redshift Observatory mission before upgrading the ranch receiver.' };
       }
       if (state.upgradeInstalled) {
@@ -541,7 +538,6 @@ export function reduceGameState(state: GameState, rawCommand: Command): CommandR
         ...state,
         upgradeInstalled: true,
         inventory: nextInventory,
-        step: advanceStep(state.step, 'complete'),
         discoveries: addUnique(state.discoveries, 'standing-wave-upgraded'),
         badges: nextBadges,
       };

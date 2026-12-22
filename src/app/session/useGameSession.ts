@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { MapInteractable } from '../../content/index.ts';
-import { gameStore, type Location } from '../../domain/index.ts';
+import { gameStore, missionStep, type Location } from '../../domain/index.ts';
 import { mountFrontierGame } from '../../game/createGame.ts';
 import type { GameBridge, NavigationUpdate } from '../../game/bridge.ts';
 import type { GameSettings } from '../../persistence/settingsRepository.ts';
@@ -66,7 +66,7 @@ export function useGameSession(
         ...bridge.getDiagnostics(),
         storeListeners: gameStore.getListenerCounts(),
         location: snap.location,
-        step: snap.step,
+        step: missionStep(snap),
       };
     };
 

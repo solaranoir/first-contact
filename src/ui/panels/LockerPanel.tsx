@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ITEM_BY_ID } from '../../content/index.ts';
-import { isStepAtLeast, type GameState } from '../../domain/index.ts';
+import { isStepAtLeast, missionStep, type GameState } from '../../domain/index.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface LockerPanelProps {
@@ -16,7 +16,7 @@ const LOCKER_ENTRIES = [
 
 export const LockerPanel: React.FC<LockerPanelProps> = ({ state, onCollect, onClose }) => {
   const [message, setMessage] = useState<string | null>(null);
-  const unlocked = isStepAtLeast(state.step, 'prepare');
+  const unlocked = isStepAtLeast(missionStep(state), 'prepare');
 
   const handleCollect = (sourceId: string) => {
     const res = onCollect(sourceId);
