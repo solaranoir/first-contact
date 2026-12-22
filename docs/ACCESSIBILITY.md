@@ -7,6 +7,7 @@
    - Movement: `WASD` or Arrow keys (remappable in Settings).
    - Interactions: `E` (remappable) or press `L` to open the **Area Landmarks** directory and interact with any scene object directly via keyboard.
    - Menus: `J` Journal, `M` Wayfarer Map, `I` Field Pack, `Esc` Pause/Close.
+   - The GUG-012 "Saved in another tab" panel is a standard modal. Its three choices are labelled buttons, and "Autosave paused" in Pause is announced with `role="alert"`.
    - All modals use `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trapping (`Tab` / `Shift+Tab`), `Escape` to dismiss, and automatic focus restoration to the triggering control on close.
 2. **Color & Contrast Verification:**
    - Stardust (`#F4EAD6`) on Midnight (`#192A32`): **> 11:1 (AAA)**

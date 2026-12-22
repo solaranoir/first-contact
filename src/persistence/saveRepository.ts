@@ -126,8 +126,21 @@ export function restoreState(state: GameState): {
 }
 
 export type SaveWriteResult =
-  | { ok: true; savedAt: string }
-  | { ok: false; warning: string };
+  | { ok: true; savedAt: string; /** The exact text written to the primary slot. */ raw: string }
+  | { ok: false; warning: string; /** GUG-012: the slot changed since this session last read or wrote it. */ conflict?: true };
+
+export interface SaveWriteOptions {
+  allowOverwriteNewer?: boolean;
+  /**
+   * GUG-012 optimistic concurrency: the primary slot's exact text when this session last read or
+   * wrote it (null = it was empty). If the slot holds anything else, another tab or window has
+   * saved since, and the write is refused with `conflict`. Omit to write unconditionally.
+   */
+  expectedPrimary?: string | null;
+}
+
+export const SAVE_CONFLICT_WARNING =
+  'This expedition was saved in another tab or window, so autosave is paused here to protect that progress.';
 
 /** Corrections made while reading a save. Absent fields mean nothing was changed. */
 export interface RestoreNotices {
@@ -144,8 +157,8 @@ export function restoreNoticeMessages(notices: RestoreNotices): string[] {
 
 export type SaveLoadResult =
   | { status: 'empty' }
-  | ({ status: 'ok'; envelope: SaveEnvelope; source: 'primary' } & RestoreNotices)
-  | ({ status: 'recovered'; envelope: SaveEnvelope; source: 'backup'; warning: string } & RestoreNotices)
+  | ({ status: 'ok'; envelope: SaveEnvelope; source: 'primary'; primaryRaw: string } & RestoreNotices)
+  | ({ status: 'recovered'; envelope: SaveEnvelope; source: 'backup'; warning: string; primaryRaw: string | null } & RestoreNotices)
   | { status: 'newer_version'; detectedVersion: number; rawPrimary: string; warning: string }
   | { status: 'corrupt'; rawPrimary: string | null; warning: string }
   | { status: 'storage_error'; warning: string };
@@ -227,7 +240,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     if (rawPrimary !== null) {
       const primaryParsed = parseEnvelope(rawPrimary);
       if (primaryParsed.kind === 'ok') {
-        return { status: 'ok', source: 'primary', envelope: primaryParsed.envelope, ...primaryParsed.notices };
+        return { status: 'ok', source: 'primary', primaryRaw: rawPrimary, envelope: primaryParsed.envelope, ...primaryParsed.notices };
       }
       if (primaryParsed.kind === 'newer_version') {
         return {
@@ -245,6 +258,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
         return {
           status: 'recovered',
           source: 'backup',
+          primaryRaw: rawPrimary,
           warning:
             'Primary save data was damaged, so Standing Wave Ranch recovered your last verified backup save.',
           envelope: backupParsed.envelope,
@@ -261,7 +275,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     };
   }
 
-  function save(state: GameState, options: { allowOverwriteNewer?: boolean } = {}): SaveWriteResult {
+  function save(state: GameState, options: SaveWriteOptions = {}): SaveWriteResult {
     const storage = getStorage();
     if (!storage) {
       return {
@@ -285,6 +299,9 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
 
     try {
       const existingPrimary = storage.getItem(SAVE_PRIMARY_KEY);
+      if (options.expectedPrimary !== undefined && existingPrimary !== options.expectedPrimary) {
+        return { ok: false, conflict: true, warning: SAVE_CONFLICT_WARNING };
+      }
       if (existingPrimary !== null) {
         const parsedExisting = parseEnvelope(existingPrimary);
         if (parsedExisting.kind === 'newer_version' && !options.allowOverwriteNewer) {
@@ -304,8 +321,9 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
         savedAt,
         state: clampedState,
       };
-      storage.setItem(SAVE_PRIMARY_KEY, JSON.stringify(envelope));
-      return { ok: true, savedAt };
+      const raw = JSON.stringify(envelope);
+      storage.setItem(SAVE_PRIMARY_KEY, raw);
+      return { ok: true, savedAt, raw };
     } catch {
       return {
         ok: false,
@@ -315,7 +333,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     }
   }
 
-  function clearSaves(): SaveWriteResult {
+  function clearSaves(): { ok: true } | { ok: false; warning: string } {
     const storage = getStorage();
     if (!storage) {
       return { ok: false, warning: 'Local storage unavailable.' };
@@ -323,7 +341,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     try {
       storage.removeItem(SAVE_PRIMARY_KEY);
       storage.removeItem(SAVE_BACKUP_KEY);
-      return { ok: true, savedAt: new Date().toISOString() };
+      return { ok: true };
     } catch {
       return { ok: false, warning: 'Could not clear browser storage.' };
     }
@@ -359,6 +377,17 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     };
   }
 
+  /** The primary slot's exact text (null when empty), or undefined when storage can't be read. */
+  function readPrimaryRaw(): string | null | undefined {
+    const storage = getStorage();
+    if (!storage) return undefined;
+    try {
+      return storage.getItem(SAVE_PRIMARY_KEY);
+    } catch {
+      return undefined;
+    }
+  }
+
   function hasExistingSave(): boolean {
     const res = inspect();
     return res.status !== 'empty' && res.status !== 'storage_error';
@@ -370,6 +399,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     clearSaves,
     exportJson,
     importJson,
+    readPrimaryRaw,
     hasExistingSave,
   };
 }

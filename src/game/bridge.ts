@@ -31,6 +31,8 @@ export interface GameBridge {
   travelToLandmark: (interactableId: string, mode: LandmarkTravelMode) => void;
   /** Stops automated travel (explicit cancel control). */
   cancelNavigation: () => void;
+  /** GUG-012: saves the player's position now (tab hidden or closing). */
+  commitCheckpoint: () => void;
   destroy: () => void;
   getDiagnostics: () => {
     sceneTransitions: number;
