@@ -91,6 +91,19 @@ const CANYON_GEOLOGY_V4: WorldObjectInput[] = [
   prop('canyon-v3-south-rim-ext', 118, 952, 'art.canyon-v3-escarpment-ridge', 560, 176, { sortOffset: 10 }),
   prop('canyon-v3-iron-wall-ext', 1372, 912, 'art.canyon-v3-escarpment-north', 560, 136, { sortOffset: 10 }),
 
+  // ── GUG-046 E1: THE OBSERVATORY BEYOND THE PASS ──
+  // Three-quarter scale, behind the right-hand pass wall but in front of the north escarpment,
+  // so the rocks hide its base and the dome rises over the pass. Decoration only: no collider.
+  // It lights up once observatory power is restored.
+  {
+    id: 'canyon-observatory-exterior',
+    position: { x: 1462, y: 150 },
+    visuals: [
+      { assetId: 'art.obs-exterior-dark', displaySize: { width: 144, height: 126 }, origin: { x: 0.5, y: 0.98 }, visibleWhen: { key: 'power-restored', equals: false } },
+      { assetId: 'art.obs-exterior-lit', displaySize: { width: 144, height: 126 }, origin: { x: 0.5, y: 0.98 }, visibleWhen: { key: 'power-restored', equals: true } },
+    ],
+  },
+
   // ── D. OBSERVATORY PASS PURPOSE-BUILT OPPOSING CANYON WALLS (B9.06 left & right) ──
   prop('canyon-v4-pass-wall-left', 1260, 240, 'art.canyon-v4-pass-left', 360, 180, { sortOffset: -20 }),
   prop('canyon-v4-pass-wall-right', 1484, 306, 'art.canyon-v4-pass-right', 360, 180, { sortOffset: 16 }),

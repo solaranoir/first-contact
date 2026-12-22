@@ -499,6 +499,22 @@ describe('visibleWhen on visuals (GUG-037)', () => {
       }
     }
   });
+
+  it('shows exactly one relay rack and one Badlands exterior for every state (GUG-046)', () => {
+    const shownAssets = (mapId: 'observatory' | 'canyon', objectId: string, state: ReturnType<typeof createInitialState>) =>
+      buildRenderPlan(worldMapFor(mapId), [])
+        .filter((i) => i.kind === 'visual' && i.objectId === objectId && (!i.visibleWhen || evaluateCondition(state, i.visibleWhen)))
+        .map((i) => (i.kind === 'visual' ? i.assetId : ''));
+    const on = { fuseInstalled: true, cableInstalled: true, switchClosed: true };
+    for (const relaySolved of [false, true]) {
+      const state = { ...createInitialState(), power: on, relaySolved };
+      expect(shownAssets('observatory', 'observatory-relay', state)).toEqual([relaySolved ? 'art.obs-relay-rack-online' : 'art.obs-relay-rack']);
+    }
+    for (const restored of [false, true]) {
+      const state = { ...createInitialState(), ...(restored ? { power: on } : {}) };
+      expect(shownAssets('canyon', 'canyon-observatory-exterior', state)).toEqual([restored ? 'art.obs-exterior-lit' : 'art.obs-exterior-dark']);
+    }
+  });
 });
 
 describe('terrain textures (GUG-037)', () => {

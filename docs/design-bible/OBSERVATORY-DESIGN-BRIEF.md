@@ -29,7 +29,7 @@ Rules:
 - Every object has the same heavy dark outline (S-6) and the same light grime and edge wear. Nothing is pristine and nothing is wrecked.
 - **Amber means power.** Use it only on lit lamps, screens and indicators, so it reads as a state cue.
 - Navy blue is not part of this room. Some preview sheets drifted towards navy panels. Use gunmetal teal-grey instead.
-- No baked text or lettering (bible rule). The relay rack's single A/B/C channel letters are the one proposed exception, because they match the puzzle.
+- No baked text or lettering (bible rule). The relay rack's channels carry no letters; the puzzle names them in the interface.
 
 ## 3. Light (S-9)
 
@@ -97,7 +97,7 @@ The observatory should be seen before it is entered.
 
 ## 8. Still to request
 
-**Received after this brief was first written** (structure atlas and exterior): the I4 straight channel pieces in both states (O-R2, in engine), the S4 and S5 pillars at their footprint sizes (O-R4, in engine), east wall modules (O-R6, in engine), the red emergency glow (O-R7, in engine), and the exterior (O-R8, under review). The atlas wall strip is a front face, so O-R3 is still open.
+**Received after this brief was first written** (structure atlas and exterior): the I4 straight channel pieces in both states (O-R2, in engine), the S4 and S5 pillars at their footprint sizes (O-R4, in engine), east wall modules (O-R6, in engine), the red emergency glow (O-R7, in engine), and the exterior (O-R8, placed on the crest above Observatory Pass). Later sets also delivered the relay rack pair (O-R1), the side wall strip (O-R3) and the wall-base grime (O-R5). Every request in this list is now answered. The atlas wall strip is a front face, so O-R3 is still open.
 
 Each item below is ready to paste after the style block. Every request needs real transparency (S-10): no cream or white matte, no coloured fringe, one object per file, and paired states on identical canvases.
 
