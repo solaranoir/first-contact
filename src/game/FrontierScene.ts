@@ -12,6 +12,7 @@ import { gameStore, type GameState, type Location } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import {
   WorldMapDefinitionSchema,
+  createNavigationService,
   geometryStateSignature,
   resolveInteractables,
   resolveWorldGeometry,
@@ -24,7 +25,7 @@ import { SCOUT_ASSET_IDS, ScoutView } from './actors/scoutView.ts';
 import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from './bridge.ts';
 import { CameraDirector } from './camera/cameraDirector.ts';
 import { cameraModeFor } from './camera/cameraModes.ts';
-import { companionAtStart, companionBesideAnchor, stepCompanion, type CompanionState } from './companion/scoutCompanion.ts';
+import { ScoutCompanion } from './companion/scoutCompanion.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { KeyboardInput, hasMovementInput } from './input/keyboardInput.ts';
 import { InteractionController } from './interaction/interactionController.ts';
@@ -60,7 +61,7 @@ function previewEnabled(): boolean {
  * in its own module:
  * - world rendering: rendering/worldRenderer.ts; camera: camera/cameraDirector.ts
  * - player: movement/playerMovement.ts (state and rules), actors/playerView.ts (drawing)
- * - companion: companion/scoutCompanion.ts (behaviour), actors/scoutView.ts (drawing)
+ * - companion: companion/scoutCompanion.ts + scoutFollower.ts (behaviour), actors/scoutView.ts (drawing)
  * - interactions: interaction/interactionController.ts; route travel: navigation/routeDirector.ts
  * - keyboard: input/keyboardInput.ts
  * The scene keeps the world model (map, geometry), the store subscription and the bridge API.
@@ -76,7 +77,9 @@ export class FrontierScene extends Phaser.Scene {
 
   private movement!: PlayerMovement;
   private playerView!: PlayerView;
-  private companion!: CompanionState;
+  private companion!: ScoutCompanion;
+  /** Scout's own navigation service (GUG-011); its grid cache outlives restarts like the player's. */
+  private readonly scoutNavigation = createNavigationService();
   private scoutView!: ScoutView;
   private interactions!: InteractionController;
   private camera!: CameraDirector;
@@ -105,9 +108,9 @@ export class FrontierScene extends Phaser.Scene {
     this.geometrySignature = geometryStateSignature(this.world, snap);
     this.geometry = resolveWorldGeometry(this.world, snap);
     this.movement = new PlayerMovement(this.world, snap.position);
-    this.companion = companionAtStart(snap.position);
+    this.companion = new ScoutCompanion(snap.position, this.geometry, this.scoutNavigation);
     this.playerView = new PlayerView(this, this.movement.facing);
-    this.scoutView = new ScoutView(this, this.companion.facing);
+    this.scoutView = new ScoutView(this, this.companion.state.facing);
     this.interactions = new InteractionController(this, resolveInteractables(this.world), (obj) =>
       this.runtime.callbacks.onNearbyChange(obj),
     );
@@ -179,7 +182,7 @@ export class FrontierScene extends Phaser.Scene {
 
     // Creation order is draw order between equal depths: shadows, then sprites, then locator rings.
     const player = this.movement.position;
-    const scout = this.companion.position;
+    const scout = this.companion.state.position;
     this.scoutView.createShadow(scout);
     this.playerView.createShadow(player);
     this.scoutView.createSprite(scout);
@@ -256,6 +259,7 @@ export class FrontierScene extends Phaser.Scene {
     this.overlay?.destroy();
     this.overlay = null;
     this.routes.destroy();
+    this.scoutNavigation.dispose();
   }
 
   // ---- Bridge API (createGame.ts) ----
@@ -309,6 +313,7 @@ export class FrontierScene extends Phaser.Scene {
       cameraMode: cameraModeFor(this.world.camera, this.runtime.settings, !!this.interactions.nearby),
       playerTexture: this.playerView.textureKey,
       dogTexture: this.scoutView.textureKey,
+      scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
     };
   }
@@ -339,9 +344,9 @@ export class FrontierScene extends Phaser.Scene {
     this.playerView.face(this.movement.facing);
     this.playerView.refresh(gameStore.getSnapshot()); // also when the facing is unchanged, as before
     this.playerView.place(this.movement.position);
-    this.companion = companionBesideAnchor(this.movement.position, this.companion.facing);
-    this.scoutView.face(this.companion.facing);
-    this.scoutView.place(this.companion.position);
+    const scout = this.companion.placeBeside(this.movement.position, this.geometry);
+    this.scoutView.face(scout.facing);
+    this.scoutView.place(scout.position);
     this.movement.commitCheckpoint();
     this.updateNearby();
     this.runtime.callbacks.onInteract(obj);
@@ -421,10 +426,11 @@ export class FrontierScene extends Phaser.Scene {
     this.playerView.render(this.movement.position, moved, dt, reducedMotion);
 
     // Companion.
-    const follow = stepCompanion(this.companion, this.movement.position, this.geometry, dt);
-    this.companion = follow.state;
-    this.scoutView.face(this.companion.facing);
-    this.scoutView.render(this.companion.position, follow.moved, this.movement.position, dt, reducedMotion);
+    // GUG-011: breadcrumbs, routes, and a faded relocation when he is stuck or separated.
+    const follow = this.companion.step(this.movement.position, this.geometry, dt);
+    if (follow.recovered) this.scoutView.relocate(reducedMotion);
+    this.scoutView.face(follow.state.facing);
+    this.scoutView.render(follow.state.position, follow.moved, this.movement.position, dt, reducedMotion);
 
     // Foreground occluders fade when she walks behind them.
     const player = this.movement.position;
@@ -461,7 +467,7 @@ export class FrontierScene extends Phaser.Scene {
 
     const overview = this.camera.overviewActive;
     this.playerView.updateLocator(this.movement.position, overview, this.pulseTime, reducedMotion);
-    this.scoutView.updateLocator(this.companion.position, overview, this.pulseTime, reducedMotion);
+    this.scoutView.updateLocator(this.companion.state.position, overview, this.pulseTime, reducedMotion);
 
     this.worldRenderer?.updateAmbient(dt, reducedMotion);
     this.routes.update(deltaMs, reducedMotion);

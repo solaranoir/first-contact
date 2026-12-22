@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { locationGeometry, TILE_SIZE } from '../domain/index.ts';
 import { MAPS, mapFor, validateContentRegistry, worldMapFor } from '../content/index.ts';
-import { findNearestInteractable, isPositionWalkable, resolveMovement, stepCompanionFollow } from '../game/collision.ts';
+import { findNearestInteractable, isPositionWalkable, resolveMovement } from '../game/collision.ts';
 
 // GUG-010 migration proof. The golden fixture was captured from the v1.0 implementation
 // (commit 41a4823) before migration. It must never be regenerated from new code.
@@ -81,9 +81,11 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
     expect(mismatches).toEqual([]);
   });
 
-  it('reproduces an identical 4,000-step player and companion walk', () => {
+  // The fixture records [player x, player y, Scout x, Scout y] every 20 steps. GUG-011 replaced
+  // Scout's v1.0 follow rule (approved), so only the player's half is still compared; the fixture
+  // itself is unchanged. Scout's behaviour is covered by scoutNavigation.test.ts.
+  it('reproduces an identical 4,000-step player walk', () => {
     let p = { ...map.spawn };
-    let dog = { x: p.x - 28, y: p.y + 18 };
     const path: number[] = [];
     let seed = 12345;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -91,10 +93,9 @@ describe.each(['ranch', 'canyon', 'observatory'] as const)('v1.0 behaviour prese
       const a = rnd() * Math.PI * 2;
       const s = 1 + rnd() * 6;
       p = resolveMovement(p, Math.cos(a) * s, Math.sin(a) * s, map.geometry);
-      dog = stepCompanionFollow(dog, p, map.geometry, 1 / 60);
-      if (i % 20 === 0) path.push(Math.round(p.x * 100), Math.round(p.y * 100), Math.round(dog.x * 100), Math.round(dog.y * 100));
+      if (i % 20 === 0) path.push(Math.round(p.x * 100), Math.round(p.y * 100));
     }
-    expect(path).toEqual(g.path);
+    expect(path).toEqual(g.path.filter((_, i) => i % 4 < 2));
   });
 });
 

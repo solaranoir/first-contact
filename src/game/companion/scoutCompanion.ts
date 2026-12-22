@@ -1,51 +1,81 @@
 import type { Position } from '../../domain/index.ts';
-import type { WorldGeometry } from '../../world/index.ts';
+import type { NavigationService, WorldGeometry } from '../../world/index.ts';
 import { facingFromDelta, type Facing } from '../actors/facing.ts';
-import { stepCompanionFollow } from '../collision.ts';
+import { ScoutFollower, type RecoveryReason, type ScoutFollowerOptions, type ScoutMode } from './scoutFollower.ts';
 
 /**
  * Scout's behaviour, Phaser-free: where he stands, which way he faces, and how he follows.
- * Following itself is the unchanged v1.0 rule (collision.ts stepCompanionFollow; GUG-011 owns
- * real companion navigation). ScoutView draws the result.
+ * Following is GUG-011 navigation (scoutFollower.ts: breadcrumbs, routes, safe recovery).
+ * ScoutView draws the result.
  */
 export interface CompanionState {
   readonly position: Position;
   readonly facing: Facing;
 }
 
-/** Movement under this (world units per frame) counts as standing still. */
-const MOVED_THRESHOLD = 0.25;
+export interface CompanionStep {
+  readonly state: CompanionState;
+  readonly moved: boolean;
+  readonly mode: ScoutMode;
+  readonly recovered: RecoveryReason | null;
+}
+
 /** Standing further than this from the player, he turns to look at her. */
 const LOOK_AT_PLAYER_DISTANCE = 10;
 
-/** Scene start: behind and to the left of the player, facing east. */
-export function companionAtStart(player: Position): CompanionState {
-  return { position: { x: player.x - 28, y: player.y + 18 }, facing: 'east' };
-}
+export class ScoutCompanion {
+  private readonly follower: ScoutFollower;
+  private current: CompanionState;
 
-/** Direct landmark travel: beside the anchor the player was placed on, looking at her. */
-export function companionBesideAnchor(anchor: Position, facing: Facing): CompanionState {
-  const position = { x: anchor.x - 26, y: anchor.y + 14 };
-  return { position, facing: facingFromDelta(anchor.x - position.x, anchor.y - position.y, facing) };
-}
+  /** Scene start: at the nearest safe spot behind the player (normally behind and left), facing east. */
+  constructor(
+    player: Position,
+    geometry: WorldGeometry,
+    navigation?: NavigationService,
+    options: Partial<ScoutFollowerOptions> = {},
+  ) {
+    this.follower = new ScoutFollower(player, navigation, options);
+    this.current = { position: this.follower.placeNear(player, geometry), facing: 'east' };
+  }
 
-/** One frame of following: moving, he faces where he goes; standing, he looks at the player. */
-export function stepCompanion(
-  state: CompanionState,
-  player: Position,
-  geometry: WorldGeometry,
-  dt: number,
-): { state: CompanionState; moved: boolean } {
-  const position = stepCompanionFollow(state.position, player, geometry, dt);
-  const dx = position.x - state.position.x;
-  const dy = position.y - state.position.y;
-  const moved = Math.hypot(dx, dy) > MOVED_THRESHOLD;
-  const toPlayerX = player.x - position.x;
-  const toPlayerY = player.y - position.y;
-  const facing = moved
-    ? facingFromDelta(dx, dy, state.facing)
-    : Math.hypot(toPlayerX, toPlayerY) > LOOK_AT_PLAYER_DISTANCE
-      ? facingFromDelta(toPlayerX, toPlayerY, state.facing)
-      : state.facing;
-  return { state: { position, facing }, moved };
+  get state(): CompanionState {
+    return this.current;
+  }
+
+  get mode(): ScoutMode {
+    return this.follower.mode;
+  }
+
+  get trail(): readonly Position[] {
+    return this.follower.trail;
+  }
+
+  /** Direct landmark travel: beside the player's new spot, looking at her; the trail starts again. */
+  placeBeside(player: Position, geometry: WorldGeometry): CompanionState {
+    const position = this.follower.placeNear(player, geometry);
+    this.current = { position, facing: facingFromDelta(player.x - position.x, player.y - position.y, this.current.facing) };
+    return this.current;
+  }
+
+  /** One frame: record her footsteps, follow, then face where he went or look at her. */
+  step(player: Position, geometry: WorldGeometry, dt: number): CompanionStep {
+    this.follower.recordPlayer(player);
+    const before = this.current.position;
+    const res = this.follower.step(player, geometry, dt);
+    const position = res.position;
+    const toPlayerX = player.x - position.x;
+    const toPlayerY = player.y - position.y;
+    const facing =
+      res.moved && !res.recovered
+        ? facingFromDelta(position.x - before.x, position.y - before.y, this.current.facing)
+        : Math.hypot(toPlayerX, toPlayerY) > LOOK_AT_PLAYER_DISTANCE
+          ? facingFromDelta(toPlayerX, toPlayerY, this.current.facing)
+          : this.current.facing;
+    this.current = { position, facing };
+    return { state: this.current, moved: res.moved && !res.recovered, mode: res.mode, recovered: res.recovered };
+  }
+
+  dispose(): void {
+    this.follower.dispose();
+  }
 }

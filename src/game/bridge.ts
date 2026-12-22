@@ -51,6 +51,8 @@ export interface GameBridge {
     cameraMode?: string;
     playerTexture?: string;
     dogTexture?: string;
+    /** Scout's position and follow mode (GUG-011). */
+    scout?: { x: number; y: number; mode: string };
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
   };

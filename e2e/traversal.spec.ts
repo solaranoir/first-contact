@@ -11,9 +11,11 @@ import { clickAndArrive, clickWorld, diag, startNewGame, waitForSceneReady } fro
  *   no sample may move further than two frames of walking (PLAYER_SPEED 190 px/s with the
  *   scene's 50 ms delta cap = 9.5 px per frame, so 24 px with slack). Any teleport fails.
  * - A click listener counts presses of the HUD shortcuts, which must stay at zero.
+ * - GUG-011: the same recorder samples Scout. He must keep up on every map (rarely far from the
+ *   player, few relocations) and end the journey at her side.
  */
 
-type Sample = { x: number; y: number; loc: string; scenes: number };
+type Sample = { x: number; y: number; loc: string; scenes: number; sx: number; sy: number };
 type Recorder = { samples: Sample[]; shortcutClicks: string[]; errors: string[] };
 declare global {
   interface Window {
@@ -32,7 +34,7 @@ async function installRecorder(page: Page) {
       requestAnimationFrame(tick);
       try {
         const d = window.__GUG_DIAGNOSTICS__?.();
-        if (d) rec.samples.push({ x: d.player.x, y: d.player.y, loc: d.location, scenes: d.sceneTransitions });
+        if (d) rec.samples.push({ x: d.player.x, y: d.player.y, loc: d.location, scenes: d.sceneTransitions, sx: d.scout?.x ?? 0, sy: d.scout?.y ?? 0 });
       } catch (e) {
         rec.errors.push(String(e));
       }
@@ -50,7 +52,19 @@ async function installRecorder(page: Page) {
   }, SHORTCUTS);
 }
 
-type MovementReport = { jumps: string[]; walked: Record<string, number>; shortcutClicks: string[]; errors: string[] };
+type ScoutReport = { frames: number; far: number; relocations: number };
+type MovementReport = {
+  jumps: string[];
+  walked: Record<string, number>;
+  /** Per map: sampled frames, frames with Scout over SCOUT_FAR_PX away, and Scout relocations. */
+  scout: Record<string, ScoutReport>;
+  shortcutClicks: string[];
+  errors: string[];
+};
+
+const SCOUT_FAR_PX = 200;
+/** Scout's catch-up speed (205 px/s) over a 50 ms frame is ~10 px; a bigger step is a relocation. */
+const SCOUT_RELOCATION_PX = 40;
 
 /** Reads and clears the recording: teleport-sized jumps, distance walked per map, shortcut clicks. */
 async function readMovement(page: Page): Promise<MovementReport> {
@@ -66,6 +80,7 @@ async function readMovement(page: Page): Promise<MovementReport> {
   });
   const walked: Record<string, number> = {};
   const jumps: string[] = [];
+  const scout: Record<string, ScoutReport> = {};
   let lastChange = -Infinity;
   for (let i = 1; i < rec.samples.length; i++) {
     const a = rec.samples[i - 1]!;
@@ -79,8 +94,12 @@ async function readMovement(page: Page): Promise<MovementReport> {
     if (i - lastChange <= 5) continue;
     if (d > MAX_STEP_PX) jumps.push(`${b.loc}: (${a.x},${a.y}) → (${b.x},${b.y}) = ${d.toFixed(1)} px`);
     walked[b.loc] = (walked[b.loc] ?? 0) + d;
+    const sc = (scout[b.loc] ??= { frames: 0, far: 0, relocations: 0 });
+    sc.frames++;
+    if (Math.hypot(b.sx - b.x, b.sy - b.y) > SCOUT_FAR_PX) sc.far++;
+    if (Math.hypot(b.sx - a.sx, b.sy - a.sy) > SCOUT_RELOCATION_PX) sc.relocations++;
   }
-  return { jumps, walked, shortcutClicks: rec.shortcutClicks, errors: rec.errors };
+  return { jumps, walked, scout, shortcutClicks: rec.shortcutClicks, errors: rec.errors };
 }
 
 /** Holds a movement key until the player passes a coordinate (or stops moving against a wall). */
@@ -261,7 +280,7 @@ for (const decision of ['reconnect', 'isolate'] as const) {
     await expect(page.getByTestId('ending-panel')).toContainText(
       decision === 'reconnect' ? 'COPPER MERIDIAN: ONLINE' : 'LOCAL RECORDING PRESERVED',
     );
-    const { jumps, walked, shortcutClicks, errors: recorderErrors } = await readMovement(page);
+    const { jumps, walked, scout, shortcutClicks, errors: recorderErrors } = await readMovement(page);
     expect(recorderErrors).toEqual([]);
     expect(shortcutClicks, 'HUD travel shortcuts were used').toEqual([]);
     expect(jumps, 'player position jumped without walking').toEqual([]);
@@ -271,8 +290,18 @@ for (const decision of ['reconnect', 'isolate'] as const) {
     expect(walked.canyon ?? 0).toBeGreaterThan(2000);
     expect(walked.observatory ?? 0).toBeGreaterThan(1200);
 
+    // GUG-011: Scout kept up on foot on every map.
+    console.log(`[GUG-011] ${decision}: Scout ${JSON.stringify(scout)}`);
+    for (const map of ['ranch', 'canyon', 'observatory']) {
+      const s = scout[map]!;
+      expect(s.far / s.frames, `${map}: share of frames Scout was over ${SCOUT_FAR_PX} px away`).toBeLessThan(0.1);
+      expect(s.relocations, `${map}: Scout relocations`).toBeLessThanOrEqual(3);
+    }
+
     const final = await diag(page);
     expect(final.location).toBe('ranch');
+    expect(final.scout, 'Scout diagnostics').toBeDefined();
+    expect(Math.hypot(final.scout!.x - final.player.x, final.scout!.y - final.player.y), 'Scout ends at her side').toBeLessThan(80);
     expect(errors).toEqual([]);
   });
 }

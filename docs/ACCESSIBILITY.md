@@ -21,6 +21,7 @@
 4. **Reduced Motion (A15):**
    - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
    - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
+   - Scout's relocation when he is stuck or separated (GUG-011) is instant instead of a cross-fade.
 5. **Responsive & Touch Friendly (A14):**
    - Verified at `1280×720` (desktop) and `360×800` (mobile) with zero horizontal overflow.
    - Full-width bottom-sheet modals on narrow screens and an adaptive touch D-pad + Interact button without overlap.

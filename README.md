@@ -33,7 +33,7 @@ npm run dev
 
 ### Implemented Now
 - **Three bounded 2D top-down maps (32px logical tiles):** *Standing Wave Ranch* (`40×30`), *Redshift Badlands* (`48×32`), and *Redshift Observatory* (`30×24`).
-- **Companion AI:** Brown-and-white Brittany spaniel (default **Scout**, renameable) with obstacle-aware follow steering, safe catch-up teleport, and zero player blocking.
+- **Companion AI:** Brown-and-white Brittany spaniel (default **Scout**, renameable) that follows the player's own footsteps around obstacles, falls back to a planned route, recovers beside her (never inside scenery or across a wall) when stuck or separated, and never blocks the player.
 - **Canonical Mission (`last-broadcast`):** Complete 11-beat story arc with authored dialogue, **The Ether** simulated 7.100–7.125 MHz receiver, 3-post canyon survey triangulation, buried-conduit companion clue, Observatory power circuit repair, 3-channel relay diagnostics, 3-fragment recording decoder, and two valid persistent ending branches (**Reconnect Station** vs. **Isolate Station**).
 - **Homestead & Progression:** Wideband receiver upgrade changing the ranch antenna sprite, optional antenna pennant color (`rust` / `sage` / `gold`), *Signal Wrangler* and *Frontier Engineer* SVG mission patches, tabbed Field Journal with optional hints, and postgame free exploration.
 - **Resilient Local Persistence:** Versioned `localStorage` envelopes (`gug.save.v1` + `gug.save.backup`), Zod runtime validation, automatic backup recovery, newer-schema protection, nonblocking storage error warnings, and JSON save export/import.

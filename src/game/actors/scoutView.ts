@@ -10,6 +10,8 @@ const ART_ORIGIN_Y = 0.92;
 const FALLBACK_ORIGIN_Y = 0.7;
 /** Procedural fallback texture (src/game/sprites.ts). */
 const FALLBACK_KEY = 'dog-scout';
+/** Cross-fade when he is relocated after getting stuck or separated (GUG-011). */
+const RELOCATE_FADE_MS = 220;
 
 /** Scout's R3 files still use view names (GUG-041 owns their rename). */
 const SCOUT_VIEW: Record<Facing, string> = { south: 'front', east: 'right', north: 'back', west: 'left' };
@@ -19,7 +21,7 @@ export const SCOUT_ASSET_IDS: readonly string[] = ['art.scout-front', 'art.scout
 
 /**
  * Draws Scout: R3 sprite for his facing (procedural sprite if the art is missing), contact
- * shadow, Overview locator ring and restrained motion. Behaviour is in companion/scoutCompanion.ts.
+ * shadow, Overview locator ring and restrained motion. Behaviour is in companion/scoutCompanion.ts and scoutFollower.ts.
  */
 export class ScoutView {
   private sprite: Phaser.GameObjects.Image | null = null;
@@ -102,6 +104,25 @@ export class ScoutView {
     } else {
       this.sprite.setFlipX(false);
     }
+  }
+
+  /**
+   * GUG-011 recovery: he was moved to a safe spot near the player. A copy fades out where he was
+   * while he fades in at the new spot (call before render). With reduced motion the move is instant.
+   */
+  relocate(reducedMotion: boolean): void {
+    if (reducedMotion || !this.sprite || !this.shadow) return;
+    const ghost = this.scene.add
+      .image(this.sprite.x, this.sprite.y, this.sprite.texture.key)
+      .setOrigin(this.sprite.originX, this.sprite.originY)
+      .setDisplaySize(this.sprite.displayWidth, this.sprite.displayHeight)
+      .setFlipX(this.sprite.flipX)
+      .setDepth(this.sprite.depth);
+    this.scene.tweens.add({ targets: ghost, alpha: 0, duration: RELOCATE_FADE_MS, onComplete: () => ghost.destroy() });
+    this.sprite.setAlpha(0);
+    this.shadow.setAlpha(0);
+    this.scene.tweens.add({ targets: this.sprite, alpha: 1, duration: RELOCATE_FADE_MS, delay: RELOCATE_FADE_MS / 2 });
+    this.scene.tweens.add({ targets: this.shadow, alpha: 1, duration: RELOCATE_FADE_MS, delay: RELOCATE_FADE_MS / 2 });
   }
 
   updateLocator(pos: Position, visible: boolean, pulseTime: number, reducedMotion: boolean): void {
