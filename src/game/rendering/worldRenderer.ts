@@ -472,20 +472,22 @@ export class WorldRenderer {
     const ctx = canvas.context;
 
     const pattern = (assetId: string, size: number, desaturateDirt = false) => {
+      // tileSize is the repeat's width; its height follows the image (GUG-046 walkway is 48 × 256).
+      const source = this.scene.textures.get(assetId).getSourceImage() as HTMLImageElement;
       const tile = document.createElement('canvas');
       tile.width = size;
-      tile.height = size;
+      tile.height = Math.round((size * source.height) / source.width);
       const tctx = tile.getContext('2d');
       if (tctx) {
         if (desaturateDirt) {
           // Mute saturation so paths read as boot-worn compacted desert earth rather than orange paint
           tctx.filter = 'saturate(0.58) brightness(0.96) contrast(0.94)';
         }
-        tctx.drawImage(this.scene.textures.get(assetId).getSourceImage() as CanvasImageSource, 0, 0, size, size);
+        tctx.drawImage(source, 0, 0, tile.width, tile.height);
         if (desaturateDirt) {
           tctx.filter = 'none';
           tctx.fillStyle = 'rgba(206, 179, 142, 0.28)';
-          tctx.fillRect(0, 0, size, size);
+          tctx.fillRect(0, 0, tile.width, tile.height);
         }
       }
       return ctx.createPattern(tile, 'repeat');
@@ -614,9 +616,12 @@ export class WorldRenderer {
       }
     } else {
       // Legacy rounded-rect path compositing (observatory & fallback)
-      const pathShape = () => {
-        ctx.beginPath();
-        for (const p of this.map.terrain.paths) ctx.roundRect(p.x, p.y, p.width, p.height, 18);
+      const radius = this.map.terrain.pathCornerRadius ?? 18;
+      const pathShape = (inset = 0, target: CanvasRenderingContext2D = ctx) => {
+        target.beginPath();
+        for (const p of this.map.terrain.paths) {
+          target.roundRect(p.x + inset, p.y + inset, p.width - inset * 2, p.height - inset * 2, Math.max(0, radius - inset));
+        }
       };
       if (ground) {
         const fill = pattern(ground.assetId, ground.tileSize);
@@ -638,6 +643,26 @@ export class WorldRenderer {
           ctx.fillStyle = fill;
           pathShape();
           ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+      const edge = this.map.terrain.pathEdge;
+      if (edge) {
+        // Band between two insets of the path union, so it follows the outline but not the
+        // overlaps where paths cross.
+        const band = document.createElement('canvas');
+        band.width = width;
+        band.height = height;
+        const bctx = band.getContext('2d');
+        if (bctx) {
+          bctx.fillStyle = edge.color;
+          pathShape(edge.inset, bctx);
+          bctx.fill();
+          bctx.globalCompositeOperation = 'destination-out';
+          pathShape(edge.inset + edge.width, bctx);
+          bctx.fill();
+          ctx.globalAlpha = edge.opacity;
+          ctx.drawImage(band, 0, 0);
           ctx.globalAlpha = 1;
         }
       }

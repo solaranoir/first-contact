@@ -21,13 +21,18 @@ export const OBSERVATORY_MAP = {
       { x: 160, y: 352, width: 288, height: 176 },
       { x: 512, y: 352, width: 288, height: 176 },
     ],
+    // GUG-046 draft art: slate deck plates, with crosswalk plating and hazard edging on the routes.
+    groundTexture: { assetId: 'art.obs-floor', tileSize: 256, opacity: 1 },
+    pathTexture: { assetId: 'art.obs-walkway', tileSize: 48, opacity: 0.92 },
+    pathCornerRadius: 2,
+    pathEdge: { color: '#E0A63C', width: 4, inset: 5, opacity: 0.85 },
   },
   objects: [
     {
       id: 'obs-wall-n',
       position: { x: 480, y: 96 },
       visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 960, height: 96 } },
+        { assetId: 'art.obs-wall-north', displaySize: { width: 960, height: 96 } },
       ],
       colliders: [{ id: 'obs-wall-n', kind: 'rectangle', offset: { x: -480, y: -96 }, width: 960, height: 96 }],
       depth: { layer: 'terrain', sortOffset: 10 },
@@ -36,7 +41,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-wall-s',
       position: { x: 480, y: 768 },
       visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 960, height: 64 } },
+        { assetId: 'art.obs-wall-south', displaySize: { width: 960, height: 64 } },
       ],
       colliders: [{ id: 'obs-wall-s', kind: 'rectangle', offset: { x: -480, y: -64 }, width: 960, height: 64 }],
       depth: { layer: 'terrain', sortOffset: 10 },
@@ -45,7 +50,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-wall-w',
       position: { x: 40, y: 704 },
       visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 80, height: 608 } },
+        { assetId: 'art.obs-wall-side', displaySize: { width: 80, height: 608 } },
       ],
       colliders: [{ id: 'obs-wall-w', kind: 'rectangle', offset: { x: -40, y: -608 }, width: 80, height: 608 }],
       depth: { layer: 'terrain', sortOffset: 10 },
@@ -54,7 +59,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-wall-e',
       position: { x: 920, y: 704 },
       visuals: [
-        { assetId: 'placeholder.wall', displaySize: { width: 80, height: 608 } },
+        { assetId: 'art.obs-wall-side', displaySize: { width: 80, height: 608 }, flipX: true },
       ],
       colliders: [{ id: 'obs-wall-e', kind: 'rectangle', offset: { x: -40, y: -608 }, width: 80, height: 608 }],
       depth: { layer: 'terrain', sortOffset: 10 },
@@ -64,7 +69,8 @@ export const OBSERVATORY_MAP = {
       label: "Telemetry Console",
       position: { x: 480, y: 288 },
       visuals: [
-        { assetId: 'placeholder.console-desk', displaySize: { width: 160, height: 80 } },
+        { assetId: 'art.obs-console-dark', displaySize: { width: 160, height: 88 }, visibleWhen: { key: 'power-restored', equals: false } },
+        { assetId: 'art.obs-console-powered', displaySize: { width: 160, height: 88 }, visibleWhen: { key: 'power-restored', equals: true } },
       ],
       colliders: [{ id: 'obs-console-desk', kind: 'rectangle', offset: { x: -80, y: -80 }, width: 160, height: 80 }],
       stateBindings: [{ key: 'power-restored', target: 'visual' }],
@@ -83,7 +89,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-nw',
       position: { x: 160, y: 224 },
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 96, height: 96 } },
+        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 134 } },
       ],
       colliders: [{ id: 'obs-pillar-nw', kind: 'rectangle', offset: { x: -48, y: -96 }, width: 96, height: 96 }],
     },
@@ -91,7 +97,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-ne',
       position: { x: 800, y: 224 },
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 96, height: 96 } },
+        { assetId: 'art.obs-pillar-north', displaySize: { width: 96, height: 134 } },
       ],
       colliders: [{ id: 'obs-pillar-ne', kind: 'rectangle', offset: { x: -48, y: -96 }, width: 96, height: 96 }],
     },
@@ -99,7 +105,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-sw',
       position: { x: 176, y: 672 },
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 128, height: 80 } },
+        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 134 } },
       ],
       colliders: [{ id: 'obs-pillar-sw', kind: 'rectangle', offset: { x: -64, y: -80 }, width: 128, height: 80 }],
     },
@@ -107,7 +113,7 @@ export const OBSERVATORY_MAP = {
       id: 'obs-pillar-se',
       position: { x: 784, y: 672 },
       visuals: [
-        { assetId: 'placeholder.structure', displaySize: { width: 128, height: 80 } },
+        { assetId: 'art.obs-pillar-south', displaySize: { width: 128, height: 134 } },
       ],
       colliders: [{ id: 'obs-pillar-se', kind: 'rectangle', offset: { x: -64, y: -80 }, width: 128, height: 80 }],
     },
@@ -129,6 +135,11 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-power',
       position: { x: 144, y: 512 },
+      visuals: [
+        { assetId: 'art.obs-junction-damaged', displaySize: { width: 56, height: 78 }, visibleWhen: { key: 'power-restored', equals: false } },
+        { assetId: 'art.obs-junction-repaired', displaySize: { width: 56, height: 78 }, visibleWhen: { key: 'power-restored', equals: true } },
+      ],
+      colliders: [{ id: 'obs-power-junction', kind: 'rectangle', offset: { x: -18, y: -14 }, width: 36, height: 14 }],
       stateBindings: [{ key: 'power-restored', target: 'marker' }],
       interaction: {
         interactionId: 'observatory-power',
@@ -144,6 +155,9 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-relay',
       position: { x: 800, y: 416 },
+      // GUG-046 draft: the fault-state rack; the routed state is still to be drawn.
+      visuals: [{ assetId: 'art.obs-relay-rack', displaySize: { width: 71, height: 104 } }],
+      colliders: [{ id: 'obs-relay-rack', kind: 'rectangle', offset: { x: -24, y: -22 }, width: 48, height: 22 }],
       interaction: {
         interactionId: 'observatory-relay',
         kind: 'relay-rack',
@@ -158,6 +172,8 @@ export const OBSERVATORY_MAP = {
     {
       id: 'observatory-chart',
       position: { x: 688, y: 240 },
+      visuals: [{ assetId: 'art.obs-star-chart', displaySize: { width: 96, height: 75 } }],
+      colliders: [{ id: 'obs-star-chart', kind: 'rectangle', offset: { x: -40, y: -22 }, width: 80, height: 22 }],
       interaction: {
         interactionId: 'observatory-chart',
         kind: 'star-chart',
@@ -184,12 +200,22 @@ export const OBSERVATORY_MAP = {
       },
     },
     {
-      id: 'obs-window',
-      position: { x: 480, y: 84 },
-      visuals: [{ assetId: 'placeholder.moon-window', displaySize: { width: 360, height: 70 } }],
-      // v1.0 parity: the moon window was drawn beneath the north wall (depth 4 < 5) and never
-      // visible. Kept beneath the wall here; exposing it is a visual change for a later art pass.
-      depth: { layer: 'terrain', sortOffset: 5 },
+      // GUG-046: the backup battery bank feeding the power junction (Battery → Fuse → Switch → Bus).
+      id: 'obs-battery-bank',
+      position: { x: 136, y: 448 },
+      visuals: [
+        { assetId: 'art.obs-battery-dark', displaySize: { width: 84, height: 60 }, visibleWhen: { key: 'power-restored', equals: false } },
+        { assetId: 'art.obs-battery-lit', displaySize: { width: 84, height: 60 }, visibleWhen: { key: 'power-restored', equals: true } },
+      ],
+      colliders: [{ id: 'obs-battery-bank', kind: 'rectangle', offset: { x: -32, y: -16 }, width: 64, height: 16 }],
+    },
+    {
+      // GUG-046 (owner-approved addition): the observatory telescope, aimed at the moon window.
+      // The window itself is now part of the north wall art; v1.0 hid it beneath the wall.
+      id: 'obs-telescope',
+      position: { x: 330, y: 190 },
+      visuals: [{ assetId: 'art.obs-telescope', displaySize: { width: 76, height: 74 } }],
+      colliders: [{ id: 'obs-telescope', kind: 'rectangle', offset: { x: -20, y: -16 }, width: 40, height: 16 }],
     },
     {
       id: 'obs-crates',

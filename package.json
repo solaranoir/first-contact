@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "art:ranch": "node scripts/prepare-ranch-art.mjs"
+    "art:ranch": "node scripts/prepare-ranch-art.mjs",
+    "art:observatory": "node scripts/prepare-observatory-art.mjs"
   },
   "dependencies": {
     "@fontsource/arvo": "^5.2.5",

@@ -237,6 +237,12 @@ export const TerrainDefinitionSchema = z.object({
   pathTexture: TerrainTextureSchema.optional(),
   /** GUG-037: the same for the whole ground, under the paths; replaces the tile grain when drawn. */
   groundTexture: TerrainTextureSchema.optional(),
+  /** GUG-046: corner radius of rectangle paths (default 18). Metal walkways use square corners. */
+  pathCornerRadius: z.number().min(0).optional(),
+  /** GUG-046: a painted band just inside the outline of the rectangle paths (hazard edging). */
+  pathEdge: z
+    .object({ color: z.string(), width: positive, inset: z.number().min(0), opacity: z.number().min(0).max(1).default(1) })
+    .optional(),
 });
 export type TerrainDefinition = z.infer<typeof TerrainDefinitionSchema>;
 
