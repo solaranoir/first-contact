@@ -24,6 +24,7 @@ import { PlayerView } from './actors/playerView.ts';
 import { ScoutView } from './actors/scoutView.ts';
 import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from './bridge.ts';
 import { CameraDirector } from './camera/cameraDirector.ts';
+import { CompanionStatusTracker } from './companion/companionStatus.ts';
 import { cameraModeFor } from './camera/cameraModes.ts';
 import { ScoutCompanion } from './companion/scoutCompanion.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
@@ -81,6 +82,7 @@ export class FrontierScene extends Phaser.Scene {
   private movement!: PlayerMovement;
   private playerView!: PlayerView;
   private companion!: ScoutCompanion;
+  private companionStatus = new CompanionStatusTracker();
   /** Scout's own navigation service (GUG-011); its grid cache outlives restarts like the player's. */
   private readonly scoutNavigation = createNavigationService();
   private scoutView!: ScoutView;
@@ -112,6 +114,8 @@ export class FrontierScene extends Phaser.Scene {
     this.geometry = resolveWorldGeometry(this.world, snap);
     this.movement = new PlayerMovement(this.world, snap.position);
     this.companion = new ScoutCompanion(snap.position, this.geometry, this.scoutNavigation);
+    this.companionStatus = new CompanionStatusTracker();
+    this.runtime.callbacks.onCompanionStatus?.(this.companionStatus.status);
     this.playerView = new PlayerView(this, this.movement.facing);
     this.scoutView = new ScoutView(this, this.companion.state.facing);
     this.interactions = new InteractionController(this, resolveInteractables(this.world), (obj) =>
@@ -439,6 +443,15 @@ export class FrontierScene extends Phaser.Scene {
     // GUG-011: breadcrumbs, routes, and a faded relocation when he is stuck or separated.
     const follow = this.companion.step(this.movement.position, this.geometry, dt);
     if (follow.recovered) this.scoutView.relocate(reducedMotion);
+    const fp = follow.state.position;
+    const changed = this.companionStatus.update(
+      follow.mode,
+      Math.hypot(fp.x - this.movement.position.x, fp.y - this.movement.position.y),
+      follow.moved,
+      follow.recovered !== null,
+      dt,
+    );
+    if (changed) this.runtime.callbacks.onCompanionStatus?.(changed);
     this.scoutView.face(follow.state.facing);
     this.scoutView.render(follow.state.position, follow.moved, this.movement.position, dt, reducedMotion);
 

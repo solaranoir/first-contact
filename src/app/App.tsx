@@ -201,6 +201,7 @@ export const App: React.FC = () => {
             onToggleCameraView={toggleCameraView}
             onVirtualInput={handleVirtualInput}
             guidedTravel={session.guidedTravel}
+            companionStatus={session.companionStatus}
             onCancelTravel={() => bridgeRef.current?.cancelNavigation()}
           />
 

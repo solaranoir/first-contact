@@ -3,6 +3,8 @@ import { MISSION_STEP_MAP, beatProgressLabel, mapFor, type MapInteractable } fro
 import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
+import type { CompanionStatus } from '../game/companion/companionStatus.ts';
+import { companionStatusLabel } from './companionLabel.ts';
 
 interface GameHudProps {
   state: GameState;
@@ -21,6 +23,8 @@ interface GameHudProps {
   /** Active guided landmark travel (GUG-001), or null. */
   guidedTravel?: { targetName: string | null } | null;
   onCancelTravel?: () => void;
+  /** GUG-057: Scout's coarse status from the scene. */
+  companionStatus?: CompanionStatus;
 }
 
 export const GameHud: React.FC<GameHudProps> = ({
@@ -39,6 +43,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   onVirtualInput,
   guidedTravel = null,
   onCancelTravel,
+  companionStatus = 'beside',
 }) => {
   const step = missionStep(state);
   const [isSmallViewport, setIsSmallViewport] = useState<boolean>(() =>
@@ -87,6 +92,15 @@ export const GameHud: React.FC<GameHudProps> = ({
           <p className="hud-objective-text" role="status" aria-live="polite" data-testid="hud-objective">
             {guide?.objective}
           </p>
+          {/* GUG-057: companion status. Not a live region: it changes as Scout moves, and the
+              relocation notices already announce the moments that matter. */}
+          <div className="hud-companion" data-testid="hud-companion">
+            <span className="hud-companion-name">{state.dogName}</span>
+            <span aria-hidden="true"> · </span>
+            <span className={`hud-companion-status hud-companion-status--${companionStatus}`} data-testid="hud-companion-status">
+              {companionStatusLabel(companionStatus, step)}
+            </span>
+          </div>
         </section>
 
         <nav className="hud-tool-rack analog-surface" aria-label="Game menus">
@@ -99,7 +113,8 @@ export const GameHud: React.FC<GameHudProps> = ({
               title="Toggle between exploration framing and full-map overview (V)"
               data-testid="hud-camera-view-btn"
             >
-              {isOverview ? 'Close-up [V]' : 'Overview [V]'}
+              {isOverview ? 'Close-up' : 'Overview'}
+              <span className="hud-key-hint"> [V]</span>
             </button>
           )}
           <button
@@ -108,7 +123,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenDirectory}
             data-testid="hud-landmarks-btn"
           >
-            Landmarks [L]
+            Landmarks<span className="hud-key-hint"> [L]</span>
           </button>
           <button
             type="button"
@@ -116,7 +131,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenJournal}
             data-testid="hud-journal-btn"
           >
-            Journal [J]
+            Journal<span className="hud-key-hint"> [J]</span>
           </button>
           <button
             type="button"
@@ -124,7 +139,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenMap}
             data-testid="hud-map-btn"
           >
-            Map [M]
+            Map<span className="hud-key-hint"> [M]</span>
           </button>
           <button
             type="button"
@@ -132,7 +147,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenInventory}
             data-testid="hud-inventory-btn"
           >
-            Pack [I]
+            Pack<span className="hud-key-hint"> [I]</span>
           </button>
           <button
             type="button"
@@ -140,7 +155,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenPause}
             data-testid="hud-pause-btn"
           >
-            Pause [Esc]
+            Pause<span className="hud-key-hint"> [Esc]</span>
           </button>
         </nav>
       </header>
