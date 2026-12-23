@@ -9,7 +9,6 @@ import {
   MISSION_STEPS,
   STORY_BEAT_COUNT,
   TERRITORIES,
-  beatProgressLabel,
   getStarChartDialogue,
 } from '../content/index.ts';
 import {
@@ -132,9 +131,6 @@ describe('canon register matches the runtime registry', () => {
     expect(lore).toContain('11 story beats plus completion state');
     expect(STORY_BEAT_COUNT).toBe(11);
     expect(MISSION_STEPS.map((s) => s.beatNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null]);
-    expect(beatProgressLabel(MISSION_STEPS[0])).toBe('Beat 1/11');
-    expect(beatProgressLabel(MISSION_STEPS[10])).toBe('Beat 11/11');
-    expect(beatProgressLabel(MISSION_STEPS[11])).toBe('Complete');
   });
 
   it('matches default profile names', () => {

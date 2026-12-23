@@ -70,7 +70,7 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
         <div role="tabpanel" aria-label="Mission log">
           <div className="instrument-box" style={{ marginBottom: '0.85rem' }}>
             <div className="readout-label">
-              Current Objective · {currentGuide.beatNumber === null ? 'Complete' : `Beat ${currentGuide.beatNumber}`}
+              {currentGuide.beatNumber === null ? 'Mission Complete' : 'Current Objective'}
             </div>
             <h3 style={{ marginTop: '0.25rem', color: 'var(--color-solar-bright)' }}>
               {currentGuide.title}

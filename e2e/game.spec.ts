@@ -96,7 +96,7 @@ async function playUpToDecision(page: Page, captureScreenshots = false) {
   await page.getByTestId('hud-map-btn').click();
   await page.getByTestId('travel-canyon').click();
   await expect(page.getByTestId('hud-location')).toHaveText('Redshift Badlands');
-  await expect(page.getByTestId('hud-step')).toContainText('Beat 5/11');
+  await expect(page.getByTestId('hud-mission-title')).toHaveText('Badlands Signal Survey');
 
   // Beat 5: Sample all three survey posts (repeated sample idempotent, A05)
   for (const postId of ['survey-post-north', 'survey-post-ridge', 'survey-post-basin']) {
@@ -206,7 +206,7 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
   await page.reload();
   await page.getByTestId('continue-game-btn').click();
   await expect(page.getByTestId('hud-location')).toHaveText('Redshift Observatory');
-  await expect(page.getByTestId('hud-step')).toContainText('Beat 11/11');
+  await expect(page.getByTestId('hud-mission-title')).toHaveText('Homeward Bound');
 
   // Beat 11: Return to Ranch & install upgrade (A10)
   await page.getByTestId('hud-map-btn').click();
@@ -228,7 +228,7 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
   await page.getByTestId('continue-postgame-btn').click();
   await expect(page.getByTestId('ending-panel')).toBeHidden();
   // GUG-016: completion is not a numbered beat.
-  await expect(page.getByTestId('hud-step')).toHaveText('Complete');
+  await expect(page.getByTestId('hud-mission-title')).toHaveText('Frontier Signal Alive');
 
   // Verify 20 scene transitions do not leak listeners (A16)
   // Open the map until its travel button shows: on a slow runner a click during the scene
@@ -311,7 +311,7 @@ test('Backup recovery, newer schema protection, and new game confirmation (A11, 
   await page.reload();
   await expect(page.getByText('Backup Recovered:')).toBeVisible();
   await page.getByTestId('continue-game-btn').click();
-  await expect(page.getByTestId('hud-step')).toContainText('Beat 3/11');
+  await expect(page.getByTestId('hud-mission-title')).toHaveText('Pack for the Badlands');
 
   // Seed a newer schema version (v3; this build writes v2) and verify protection + confirmation modal
   await page.evaluate(() => {
