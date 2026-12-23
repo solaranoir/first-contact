@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import { flushSync } from 'react-dom';
 import type { DialoguePayload, MapInteractable } from '../content/index.ts';
 import { gameStore, type Location } from '../domain/index.ts';
-import { saveRepository, type SaveLoadResult } from '../persistence/saveRepository.ts';
+import type { SaveLoadResult } from '../persistence/saveRepository.ts';
+import { saveSlots, type SaveSlotId, type SlotSummary } from '../persistence/saveSlots.ts';
 import { soundAdapter } from '../audio/soundAdapter.ts';
 import type { GameBridge, LandmarkTravelMode, VirtualInputVector } from '../game/bridge.ts';
 import { GameHud } from '../ui/GameHud.tsx';
@@ -32,8 +33,14 @@ export const App: React.FC = () => {
   const phaserHostRef = useRef<HTMLDivElement>(null);
   const bridgeRef = useRef<GameBridge | null>(null);
 
-  const persistence = useMemo(() => createSavePersistence(saveRepository, gameStore), []);
+  const persistence = useMemo(() => createSavePersistence(saveSlots, gameStore), []);
   const [saveStatus, setSaveStatus] = useState<SaveLoadResult>(() => persistence.inspect());
+  // GUG-014: every expedition slot, for the title screen.
+  const [slotList, setSlotList] = useState<SlotSummary[]>(() => persistence.listSlots());
+  const refreshSaves = useCallback(() => {
+    setSaveStatus(persistence.inspect());
+    setSlotList(persistence.listSlots());
+  }, [persistence]);
   const [titleSettingsOpen, setTitleSettingsOpen] = useState(false);
   const saveConflict = useSyncExternalStore(persistence.subscribeConflict, persistence.getConflict);
 
@@ -77,9 +84,10 @@ export const App: React.FC = () => {
     else showNotice('info', outcome.text);
   };
 
-  const handleContinue = () => {
-    const outcome = persistence.continueSaved();
+  const handleContinue = (slot?: SaveSlotId) => {
+    const outcome = persistence.continueSaved(slot);
     setSaveStatus(outcome.status);
+    setSlotList(persistence.listSlots());
     if (outcome.warning) showNotice('warning', outcome.warning);
     if (outcome.started) session.setScreen('playing');
   };
@@ -101,13 +109,26 @@ export const App: React.FC = () => {
     const outcome = persistence.startNewGame(options);
     if (outcome.warning) showNotice('warning', outcome.warning);
     setSaveStatus(outcome.status);
+    setSlotList(persistence.listSlots());
     closeModal();
     session.setScreen('playing');
   };
 
+  const handleRenameSlot = (slot: SaveSlotId, name: string) => {
+    const res = persistence.renameSlot(slot, name);
+    refreshSaves();
+    return res;
+  };
+
+  const handleDeleteSlot = (slot: SaveSlotId) => {
+    const res = persistence.deleteSlot(slot);
+    refreshSaves();
+    return res;
+  };
+
   const handleReturnToTitle = () => {
     closeModal();
-    setSaveStatus(persistence.inspect());
+    refreshSaves();
     session.setScreen('title');
   };
 
@@ -138,6 +159,11 @@ export const App: React.FC = () => {
         <>
           <TitleScreen
             saveStatus={saveStatus}
+            slots={slotList}
+            activeSlot={persistence.activeSlot()}
+            newGameSlot={persistence.newGameSlot()}
+            onRenameSlot={handleRenameSlot}
+            onDeleteSlot={handleDeleteSlot}
             onContinue={handleContinue}
             onStartNewGame={handleStartNewGame}
             onOpenSettings={() => setTitleSettingsOpen(true)}

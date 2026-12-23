@@ -5,17 +5,52 @@ import {
   type SaveLoadResult,
   type SaveWriteResult,
 } from '../../persistence/saveRepository.ts';
+import {
+  DEFAULT_SAVE_SLOT,
+  cleanExpeditionName,
+  expeditionDisplayName,
+  type SaveSlotId,
+  type SaveSlots,
+  type SlotSummary,
+} from '../../persistence/saveSlots.ts';
 
 type SaveRepository = Pick<
   ReturnType<typeof createSaveRepository>,
   'inspect' | 'save' | 'exportJson' | 'importJson' | 'readPrimaryRaw'
->;
+> &
+  Partial<Pick<ReturnType<typeof createSaveRepository>, 'keys'>>;
+
+/** The slot operations persistence needs; a lone repository is treated as slot 1 only. */
+type SlotSource = Pick<SaveSlots, 'repo' | 'list' | 'summary' | 'getActive' | 'setActive' | 'firstEmpty' | 'rename' | 'remove'>;
+
+function singleSlot(repo: SaveRepository): SlotSource {
+  const summary = (): SlotSummary => {
+    const status = repo.inspect();
+    return status.status === 'ok' || status.status === 'recovered'
+      ? { slot: DEFAULT_SAVE_SLOT, status, name: expeditionDisplayName(status.envelope) }
+      : { slot: DEFAULT_SAVE_SLOT, status };
+  };
+  return {
+    repo: () => repo as ReturnType<SaveSlots['repo']>,
+    list: () => [summary()],
+    summary,
+    getActive: () => DEFAULT_SAVE_SLOT,
+    setActive: () => {},
+    firstEmpty: () => (repo.inspect().status === 'empty' ? DEFAULT_SAVE_SLOT : undefined),
+    rename: () => ({ ok: false, warning: 'Renaming needs expedition slots.' }),
+    remove: () => ({ ok: false, warning: 'Deleting needs expedition slots.' }),
+  };
+}
 
 export interface NewGameOptions {
   playerName: string;
   dogName: string;
   appearance: Appearance;
   overwriteConfirmed: boolean;
+  /** GUG-014: the slot to start in; omitted, the active slot. */
+  slot?: SaveSlotId;
+  /** GUG-014: the expedition's name as typed; blank uses the player and companion names. */
+  expeditionName?: string;
 }
 
 export interface PanelMessage {
@@ -49,7 +84,10 @@ type Base = string | null | undefined;
  *   load the newer save, or keep this tab's progress and overwrite it. Nothing newer is ever
  *   overwritten silently.
  */
-export function createSavePersistence(repo: SaveRepository, store: Pick<GameStore, 'getSnapshot' | 'hydrate' | 'reset'>) {
+export function createSavePersistence(source: SaveSlots | SaveRepository, store: Pick<GameStore, 'getSnapshot' | 'hydrate' | 'reset'>) {
+  const slots: SlotSource = 'list' in source ? source : singleSlot(source);
+  let activeSlot: SaveSlotId = slots.getActive();
+  let repo: SaveRepository = slots.repo(activeSlot);
   let allowOverwriteNewer = false;
   let base: Base;
   let conflict = false;
@@ -72,8 +110,8 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
   };
 
   /** An explicit choice by the player: writes whatever the slot holds, then adopts the result as base. */
-  const forcedWrite = (state: GameState, overwriteNewer = allowOverwriteNewer): SaveWriteResult => {
-    const res = repo.save(state, { allowOverwriteNewer: overwriteNewer });
+  const forcedWrite = (state: GameState, overwriteNewer = allowOverwriteNewer, name?: string | null): SaveWriteResult => {
+    const res = repo.save(state, { allowOverwriteNewer: overwriteNewer, ...(name !== undefined ? { name } : {}) });
     if (res.ok) {
       base = res.raw;
       setConflict(false);
@@ -94,7 +132,23 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
     return corrections;
   };
 
-  function continueSaved(): ContinueOutcome {
+  /**
+   * GUG-014: makes `slot` the one this session reads and writes. A different slot is a different
+   * save, so the concurrency base and any conflict belong to the old one and are dropped, as is
+   * permission to overwrite a newer-version save.
+   */
+  function selectSlot(slot: SaveSlotId): void {
+    slots.setActive(slot);
+    if (slot === activeSlot) return;
+    activeSlot = slot;
+    repo = slots.repo(slot);
+    base = undefined;
+    allowOverwriteNewer = false;
+    setConflict(false);
+  }
+
+  function continueSaved(slot?: SaveSlotId): ContinueOutcome {
+    if (slot) selectSlot(slot);
     const status = repo.inspect();
     if (status.status !== 'ok' && status.status !== 'recovered') return { status, started: false };
     const corrections = load(status);
@@ -104,6 +158,25 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
 
   return {
     inspect: () => repo.inspect(),
+
+    /** GUG-014: the slot Continue, autosave and manual saves use. */
+    activeSlot: (): SaveSlotId => activeSlot,
+    /** The active slot's primary storage key, for `storage` events from other tabs. */
+    activeSlotKey: (): string | undefined => repo.keys?.primary,
+    listSlots: (): SlotSummary[] => slots.list(),
+    /** The slot a plain New Game uses: the first empty one, else the active one (after confirmation). */
+    newGameSlot: (): SaveSlotId => slots.firstEmpty() ?? activeSlot,
+    selectSlot,
+    renameSlot(slot: SaveSlotId, name: string): PanelMessage {
+      const res = slots.rename(slot, name);
+      if (res.ok && slot === activeSlot && base !== undefined) base = res.raw;
+      return res.ok ? { ok: true, text: 'Expedition renamed.' } : { ok: false, text: res.warning };
+    },
+    deleteSlot(slot: SaveSlotId): PanelMessage {
+      const res = slots.remove(slot);
+      if (res.ok && slot === activeSlot) base = undefined;
+      return res.ok ? { ok: true, text: 'Expedition deleted.' } : { ok: false, text: res.warning };
+    },
 
     /** Subscribe to conflict changes (useSyncExternalStore). */
     subscribeConflict(listener: () => void): () => void {
@@ -146,6 +219,7 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
     },
 
     startNewGame(options: NewGameOptions): { status: SaveLoadResult; warning?: string } {
+      selectSlot(options.slot ?? activeSlot);
       allowOverwriteNewer = options.overwriteConfirmed;
       const fresh = store.reset({
         playerName: options.playerName,
@@ -153,7 +227,7 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
         appearance: options.appearance,
       });
       // Starting a new game is an explicit choice to replace whatever the slot holds.
-      const res = forcedWrite(fresh);
+      const res = forcedWrite(fresh, allowOverwriteNewer, cleanExpeditionName(options.expeditionName ?? '') ?? null);
       if (!res.ok) base = repo.readPrimaryRaw();
       return { status: repo.inspect(), warning: res.ok ? undefined : res.warning };
     },
@@ -165,13 +239,17 @@ export function createSavePersistence(repo: SaveRepository, store: Pick<GameStor
         : { ok: false, text: res.warning };
     },
 
-    exportSave: (): string => repo.exportJson(store.getSnapshot()),
+    exportSave: (): string => {
+      const current = repo.inspect();
+      const name = current.status === 'ok' || current.status === 'recovered' ? current.envelope.name : undefined;
+      return repo.exportJson(store.getSnapshot(), name);
+    },
 
     importSave(raw: string): PanelMessage {
       const res = repo.importJson(raw);
       if (!res.ok) return { ok: false, text: res.reason };
       store.hydrate(res.envelope.state);
-      forcedWrite(res.envelope.state, true);
+      forcedWrite(res.envelope.state, true, res.envelope.name ?? null);
       return { ok: true, text: ['Save JSON validated and loaded.', ...restoreNoticeMessages(res)].join(' ') };
     },
   };

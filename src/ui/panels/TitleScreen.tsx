@@ -1,29 +1,56 @@
 import React, { useState } from 'react';
 import { missionStep, type Appearance } from '../../domain/index.ts';
 import type { SaveLoadResult } from '../../persistence/saveRepository.ts';
+import {
+  DEFAULT_SAVE_SLOT,
+  EXPEDITION_NAME_MAX,
+  slotHoldsSave,
+  slotNumber,
+  type SaveSlotId,
+  type SlotSummary,
+} from '../../persistence/saveSlots.ts';
 import { MISSION_STEP_MAP, mapFor } from '../../content/index.ts';
 import { BADGE_LABEL, OUTFIT_LABEL } from '../appearanceLabels.ts';
+import { ExpeditionSlots } from './ExpeditionSlots.tsx';
 
 interface TitleScreenProps {
+  /** The active slot's save. */
   saveStatus: SaveLoadResult;
-  onContinue: () => void;
+  /** GUG-014: every expedition slot. Omitted, the screen behaves as a single save. */
+  slots?: readonly SlotSummary[];
+  activeSlot?: SaveSlotId;
+  /** The slot a plain New Game starts in: the first empty one, else the active one. */
+  newGameSlot?: SaveSlotId;
+  onContinue: (slot?: SaveSlotId) => void;
   onStartNewGame: (options: {
     playerName: string;
     dogName: string;
     appearance: Appearance;
     overwriteConfirmed: boolean;
+    slot?: SaveSlotId;
+    expeditionName?: string;
   }) => void;
+  onRenameSlot?: (slot: SaveSlotId, name: string) => { ok: boolean; text: string };
+  onDeleteSlot?: (slot: SaveSlotId) => { ok: boolean; text: string };
   onOpenSettings: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   saveStatus,
+  slots,
+  activeSlot = DEFAULT_SAVE_SLOT,
+  newGameSlot = activeSlot,
   onContinue,
   onStartNewGame,
+  onRenameSlot,
+  onDeleteSlot,
   onOpenSettings,
 }) => {
   const [showSetup, setShowSetup] = useState(false);
   const [confirmOverwrite, setConfirmOverwrite] = useState(false);
+  // GUG-014: the slot the setup form (and any overwrite confirmation) is for.
+  const [targetSlot, setTargetSlot] = useState<SaveSlotId>(newGameSlot);
+  const [expeditionName, setExpeditionName] = useState('');
   const [playerName, setPlayerName] = useState('Juno');
   const [dogName, setDogName] = useState('Scout');
   const [outfit, setOutfit] = useState<Appearance['outfit']>('rust');
@@ -36,13 +63,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     saveStatus.status === 'newer_version' ||
     saveStatus.status === 'corrupt';
 
-  const handleNewGameClick = () => {
-    if (hasAnyProtectedSave) {
+  const targetStatus = slots?.find((s) => s.slot === targetSlot)?.status ?? saveStatus;
+  // Slots are only worth mentioning once one holds a save.
+  const showSlots = !!slots && slots.length > 1 && slots.some((s) => slotHoldsSave(s.status));
+
+  /** New Game in `slot`: asks first when that slot already holds a save. */
+  const beginNewGame = (slot: SaveSlotId) => {
+    setTargetSlot(slot);
+    const status = slots?.find((s) => s.slot === slot)?.status ?? saveStatus;
+    if (slotHoldsSave(status) || (!slots && hasAnyProtectedSave)) {
       setConfirmOverwrite(true);
     } else {
       setShowSetup(true);
     }
   };
+
+  const handleNewGameClick = () => beginNewGame(newGameSlot);
 
   const handleLaunchNew = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,6 +87,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       dogName: dogName.trim() || 'Scout',
       appearance: { outfit, hatBadge },
       overwriteConfirmed: true,
+      slot: targetSlot,
+      expeditionName,
     });
   };
 
@@ -106,9 +144,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
           {hasContinuableSave && !showSetup && !confirmOverwrite && (
             <div className="title-meta-box">
-              <div style={{ fontWeight: 700, color: 'var(--color-solar-bright)' }}>
-                Saved Frontier Log — {saveStatus.envelope.state.playerName} &amp;{' '}
-                {saveStatus.envelope.state.dogName}
+              <div style={{ fontWeight: 700, color: 'var(--color-solar-bright)' }} data-testid="active-expedition-name">
+                Saved Frontier Log —{' '}
+                {saveStatus.envelope.name ??
+                  `${saveStatus.envelope.state.playerName} & ${saveStatus.envelope.state.dogName}`}
+                {showSlots ? ` (Slot ${slotNumber(activeSlot)})` : ''}
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--color-stardust)' }}>
                 Location: {mapFor(saveStatus.envelope.state.location).name} · Beat:{' '}
@@ -124,9 +164,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Replace Existing Frontier Save?
               </h2>
               <p style={{ fontSize: '0.88rem', margin: '0.5rem 0 0.85rem' }}>
-                {saveStatus.status === 'newer_version'
-                  ? `A save from schema v${saveStatus.detectedVersion} exists in this browser. Confirm only if you want to overwrite it with a fresh First Contact journey.`
-                  : 'Starting a new game will replace your current saved progress in this browser.'}
+                {targetStatus.status === 'newer_version'
+                  ? `A save from schema v${targetStatus.detectedVersion} exists in ${slots ? `slot ${slotNumber(targetSlot)}` : 'this browser'}. Confirm only if you want to overwrite it with a fresh First Contact journey.`
+                  : slots
+                    ? `Every expedition slot is in use. Starting a new game will replace the expedition in slot ${slotNumber(targetSlot)}. To keep it, delete another expedition first.`
+                    : 'Starting a new game will replace your current saved progress in this browser.'}
               </p>
               <div className="step-controls-row">
                 <button
@@ -153,7 +195,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <h2 style={{ fontSize: '1.02rem', marginBottom: '0.65rem', color: 'var(--color-solar-bright)' }}>
                 Trailhead Roster
               </h2>
+              {showSlots && (
+                <p style={{ fontSize: '0.84rem', margin: '0 0 0.6rem' }} data-testid="setup-slot">
+                  New expedition in slot {slotNumber(targetSlot)}
+                </p>
+              )}
               <div className="customizer-grid">
+                <div className="field-group" style={{ gridColumn: '1 / -1' }}>
+                  <label htmlFor="expedition-name-input" className="field-label">
+                    Expedition Name (optional)
+                  </label>
+                  <input
+                    id="expedition-name-input"
+                    data-testid="expedition-name-input"
+                    className="field-input"
+                    type="text"
+                    maxLength={EXPEDITION_NAME_MAX}
+                    placeholder={`${playerName.trim() || 'Juno'} & ${dogName.trim() || 'Scout'}`}
+                    value={expeditionName}
+                    onChange={(e) => setExpeditionName(e.target.value)}
+                  />
+                </div>
                 <div className="field-group">
                   <label htmlFor="player-name-input" className="field-label">
                     Your Name
@@ -234,7 +296,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <button
                   type="button"
                   className="btn btn-solar"
-                  onClick={onContinue}
+                  onClick={() => onContinue()}
                   data-testid="continue-game-btn"
                 >
                   Continue Frontier Log
@@ -257,6 +319,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Settings &amp; Accessibility
               </button>
             </div>
+          )}
+
+          {showSlots && slots && !showSetup && !confirmOverwrite && (
+            <ExpeditionSlots
+              slots={slots}
+              activeSlot={activeSlot}
+              onPlay={(slot) => onContinue(slot)}
+              onNew={beginNewGame}
+              onRename={onRenameSlot}
+              onDelete={onDeleteSlot}
+            />
           )}
 
           <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted-on-dark)' }}>
