@@ -5,6 +5,8 @@ import {
   type GameState,
   type RelayChannel,
 } from '../../domain/index.ts';
+import { RELAY_HINTS } from '../../content/hints.ts';
+import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface RelayPanelProps {
@@ -22,7 +24,6 @@ export const RelayPanel: React.FC<RelayPanelProps> = ({ state, onSelectRelay, on
     C: state.relaySolved,
   });
   const [selected, setSelected] = useState<RelayChannel>(state.relaySolved ? 'B' : 'A');
-  const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(
     state.relaySolved
       ? {
@@ -62,13 +63,6 @@ export const RelayPanel: React.FC<RelayPanelProps> = ({ state, onSelectRelay, on
       testId="relay-panel"
       footer={
         <>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowHint((h) => !h)}
-          >
-            {showHint ? 'Hide Hint' : 'Show Hint'}
-          </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -157,11 +151,8 @@ export const RelayPanel: React.FC<RelayPanelProps> = ({ state, onSelectRelay, on
         })}
       </div>
 
-      {showHint && (
-        <div className="feedback-note hint" role="status">
-          <strong>Relay Hint:</strong> Inspect all three channels. Channel A is an open circuit and
-          Channel C suffers harmonic noise—select healthy <strong>Channel B</strong> and confirm.
-        </div>
+      {!state.relaySolved && (
+        <HintLadder title={RELAY_HINTS.title} tiers={RELAY_HINTS.tiers} testId="relay-hints" finalIsAnswer />
       )}
 
       {feedback && (

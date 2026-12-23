@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { evaluatePowerCircuit, type GameState } from '../../domain/index.ts';
+import { POWER_HINTS } from '../../content/hints.ts';
+import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface PowerPanelProps {
@@ -18,7 +20,6 @@ export const PowerPanel: React.FC<PowerPanelProps> = ({
   onClose,
 }) => {
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-  const [showHint, setShowHint] = useState(false);
 
   const evalPower = evaluatePowerCircuit(state.power);
   const hasFuse = (state.inventory['spare-fuse'] ?? 0) >= 1;
@@ -42,13 +43,6 @@ export const PowerPanel: React.FC<PowerPanelProps> = ({
       testId="power-panel"
       footer={
         <>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowHint((h) => !h)}
-          >
-            {showHint ? 'Hide Hint' : 'Show Hint'}
-          </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -163,13 +157,8 @@ export const PowerPanel: React.FC<PowerPanelProps> = ({
         )
       </div>
 
-      {showHint && (
-        <div className="feedback-note hint" role="status">
-          <strong>Engineering Hint:</strong> First grab the Shielded Feeder Cable from the Salvage
-          Crate in the west storage bay if you haven’t already. Replace both the Blown Fuse and
-          Severed Cable, then click <strong>Close Breaker Switch</strong>. Invalid attempts never
-          waste your supplies.
-        </div>
+      {!evalPower.powered && (
+        <HintLadder title={POWER_HINTS.title} tiers={POWER_HINTS.tiers} testId="power-hints" finalIsAnswer />
       )}
 
       {feedback && (

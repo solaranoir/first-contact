@@ -30,9 +30,9 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
     objective: 'Tune the ranch receiver to locate and identify the repeating distress signal.',
     locationHint: 'Standing Wave Ranch — Radio Console',
     hints: [
-      'Use the step buttons or type directly into the frequency box (7.1000–7.1250 MHz).',
-      'Watch the signal strength readout and description climb as you approach 7.1130 MHz (7,113,000 Hz).',
-      'Once strength is at least 85% and within ±200 Hz of 7.1130 MHz, press Identify Signal.',
+      'Sweep the receiver band (7.1000–7.1250 MHz) with the dial, the step buttons or Direct Entry, and watch Signal Strength climb.',
+      'A lock needs at least 85% strength within ±200 Hz of the beacon; the waterfall glows brightest there. Then press Identify Signal.',
+      'The beacon is at 7.1130 MHz (7,113,000 Hz). The radio panel’s last hint can also tune the dial there for you.',
     ],
   },
   {
@@ -61,7 +61,7 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
     step: 'survey',
     beatNumber: 5,
     title: 'Badlands Signal Survey',
-    objective: 'Sample the 7.113 MHz bearing at all three marked canyon survey posts.',
+    objective: 'Sample the distress carrier’s bearing at all three marked canyon survey posts.',
     locationHint: 'Redshift Badlands — North Spire, Ironwood Ridge, Dry Wash Basin',
     hints: [
       'Follow the red canyon trails to the three amber beacon posts: North Spire, Ironwood Ridge, and Dry Wash Basin.',
@@ -99,7 +99,8 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
     locationHint: 'Redshift Observatory — East Relay Rack',
     hints: [
       'Walk to the Relay Rack on the east wall of the observatory.',
-      'Inspect all three channels: one is open circuit, one is noisy, and Channel B is healthy.',
+      'Inspect all three channels before routing: one is an open circuit and one is noisy.',
+      'Channel B is the healthy one. Select it and confirm.',
     ],
   },
   {
@@ -110,7 +111,8 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
     locationHint: 'Redshift Observatory — Telemetry Console',
     hints: [
       'Interact with the central Telemetry Console beneath the dome.',
-      'Use the Up/Down buttons to order FRAG-01, FRAG-02, and FRAG-03 (1 → 2 → 3), then confirm.',
+      'Each fragment shows a timestamp. Use Up/Down to put the earliest first, then confirm.',
+      'The order is FRAG-01, FRAG-02, FRAG-03 (1 → 2 → 3).',
     ],
   },
   {
@@ -326,7 +328,7 @@ export const TERRITORIES: readonly TerritoryCard[] = [
     playableLocation: 'canyon',
     description:
       'Wind-carved ironstone canyons, weathered Meridian survey posts, and dust-drifted ridges hiding an old observatory.',
-    lockedReason: 'Identify the 7.113 MHz signal and collect your Repair Kit + Spare Fuse at the ranch first.',
+    lockedReason: 'Identify the distress signal and collect your Repair Kit + Spare Fuse at the ranch first.',
     coordinatesLabel: 'RB-09 · 31.8°N',
     mapPosition: { xPct: 44, yPct: 46 },
   },

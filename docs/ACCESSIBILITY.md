@@ -18,7 +18,7 @@
 3. **No Audio-Only Clues & Safe Audio Controls:**
    - Synthesized Web Audio never auto-plays before user interaction.
    - Independent Mute toggle, Ambient Music volume, and Analog SFX volume controls persist across sessions.
-   - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge, textual signal description, and a progressive hint after 2 failed attempts.
+   - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge and a textual signal description. After 2 failed attempts it *offers* hints without giving any away.
 4. **Reduced Motion (A15):**
    - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
    - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
@@ -29,6 +29,12 @@
    - Zero time-critical puzzle inputs.
    - **Compact HUD (GUG-057).** HUD boxes cover about 9% of a 1280×720 viewport and 25% of a 360×800 one (31% before), checked in `e2e/hud.spec.ts`. On small screens the mission card shows only location, beat, objective and Scout's status, and the tools sit in one row of 44 px touch targets. The keyboard shortcut is hidden visually but kept in each button's accessible name.
    - **Companion status in text.** The mission card ends with Scout's name and status: *At your side*, *Following*, *Catching up* (after a relocation), or *Has picked up a scent* during Scout's Lead. It is not a live region, so it doesn't chatter while he moves.
+6. **Escalating, player-requested hints (GUG-018):**
+   - The radio, power junction, relay rack, telemetry console and journal each have a hint ladder (`ui/HintLadder.tsx`, content in `content/hints.ts` and the journal's field hints).
+   - Nothing is shown until the player asks. Each request reveals one more tier, from a nudge, to the method, to the answer. The last radio, power, relay and decoding request is labelled **Show the Answer**.
+   - **Accessible fallback:** a player can always reach the answer. The radio's answer tier adds **Tune the Dial to the Beacon** for anyone who cannot use the dial or read the spectrum. The player still presses *Identify Signal*.
+   - Tiers are announced to screen readers (`role="status"`, `aria-live="polite"`). Every control is a native button, so keyboard-only play works. Hints can be hidden and shown again without losing what was revealed.
+   - No exact answer appears unasked anywhere: the radio's direction feedback, the locker, the journal's beat list and the travel chart don't name the frequency before it is found. A unit test checks this.
 
 ## Documented Canvas Limitations
 HTML `<canvas>` rendered by Phaser 3 does not natively expose individual sprites to the accessibility tree. To bridge this gap:
