@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { TERRITORIES } from '../../content/index.ts';
 import { canTravelToLocation, type GameState, type Location } from '../../domain/index.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { GalacticChart } from '../chart/GalacticChart.tsx';
 
 interface NavigationPanelProps {
   state: GameState;
@@ -11,6 +12,14 @@ interface NavigationPanelProps {
 
 export const NavigationPanel: React.FC<NavigationPanelProps> = ({ state, onTravel, onClose }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const cardRefs = useRef(new Map<string, HTMLDivElement>());
+
+  /** GUG-062: choosing a territory on the chart shows its card in the list below. */
+  const selectTerritory = (id: string) => {
+    setSelectedId(id);
+    cardRefs.current.get(id)?.scrollIntoView?.({ block: 'nearest' });
+  };
 
   const handleLaunch = (dest: Location) => {
     const res = onTravel(dest);
@@ -33,68 +42,7 @@ export const NavigationPanel: React.FC<NavigationPanelProps> = ({ state, onTrave
         </button>
       }
     >
-      {/* Vintage cosmic frontier sector chart */}
-      <svg
-        viewBox="0 0 640 200"
-        className="sector-map-svg"
-        role="img"
-        aria-label="Outer Meridian Sector Chart showing Standing Wave Ranch, Redshift Badlands, Redshift Observatory, and future frontier territories"
-      >
-        <defs>
-          <pattern id="navDots" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="12" cy="12" r="0.9" fill="#56777E" opacity="0.4" />
-          </pattern>
-        </defs>
-        <rect width="640" height="200" fill="#101c22" />
-        <rect width="640" height="200" fill="url(#navDots)" />
-
-        {/* Meridian Line arc */}
-        <path
-          d="M 40 165 Q 260 110 530 34"
-          fill="none"
-          stroke="#D6A050"
-          strokeWidth="1.5"
-          strokeDasharray="6 4"
-          opacity="0.7"
-        />
-        <text x="435" y="25" fill="#D6A050" fontSize="10" fontFamily="monospace">
-          MERIDIAN LINE
-        </text>
-
-        {TERRITORIES.map((t) => {
-          const cx = (t.mapPosition.xPct / 100) * 640;
-          const cy = (t.mapPosition.yPct / 100) * 200;
-          const isHere = t.playableLocation === state.location;
-          const canGo =
-            t.playableLocation !== null &&
-            (isHere || canTravelToLocation(state, t.playableLocation).allowed);
-          const fill = isHere
-            ? '#D6A050'
-            : canGo
-              ? '#929F87'
-              : t.playableLocation !== null
-                ? '#AD5035'
-                : '#56777E';
-          return (
-            <g key={t.id}>
-              {isHere && (
-                <circle cx={cx} cy={cy} r="12" fill="none" stroke="#D6A050" strokeWidth="2" />
-              )}
-              <circle cx={cx} cy={cy} r="6.5" fill={fill} stroke="#EADCC3" strokeWidth="1.5" />
-              <text
-                x={cx}
-                y={cy + 18}
-                textAnchor="middle"
-                fill="#EADCC3"
-                fontSize="10"
-                fontFamily="sans-serif"
-              >
-                {t.name}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <GalacticChart state={state} selectedId={selectedId} onSelect={selectTerritory} />
 
       {feedback && (
         <div className="feedback-note error" role="alert">
@@ -111,7 +59,15 @@ export const NavigationPanel: React.FC<NavigationPanelProps> = ({ state, onTrave
               : { allowed: false, reason: territory.lockedReason };
 
           return (
-            <div key={territory.id} className="item-card">
+            <div
+              key={territory.id}
+              className={`item-card${territory.id === selectedId ? ' is-selected' : ''}`}
+              ref={(el) => {
+                if (el) cardRefs.current.set(territory.id, el);
+                else cardRefs.current.delete(territory.id);
+              }}
+              data-testid={`territory-card-${territory.id}`}
+            >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                   <strong>{territory.name}</strong>
