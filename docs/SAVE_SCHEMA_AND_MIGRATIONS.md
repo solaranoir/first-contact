@@ -1,15 +1,25 @@
 # Save Schema & Migration Guide
 
 ## Storage Keys
-- **Primary Save:** `gug.save.v1`
-- **Backup Save:** `gug.save.backup`
-- **Settings (separate):** `gug.settings.v1`
+Since GUG-014 there are three independent expedition slots (ADR-015). Each has a primary save and a rolling backup:
+
+| Slot | Primary | Backup |
+|---|---|---|
+| 1 | `gug.save.v1` | `gug.save.backup` |
+| 2 | `gug.save.slot-2` | `gug.save.slot-2.backup` |
+| 3 | `gug.save.slot-3` | `gug.save.slot-3.backup` |
+
+- **Active slot:** `gug.save.active` (`slot-1`, `slot-2` or `slot-3`; missing or unknown means slot 1).
+- **Settings (separate):** `gug.settings.v1`.
+
+Slot 1 uses the original single-save keys, so a save from before GUG-014 is slot 1 with nothing moved. Everything below applies to each slot on its own.
 
 ## Envelope Format (Schema Version 2, since GUG-008)
 ```json
 {
   "version": 2,
   "savedAt": "2026-12-21T12:00:00.000Z",
+  "name": "Mesa Run",
   "state": {
     "schemaVersion": 2,
     "playerName": "Juno",
@@ -34,6 +44,11 @@
   }
 }
 ```
+
+`name` (GUG-014) is the expedition's name, 1–40 characters, and is optional. It was added without a version change:
+- saves without it show "Player & Companion";
+- builds from before GUG-014 read a named save normally, and drop the name if they write it;
+- writes keep the slot's name unless New Game, Rename or Import sets it.
 
 `quests` holds each started quest's stage, keyed by quest ID. First Contact is `last-broadcast`, and its stages are the twelve v1.0 mission steps. The mission step that the HUD, journal and objectives show is read from it with `missionStep(state)`.
 
@@ -108,11 +123,19 @@ Validation uses the rounded whole-pixel position, because that is the point the 
 See ADR-014. The storage format is unchanged.
 
 - **Write guard.** Each session remembers the exact primary-slot text it loaded or last wrote. Autosave and manual save write only if the slot still holds that text (`save(state, { expectedPrimary })`). Otherwise the write is refused with `conflict: true`, and the slot and backup are not touched.
-- **Detection.** A refused write, a `storage` event for `gug.save.v1` from another tab, or returning to a tab whose slot has changed all put the session into a conflict: autosave pauses and the "Saved in another tab" panel opens.
+- **Detection.** A refused write, a `storage` event for the active slot's primary key from another tab, or returning to a tab whose slot has changed all put the session into a conflict: autosave pauses and the "Saved in another tab" panel opens.
 - **Choices.** *Load Newer Save* continues from the slot (the world is unmounted first). *Keep This Tab's Progress* overwrites it. *Decide later* keeps playing unsaved; Pause shows "Autosave paused" with a button to choose. New Game and Import also overwrite and clear the conflict.
 - **Session exit.** Hiding the tab or closing the page checkpoints the player's position at once, unless the slot has already changed.
 
 **Manual check.** Start a game, then open the game in a second tab and Continue. Walk in the first tab and press Esc. The second tab shows "Saved in another tab". Choose *Keep This Tab's Progress*, and the first tab now shows the panel. Choose *Load Newer Save* there, and the player appears where the second tab left them.
+
+## Versioned Fixtures (GUG-014)
+`src/tests/fixtures/saves/` holds frozen save files: `v1-survey.json`, `v2-power.json`, `v2-named-arrival.json` and `v3-future.json`. `saveSlots.test.ts` requires a fixture for every version up to `CURRENT_SAVE_VERSION` plus one newer, and loads each in every slot:
+- v1 upgrades silently to the same stage;
+- v2 loads as-is, with or without a name;
+- the newer version is protected.
+
+Fixtures are never edited. A new save version adds a new fixture.
 
 ## Future Migrations (v2 → v3+)
 When incrementing `CURRENT_SAVE_VERSION`:
@@ -120,3 +143,4 @@ When incrementing `CURRENT_SAVE_VERSION`:
 2. Add a pure `migrateV2State(v2): v3` in `src/domain/migrations.ts`, and chain it after `migrateV1State` so every older save reaches the current shape.
 3. Record the contract change in a new ADR under `docs/ADRs/`.
 4. Add unit tests for upgrading each older version and for protecting the next version up.
+5. Add a frozen fixture for the new version to `src/tests/fixtures/saves/`. The fixture test fails until you do.

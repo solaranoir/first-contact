@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-15T12:00:00.000Z",
+  "state": {
+    "schemaVersion": 1,
+    "playerName": "Rae",
+    "dogName": "Comet",
+    "location": "canyon",
+    "position": {
+      "x": 192,
+      "y": 512
+    },
+    "inventory": {
+      "repair-kit": 1,
+      "spare-fuse": 1
+    },
+    "collectedSources": [
+      "ranch-locker-kit",
+      "ranch-locker-fuse"
+    ],
+    "surveyPosts": [
+      "survey-post-north"
+    ],
+    "radioIdentified": true,
+    "cableFound": false,
+    "power": {
+      "fuseInstalled": false,
+      "cableInstalled": false,
+      "switchClosed": false
+    },
+    "relaySolved": false,
+    "recordingDecoded": false,
+    "decision": null,
+    "upgradeInstalled": false,
+    "badges": [],
+    "discoveries": [
+      "ranch-radio-log",
+      "signal-7113"
+    ],
+    "pennant": "rust",
+    "appearance": {
+      "outfit": "rust",
+      "hatBadge": "star"
+    },
+    "step": "survey"
+  }
+}

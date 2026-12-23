@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "savedAt": "2026-12-21T12:00:00.000Z",
+  "state": {
+    "schemaVersion": 2,
+    "playerName": "Juno",
+    "dogName": "Scout",
+    "location": "observatory",
+    "position": {
+      "x": 480,
+      "y": 600
+    },
+    "quests": {
+      "last-broadcast": {
+        "stage": "power"
+      }
+    },
+    "inventory": {
+      "repair-kit": 1,
+      "spare-fuse": 1
+    },
+    "collectedSources": [
+      "ranch-locker-kit",
+      "ranch-locker-fuse"
+    ],
+    "surveyPosts": [
+      "survey-post-north",
+      "survey-post-ridge",
+      "survey-post-basin"
+    ],
+    "radioIdentified": true,
+    "cableFound": true,
+    "power": {
+      "fuseInstalled": false,
+      "cableInstalled": false,
+      "switchClosed": false
+    },
+    "relaySolved": false,
+    "recordingDecoded": false,
+    "decision": null,
+    "upgradeInstalled": false,
+    "badges": [
+      "signal-wrangler"
+    ],
+    "discoveries": [
+      "ranch-radio-log",
+      "signal-7113",
+      "observatory-bearing",
+      "buried-conduit"
+    ],
+    "pennant": "rust",
+    "appearance": {
+      "outfit": "rust",
+      "hatBadge": "star"
+    }
+  }
+}

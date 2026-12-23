@@ -15,6 +15,7 @@ import { worldMapFor } from '../content/maps/index.ts';
 import { validateRestoredPosition, type RestoreIssue } from '../world/index.ts';
 
 // The storage keys predate save versioning and stay fixed, so every build finds the same slot.
+// Since GUG-014 they are slot 1's keys; other slots have their own (see saveSlots.ts).
 export const SAVE_PRIMARY_KEY = 'gug.save.v1';
 export const SAVE_BACKUP_KEY = 'gug.save.backup';
 /** 2 since GUG-008 (quest log). Version 1 saves are upgraded on load. */
@@ -23,6 +24,12 @@ export const CURRENT_SAVE_VERSION = 2;
 export const SaveEnvelopeSchema = z.object({
   version: z.literal(CURRENT_SAVE_VERSION),
   savedAt: z.string().min(1),
+  /**
+   * GUG-014: the expedition's name, as the player gave it. Optional and additive, so no version
+   * change: saves without one show the player and companion names instead, and builds from
+   * before GUG-014 read a named save normally (and drop the name if they write it).
+   */
+  name: z.string().min(1).max(40).optional(),
   state: GameStateSchema,
 });
 
@@ -131,6 +138,8 @@ export type SaveWriteResult =
 
 export interface SaveWriteOptions {
   allowOverwriteNewer?: boolean;
+  /** GUG-014: the expedition name to write. Omitted, the slot's current name is kept; null clears it. */
+  name?: string | null;
   /**
    * GUG-012 optimistic concurrency: the primary slot's exact text when this session last read or
    * wrote it (null = it was empty). If the slot holds anything else, another tab or window has
@@ -208,7 +217,23 @@ function parseEnvelope(raw: string):
   };
 }
 
-export function createSaveRepository(storageOverride?: StorageLike | null) {
+/** The name stored in a save's text, if it has a valid one. */
+function storedName(raw: string): string | undefined {
+  try {
+    const name = (JSON.parse(raw) as { name?: unknown } | null)?.name;
+    return typeof name === 'string' && name.length > 0 && name.length <= 40 ? name : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** One save slot: `keys` defaults to the original single save's keys (slot 1, GUG-014). */
+export function createSaveRepository(
+  storageOverride?: StorageLike | null,
+  keys: { readonly primary: string; readonly backup: string } = { primary: SAVE_PRIMARY_KEY, backup: SAVE_BACKUP_KEY },
+) {
+  const primaryKey = keys.primary;
+  const backupKey = keys.backup;
   const getStorage = (): StorageLike | null =>
     storageOverride !== undefined ? storageOverride : getDefaultStorage();
 
@@ -224,8 +249,8 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     let rawPrimary: string | null = null;
     let rawBackup: string | null = null;
     try {
-      rawPrimary = storage.getItem(SAVE_PRIMARY_KEY);
-      rawBackup = storage.getItem(SAVE_BACKUP_KEY);
+      rawPrimary = storage.getItem(primaryKey);
+      rawBackup = storage.getItem(backupKey);
     } catch {
       return {
         status: 'storage_error',
@@ -298,7 +323,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     };
 
     try {
-      const existingPrimary = storage.getItem(SAVE_PRIMARY_KEY);
+      const existingPrimary = storage.getItem(primaryKey);
       if (options.expectedPrimary !== undefined && existingPrimary !== options.expectedPrimary) {
         return { ok: false, conflict: true, warning: SAVE_CONFLICT_WARNING };
       }
@@ -311,18 +336,20 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
           };
         }
         if (parsedExisting.kind === 'ok') {
-          storage.setItem(SAVE_BACKUP_KEY, existingPrimary);
+          storage.setItem(backupKey, existingPrimary);
         }
       }
 
       const savedAt = new Date().toISOString();
+      const name = options.name === undefined ? (existingPrimary !== null ? storedName(existingPrimary) : undefined) : (options.name ?? undefined);
       const envelope: SaveEnvelope = {
         version: CURRENT_SAVE_VERSION,
         savedAt,
+        ...(name ? { name } : {}),
         state: clampedState,
       };
       const raw = JSON.stringify(envelope);
-      storage.setItem(SAVE_PRIMARY_KEY, raw);
+      storage.setItem(primaryKey, raw);
       return { ok: true, savedAt, raw };
     } catch {
       return {
@@ -339,18 +366,19 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
       return { ok: false, warning: 'Local storage unavailable.' };
     }
     try {
-      storage.removeItem(SAVE_PRIMARY_KEY);
-      storage.removeItem(SAVE_BACKUP_KEY);
+      storage.removeItem(primaryKey);
+      storage.removeItem(backupKey);
       return { ok: true };
     } catch {
       return { ok: false, warning: 'Could not clear browser storage.' };
     }
   }
 
-  function exportJson(state: GameState): string {
+  function exportJson(state: GameState, name?: string): string {
     const envelope: SaveEnvelope = {
       version: CURRENT_SAVE_VERSION,
       savedAt: new Date().toISOString(),
+      ...(name ? { name } : {}),
       state: GameStateSchema.parse(state),
     };
     return JSON.stringify(envelope, null, 2);
@@ -382,7 +410,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
     const storage = getStorage();
     if (!storage) return undefined;
     try {
-      return storage.getItem(SAVE_PRIMARY_KEY);
+      return storage.getItem(primaryKey);
     } catch {
       return undefined;
     }
@@ -394,6 +422,7 @@ export function createSaveRepository(storageOverride?: StorageLike | null) {
   }
 
   return {
+    keys,
     inspect,
     save,
     clearSaves,

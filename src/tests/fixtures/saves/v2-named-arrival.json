@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "savedAt": "2026-12-22T12:00:00.000Z",
+  "name": "Second Ride Out",
+  "state": {
+    "schemaVersion": 2,
+    "playerName": "Ines",
+    "dogName": "Pip",
+    "location": "ranch",
+    "position": {
+      "x": 608,
+      "y": 544
+    },
+    "quests": {
+      "last-broadcast": {
+        "stage": "arrival"
+      }
+    },
+    "inventory": {},
+    "collectedSources": [],
+    "surveyPosts": [],
+    "radioIdentified": false,
+    "cableFound": false,
+    "power": {
+      "fuseInstalled": false,
+      "cableInstalled": false,
+      "switchClosed": false
+    },
+    "relaySolved": false,
+    "recordingDecoded": false,
+    "decision": null,
+    "upgradeInstalled": false,
+    "badges": [],
+    "discoveries": [],
+    "pennant": "rust",
+    "appearance": {
+      "outfit": "rust",
+      "hatBadge": "star"
+    }
+  }
+}

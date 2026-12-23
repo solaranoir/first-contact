@@ -317,6 +317,17 @@ test('Backup recovery, newer schema protection, and new game confirmation (A11, 
   });
   await page.reload();
   await expect(page.getByText('Newer Save Protected:')).toBeVisible();
+  // GUG-014: New Game starts in an empty expedition slot and leaves the newer save alone.
+  await page.getByTestId('new-game-btn').click();
+  await expect(page.getByTestId('setup-slot')).toHaveText('New expedition in slot 2');
+  await page.getByRole('button', { name: 'Back' }).click();
+  // Replacing it is still possible, but only with confirmation, once every slot is in use.
+  await page.evaluate(() => {
+    const save = (name: string) => JSON.stringify({ version: 2, savedAt: '2026-12-22T00:00:00Z', name, state: {} });
+    localStorage.setItem('gug.save.slot-2', save('b'));
+    localStorage.setItem('gug.save.slot-3', save('c'));
+  });
+  await page.reload();
   await page.getByTestId('new-game-btn').click();
   await expect(page.getByText('Replace Existing Frontier Save?')).toBeVisible();
 });
