@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickWorld, diag, settleCamera, startNewGame, waitForPhase } from './helpers.ts';
+import { clickWorld, diag, settleCamera, startNewGame, waitForPhase, waitForSceneReady } from './helpers.ts';
 
 /**
  * GUG-001 physical traversal: click-to-move around real obstacles, interaction on arrival,
@@ -80,6 +80,8 @@ test('click-to-move walks around the ranch greenhouse and stops at the destinati
 
 test('clicking ranch equipment walks to its approach point and interacts only on arrival', async ({ page }) => {
   await startNewGame(page);
+  // A click before the scene has built its player is ignored, so wait for it (flaked under load).
+  await waitForSceneReady(page);
   await clickWorld(page, 684, 304); // Supply Locker on the cabin porch
   await expect(page.getByTestId('locker-panel')).toBeVisible();
   const { player } = await diag(page);
