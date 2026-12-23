@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MISSION_STEP_MAP, beatProgressLabel, mapFor, type MapInteractable } from '../content/index.ts';
+import { MISSION_STEP_MAP, mapFor, type MapInteractable } from '../content/index.ts';
 import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
@@ -77,16 +77,17 @@ export const GameHud: React.FC<GameHudProps> = ({
         <section
           className={`hud-mission-card analog-surface${isOverview ? ' hud-mission-card--overview' : ''}`}
           aria-label="Current mission log"
+          data-mission-step={step}
         >
           <div className="hud-mission-header">
             <span className="hud-location-name" data-testid="hud-location">
               {map.name}
             </span>
-            <span className="hud-step-pill" data-testid="hud-step">
-              {beatProgressLabel(guide)}
-            </span>
           </div>
-          <div className="hud-mission-title">{guide?.title ?? step}</div>
+          {/* GUG-058: the beat is named, not counted. Progress lives in the journal. */}
+          <div className="hud-mission-title" data-testid="hud-mission-title">
+            {guide?.title ?? step}
+          </div>
           <div className="hud-mission-divider" aria-hidden="true" />
           <div className="hud-objective-kicker">Current Objective</div>
           <p className="hud-objective-text" role="status" aria-live="polite" data-testid="hud-objective">
