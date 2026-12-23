@@ -146,9 +146,21 @@ function reduceCommand(state: GameState, command: Command): CommandResult {
       if (state.radioIdentified) {
         return { ok: true, state, events };
       }
-      const evaluation = evaluateRadioSignal(command.frequencyHz);
+      const evaluation = evaluateRadioSignal(command.frequencyHz, undefined, command.gain);
       if (!evaluation.inBand) {
         return { ok: false, reason: 'Frequency is outside the 7.1000–7.1250 MHz tutorial band.' };
+      }
+      if (!evaluation.eligible && evaluation.gainBlocksLock) {
+        return {
+          ok: false,
+          reason:
+            evaluation.gain > 3
+              ? 'The receiver is overloaded at this gain and the pattern is clipping. Turn the gain down and try again.'
+              : 'The pattern is buried in hiss at this gain. Turn the gain up and try again.',
+        };
+      }
+      if (!evaluation.eligible && evaluation.dominant?.refusal && evaluation.strength >= 25) {
+        return { ok: false, reason: evaluation.dominant.refusal };
       }
       if (!evaluation.eligible) {
         return {

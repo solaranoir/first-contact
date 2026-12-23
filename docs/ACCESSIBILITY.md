@@ -19,6 +19,7 @@
    - Synthesized Web Audio never auto-plays before user interaction.
    - Independent Mute toggle, Ambient Music volume, and Analog SFX volume controls persist across sessions.
    - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge and a textual signal description. After 2 failed attempts it *offers* hints without giving any away.
+   - **Radio spectrum and waterfall (GUG-019).** Both views are labelled images whose text says what the dial hears: noise, a steady carrier, a warbling carrier or one pulsing in threes, with gain and strength. They never name a frequency. Each decoy and each gain problem has its own readout and refusal text. **RF Gain** is a native slider with `aria-valuetext` plus − / + buttons. The default gain always works, so a player never has to touch it. Under reduced motion the views hold a still frame.
 4. **Reduced Motion (A15):**
    - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
    - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
