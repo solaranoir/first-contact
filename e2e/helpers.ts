@@ -21,6 +21,13 @@ export type Diagnostics = {
   /** Scout's position and follow mode (GUG-011). */
   scout?: { x: number; y: number; mode: string };
   frame: number;
+  /** GUG-015: decoded texture memory held now. */
+  textureMemory?: {
+    bytes: number;
+    textures: number;
+    canvasBytes: number;
+    largest: { key: string; kind: 'image' | 'canvas'; width: number; height: number; bytes: number }[];
+  };
 };
 
 export async function diag(page: Page): Promise<Diagnostics> {

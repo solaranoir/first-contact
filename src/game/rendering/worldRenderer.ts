@@ -273,9 +273,28 @@ export class WorldRenderer {
     }
   }
 
-  /** Shows the extended outer desert tile backdrop only when Overview camera reveals beyond map bounds. */
+  /**
+   * Shows the extended outer desert tile backdrop only when Overview camera reveals beyond map
+   * bounds (Redshift Badlands). GUG-015: in Canvas mode a TileSprite owns a canvas as large as
+   * itself (2560 × 1536, 15 MB here), so it exists only while shown, not hidden all the time.
+   */
   setOverviewBackdropVisible(visible: boolean): void {
-    this.outerTerrain?.setVisible(visible);
+    if (!visible) {
+      this.outerTerrain?.destroy();
+      this.outerTerrain = null;
+      return;
+    }
+    if (this.outerTerrain || this.map.id !== 'canyon') return;
+    const ground = this.terrainTexture('groundTexture');
+    if (!ground) return;
+    const { width, height } = this.map.bounds;
+    // Extends the seamless muted terracotta tile beyond the map, aligned on 256 px tile multiples.
+    this.outerTerrain = this.scene.add
+      .tileSprite(-512, -256, width + 1024, height + 512, ground.assetId)
+      .setOrigin(0, 0)
+      .setTileScale(ground.tileSize / 512, ground.tileSize / 512)
+      .setAlpha(ground.opacity)
+      .setDepth(LAYER_BASE.terrain + 0.25);
   }
 
   /** Updates objective halo & chevron visibility when mission step or progress changes. */
@@ -449,17 +468,6 @@ export class WorldRenderer {
 
     const { width, height } = this.map.bounds;
 
-    // On Redshift Badlands, extend the seamless muted terracotta tile continuously beyond map bounds
-    // (aligned on exact 256px tile multiples) while keeping it hidden in clamped Exploration mode.
-    if (this.map.id === 'canyon' && ground) {
-      this.outerTerrain = this.scene.add
-        .tileSprite(-512, -256, width + 1024, height + 512, ground.assetId)
-        .setOrigin(0, 0)
-        .setTileScale(ground.tileSize / 512, ground.tileSize / 512)
-        .setAlpha(ground.opacity)
-        .setDepth(LAYER_BASE.terrain + 0.25)
-        .setVisible(false);
-    }
 
     const key = `terrain-fill:${this.map.id}:${ground?.assetId ?? 'none'}:${path?.assetId ?? 'none'}`;
     if (this.scene.textures.exists(key)) {
