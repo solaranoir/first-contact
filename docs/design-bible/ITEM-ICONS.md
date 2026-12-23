@@ -15,6 +15,7 @@ Two fuse drafts were supplied. *Icon-2* was chosen because its cool teal shadows
 ## Files and sizes
 - **Originals:** `docs/design-bible/reference/items/<icon-id>.png`, transparent, about 1254 px square.
 - **Runtime:** `src/assets/art/items/<icon-id>.png`, 128 × 128 RGBA. That is exactly 2× the 64 px display size.
+- **Large (GUG-061):** `src/assets/art/items/<icon-id>-large.png`, 256 × 256 RGBA. That is 2× the 128 px size on the satchel's detail card.
 - **Regenerate** with `npm run art:items` (`scripts/prepare-item-icons.mjs`). The script:
   - trims each original to its opaque bounds;
   - centres it on a square with a 6% margin;
@@ -22,7 +23,8 @@ Two fuse drafts were supplied. *Icon-2* was chosen because its cool teal shadows
   - warns if any corner is not fully transparent.
 
 ## Use
-- `<ItemIcon itemId=… />` draws the icon on a recessed midnight tile. It is used in the pack (InventoryPanel) and the supply locker (LockerPanel).
+- `<ItemIcon itemId=… />` draws the icon on a recessed midnight tile, as in the supply locker (LockerPanel).
+- `bare` drops the tile, as in the satchel pockets. `large` uses the `-large` file. `decorative` gives empty alt text, for use where the item's name already labels the control.
 - The item's **name is always shown beside the icon**, so the icon never carries meaning alone (bible §9: *item silhouette plus text*).
 - The alt text describes the picture rather than repeating the name.
 - An unknown item or a missing file renders nothing, and the name still says what the item is.

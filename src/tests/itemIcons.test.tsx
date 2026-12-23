@@ -34,6 +34,10 @@ describe('GUG-049 inventory icon library', () => {
       expect(icon.sourceSize).toEqual({ width: header.width, height: header.height });
       expect(fs.existsSync(icon.original)).toBe(true);
       expect(icon.provenance.source).toContain('prepare-item-icons');
+      // GUG-061: the detail card's large icon, also exactly 2×.
+      const large = pngHeader(`src/assets/art/items/${icon.id}-large.png`);
+      expect(large).toEqual({ width: 256, height: 256, bitDepth: 8, colourType: 6 });
+      expect(icon.largeSourceSize).toEqual({ width: large.width, height: large.height });
     }
   });
 
@@ -68,7 +72,7 @@ describe('GUG-049 inventory icon library', () => {
     render(<InventoryPanel state={state} onClose={vi.fn()} />);
     expect(screen.getByTestId('item-icon-repair-kit')).toBeTruthy();
     expect(screen.getByTestId('item-icon-spare-fuse')).toBeTruthy();
-    expect(screen.getByText('Frontier Repair Kit')).toBeTruthy();
+    expect(screen.getByTestId('satchel-slot-repair-kit').textContent).toContain('Frontier Repair Kit');
     expect(screen.queryByTestId('item-icon-recording')).toBeNull();
   });
 });

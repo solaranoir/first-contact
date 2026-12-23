@@ -148,7 +148,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenInventory}
             data-testid="hud-inventory-btn"
           >
-            Pack<span className="hud-key-hint"> [I]</span>
+            Satchel<span className="hud-key-hint"> [I]</span>
           </button>
           <button
             type="button"
