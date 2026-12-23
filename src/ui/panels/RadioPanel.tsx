@@ -7,6 +7,8 @@ import {
   evaluateRadioSignal,
   type GameState,
 } from '../../domain/index.ts';
+import { RADIO_HINTS } from '../../content/hints.ts';
+import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface RadioPanelProps {
@@ -279,11 +281,41 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
         </form>
       </div>
 
+      {/* GUG-018: no unsolicited answer. After two misses the panel offers hints; the player asks. */}
       {failedAttempts >= 2 && !state.radioIdentified && (
         <div className="feedback-note hint" role="status" data-testid="radio-hint">
-          <strong>Tuning Hint:</strong> {evaluation.directionHint} (Target band center is{' '}
-          <code>7113000</code> Hz / <code>7.113</code> MHz; tolerance ±200 Hz.)
+          Not locking yet? Ask for a hint below. Each one gives a little more away.
         </div>
+      )}
+
+      {!state.radioIdentified && (
+        <HintLadder
+          title={RADIO_HINTS.title}
+          testId="radio-hints"
+          finalIsAnswer
+          tiers={[
+            RADIO_HINTS.tiers[0],
+            <>
+              {evaluation.directionHint} {RADIO_HINTS.tiers[1]}
+            </>,
+            RADIO_HINTS.tiers[2],
+          ]}
+          fallback={
+            <div className="step-controls-row" style={{ marginTop: '0.5rem' }}>
+              <button
+                type="button"
+                className="btn btn-solar btn-sm"
+                data-testid="radio-assist-tune"
+                onClick={() => {
+                  applyFrequency(RADIO_TARGET_HZ);
+                  setFeedback(null);
+                }}
+              >
+                Tune the Dial to the Beacon
+              </button>
+            </div>
+          }
+        />
       )}
 
       {feedback && (

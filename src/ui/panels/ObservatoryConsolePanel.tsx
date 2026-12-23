@@ -5,6 +5,8 @@ import {
   type Decision,
   type GameState,
 } from '../../domain/index.ts';
+import { DECODE_HINTS } from '../../content/hints.ts';
+import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface ObservatoryConsolePanelProps {
@@ -25,7 +27,6 @@ export const ObservatoryConsolePanel: React.FC<ObservatoryConsolePanelProps> = (
   const [order, setOrder] = useState<number[]>(
     state.recordingDecoded ? [1, 2, 3] : [...SCRAMBLED_INITIAL],
   );
-  const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
 
   const powered = isPowerRestored(state.power);
@@ -86,13 +87,6 @@ export const ObservatoryConsolePanel: React.FC<ObservatoryConsolePanelProps> = (
         <>
           {state.relaySolved && !state.recordingDecoded && (
             <>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setShowHint((h) => !h)}
-              >
-                {showHint ? 'Hide Hint' : 'Show Hint'}
-              </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -183,13 +177,7 @@ export const ObservatoryConsolePanel: React.FC<ObservatoryConsolePanelProps> = (
             })}
           </div>
 
-          {showHint && (
-            <div className="feedback-note hint" role="status">
-              <strong>Decoding Hint:</strong> Order by the fragment index &amp; timestamps:
-              <strong> #1</strong> (“Meridian control...”), then <strong>#2</strong> (“The signal is
-              not coming...”), then <strong>#3</strong> (“Something beyond the line is answering.”).
-            </div>
-          )}
+          <HintLadder title={DECODE_HINTS.title} tiers={DECODE_HINTS.tiers} testId="decode-hints" finalIsAnswer />
         </>
       ) : (
         <>
