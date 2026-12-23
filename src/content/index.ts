@@ -122,6 +122,13 @@ export function validateContentRegistry(): ContentValidationReport {
     }
     stepKeys.add(step.step);
   }
+  // GUG-016: story beats are numbered 1, 2, 3… in step order; only the completion state has none.
+  MISSION_STEPS.forEach((step, i) => {
+    const expected = step.step === 'complete' ? null : i + 1;
+    if (step.beatNumber !== expected) {
+      errors.push(`Mission step ${step.step} has beat number ${String(step.beatNumber)}; expected ${String(expected)}`);
+    }
+  });
 
   // 5. Validate survey posts match domain SURVEY_POST_IDS
   const surveyIds = new Set<string>();

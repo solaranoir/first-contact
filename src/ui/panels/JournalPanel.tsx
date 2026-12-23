@@ -69,7 +69,9 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
       {tab === 'mission' && (
         <div role="tabpanel" aria-label="Mission log">
           <div className="instrument-box" style={{ marginBottom: '0.85rem' }}>
-            <div className="readout-label">Current Objective · Beat {currentGuide.beatNumber}</div>
+            <div className="readout-label">
+              Current Objective · {currentGuide.beatNumber === null ? 'Complete' : `Beat ${currentGuide.beatNumber}`}
+            </div>
             <h3 style={{ marginTop: '0.25rem', color: 'var(--color-solar-bright)' }}>
               {currentGuide.title}
             </h3>
@@ -106,7 +108,7 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
                 <div key={beat.step} className="item-card" style={{ padding: '0.6rem 0.8rem' }}>
                   <div>
                     <strong>
-                      {beat.beatNumber}. {beat.title}
+                      {beat.beatNumber === null ? beat.title : `${beat.beatNumber}. ${beat.title}`}
                     </strong>
                     <div style={{ fontSize: '0.84rem', color: 'var(--color-stardust)' }}>
                       {beat.objective}

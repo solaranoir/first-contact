@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MISSION_STEP_MAP, mapFor, type MapInteractable } from '../content/index.ts';
+import { MISSION_STEP_MAP, beatProgressLabel, mapFor, type MapInteractable } from '../content/index.ts';
 import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
@@ -78,7 +78,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               {map.name}
             </span>
             <span className="hud-step-pill" data-testid="hud-step">
-              Beat {guide?.beatNumber ?? 1}/12
+              {beatProgressLabel(guide)}
             </span>
           </div>
           <div className="hud-mission-title">{guide?.title ?? step}</div>
