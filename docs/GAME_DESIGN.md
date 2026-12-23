@@ -20,7 +20,7 @@ Progression is driven entirely by curiosity, listening, frontier engineering, co
 
 ## Walkthrough for Both Endings
 1. **Arrival:** From the Standing Wave Ranch courtyard, walk north to the **Ranch Radio Console** (or press `L` to open Landmarks) and interact (`E`). Read the opening log (*“Forty-three years out of service. Apparently nobody told the transmitter.”*) and click **Log Mission & Open Receiver**.
-2. **The Ether:** Sweep the receiver or type `7113000` (Hz) / `7.113` (MHz) into the direct numeric field, click **Tune** (signal reaches `90%`), and press **Identify Signal**.
+2. **The Ether:** Sweep the receiver with the dial, step buttons or direct entry, watching the **spectrum** (one frame across the band) and the **waterfall** (recent history). Three fixed carriers share the band (GUG-019): a steady weather-sonde tone, a warbling harmonic from the ranch mast, and the Meridian beacon, the only one that pulses in threes. **RF Gain** (1–5, default 3) scales the display; gains 2–4 can lock, 1 buries the beacon and 5 overloads it, and the readout says which. Tune to the beacon (`7113000` Hz / `7.113` MHz; `90%` at the default gain) and press **Identify Signal**. Decoys and gain problems are refused with a specific reason.
 3. **Prepare:** Walk east on the porch to the **Ranch Supply Locker** and collect both the **Frontier Repair Kit** and **30A Spare Fuse**.
 4. **Depart:** Walk to the **Wayfarer Landing Pad** (or press `M`), select **Redshift Badlands**, and launch.
 5. **Survey:** Sample all three marked survey posts (*North Spire*, *Ironwood Ridge*, *Dry Wash Basin*). Once all three are logged, you earn the **Signal Wrangler** badge and pinpoint the northeast ridge.

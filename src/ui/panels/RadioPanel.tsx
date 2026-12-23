@@ -1,20 +1,31 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   RADIO_BAND_MAX_HZ,
   RADIO_BAND_MIN_HZ,
   RADIO_STEP_HZ,
+  RADIO_DEFAULT_GAIN,
+  RADIO_GAIN_MAX,
+  RADIO_GAIN_MIN,
+  RADIO_STILL_TICK,
   RADIO_TARGET_HZ,
+  RADIO_TICK_MS,
+  clampGain,
   evaluateRadioSignal,
+  radioSpectrumFrame,
+  radioWaterfall,
   type GameState,
 } from '../../domain/index.ts';
 import { RADIO_HINTS } from '../../content/hints.ts';
 import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { SpectrumView, WaterfallView } from './RadioSpectrum.tsx';
+
+const WATERFALL_ROWS = 14;
 
 interface RadioPanelProps {
   state: GameState;
   reducedMotion: boolean;
-  onIdentify: (frequencyHz: number) => { ok: boolean; reason?: string };
+  onIdentify: (frequencyHz: number, gain: number) => { ok: boolean; reason?: string };
   onStepSound: () => void;
   onClose: () => void;
 }
@@ -39,8 +50,9 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
       : null,
   );
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const evaluation = evaluateRadioSignal(frequencyHz);
+  const [gain, setGain] = useState<number>(RADIO_DEFAULT_GAIN);
+  const [tick, setTick] = useState<number>(0);
+  const evaluation = evaluateRadioSignal(frequencyHz, undefined, gain);
 
   const clampBand = (hz: number) =>
     Math.max(RADIO_BAND_MIN_HZ, Math.min(RADIO_BAND_MAX_HZ, Math.round(hz / RADIO_STEP_HZ) * RADIO_STEP_HZ));
@@ -78,7 +90,7 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
   };
 
   const handleIdentifyClick = () => {
-    const res = onIdentify(frequencyHz);
+    const res = onIdentify(frequencyHz, gain);
     if (res.ok) {
       setFeedback({
         kind: 'success',
@@ -93,72 +105,29 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
     }
   };
 
-  // Waterfall-style spectrum canvas (renders static crisp bars when reducedMotion is on)
+  // GUG-019: the spectrum advances one tick at a time; reduced motion holds a still frame.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (reducedMotion) return;
+    const id = window.setInterval(() => setTick((t) => t + 1), RADIO_TICK_MS);
+    return () => window.clearInterval(id);
+  }, [reducedMotion]);
+  const shownTick = reducedMotion ? RADIO_STILL_TICK : tick;
+  const frame = useMemo(() => radioSpectrumFrame(gain, shownTick), [gain, shownTick]);
+  const history = useMemo(() => radioWaterfall(gain, shownTick, WATERFALL_ROWS), [gain, shownTick]);
+  const carrierWord =
+    !evaluation.dominant || evaluation.strength < 25
+      ? 'only noise'
+      : evaluation.dominant.pattern === 'three-pulse'
+        ? 'a carrier pulsing in threes'
+        : evaluation.dominant.pattern === 'steady'
+          ? 'a steady carrier'
+          : 'a warbling carrier';
+  const viewLabel = `tuned to ${evaluation.frequencyMhzLabel}, gain ${gain} of ${RADIO_GAIN_MAX}, hearing ${carrierWord} at ${evaluation.strength}% strength`;
 
-    let rafId = 0;
-    let tick = 0;
-
-    const render = () => {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.fillStyle = '#0e191f';
-      ctx.fillRect(0, 0, w, h);
-
-      const bins = 48;
-      const targetRatio =
-        (RADIO_TARGET_HZ - RADIO_BAND_MIN_HZ) / (RADIO_BAND_MAX_HZ - RADIO_BAND_MIN_HZ);
-      const cursorRatio =
-        (frequencyHz - RADIO_BAND_MIN_HZ) / (RADIO_BAND_MAX_HZ - RADIO_BAND_MIN_HZ);
-
-      // Draw waterfall rows
-      const rows = 14;
-      for (let r = 0; r < rows; r++) {
-        const y = (r / rows) * h;
-        const rowH = h / rows;
-        for (let b = 0; b < bins; b++) {
-          const ratio = b / (bins - 1);
-          const distToSignal = Math.abs(ratio - targetRatio);
-          const signalEnergy = Math.max(0, 1 - distToSignal * 14);
-          const wave = reducedMotion
-            ? 0.5
-            : 0.5 + 0.5 * Math.sin((tick * 0.08 + r * 0.7 + b * 0.4));
-          const pulse = signalEnergy > 0.2 ? 0.65 + 0.35 * ((r + Math.floor(tick / 12)) % 3 === 0 ? 1 : 0.35) : 1;
-          const intensity = Math.min(1, 0.1 + signalEnergy * 0.85 * pulse + wave * 0.09);
-
-          if (signalEnergy > 0.35) {
-            ctx.fillStyle = `rgba(214, 160, 80, ${intensity})`;
-          } else {
-            ctx.fillStyle = `rgba(86, 119, 126, ${intensity * 0.7})`;
-          }
-          ctx.fillRect((b / bins) * w, y, w / bins - 1, rowH - 1);
-        }
-      }
-
-      // Draw tuning needle
-      const cursorX = Math.round(cursorRatio * w);
-      ctx.strokeStyle = evaluation.eligible ? '#929F87' : '#EADCC3';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(cursorX, 0);
-      ctx.lineTo(cursorX, h);
-      ctx.stroke();
-
-      tick += 1;
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(render);
-      }
-    };
-
-    render();
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [frequencyHz, evaluation.eligible, reducedMotion]);
+  const changeGain = (next: number) => {
+    setGain(clampGain(next));
+    onStepSound();
+  };
 
   return (
     <ModalFrame
@@ -218,17 +187,66 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
       </div>
 
       <div className="instrument-box">
-        <canvas
-          ref={canvasRef}
-          width={640}
-          height={112}
-          className="waterfall-canvas"
-          role="img"
-          aria-label={`Spectrum waterfall showing receiver tuned to ${evaluation.frequencyMhzLabel} with ${evaluation.strength}% signal strength`}
+        <div className="readout-label">Spectrum</div>
+        <SpectrumView
+          frame={frame}
+          frequencyHz={evaluation.frequencyHz}
+          locked={evaluation.eligible}
+          label={`Spectrum view ${viewLabel}`}
+          testId="radio-spectrum"
+        />
+        <div className="readout-label" style={{ marginTop: '0.5rem' }}>
+          Waterfall
+        </div>
+        <WaterfallView
+          rows={history}
+          frequencyHz={evaluation.frequencyHz}
+          locked={evaluation.eligible}
+          label={`Waterfall view ${viewLabel}`}
+          testId="radio-waterfall"
         />
         <p style={{ margin: '0.65rem 0 0', fontSize: '0.9rem' }} role="status" aria-live="polite">
           <strong>Signal Readout:</strong> {evaluation.signalDescription}
         </p>
+      </div>
+
+      <div className="instrument-box">
+        <label htmlFor="radio-gain" className="field-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
+          RF Gain: <span data-testid="radio-gain-display">{gain} of {RADIO_GAIN_MAX}</span>
+          {gain === RADIO_DEFAULT_GAIN ? ' (default)' : ''}
+        </label>
+        <div className="step-controls-row">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => changeGain(gain - 1)}
+            disabled={gain <= RADIO_GAIN_MIN}
+            data-testid="radio-gain-down"
+          >
+            Gain −
+          </button>
+          <input
+            id="radio-gain"
+            type="range"
+            min={RADIO_GAIN_MIN}
+            max={RADIO_GAIN_MAX}
+            step={1}
+            value={gain}
+            aria-valuetext={`Gain ${gain} of ${RADIO_GAIN_MAX}`}
+            onChange={(e) => changeGain(Number(e.target.value))}
+            style={{ flex: 1 }}
+            data-testid="radio-gain-slider"
+          />
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => changeGain(gain + 1)}
+            disabled={gain >= RADIO_GAIN_MAX}
+            data-testid="radio-gain-up"
+          >
+            Gain +
+          </button>
+        </div>
       </div>
 
       <div className="instrument-box">

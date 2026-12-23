@@ -103,7 +103,12 @@ export type RelayChannel = z.infer<typeof RelayChannelSchema>;
 
 export const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('START_MISSION') }),
-  z.object({ type: z.literal('IDENTIFY_SIGNAL'), frequencyHz: z.number().finite() }),
+  z.object({
+    type: z.literal('IDENTIFY_SIGNAL'),
+    frequencyHz: z.number().finite(),
+    /** GUG-019: the receiver's RF gain step (1–5). Optional and additive; omitted means the default, 3. */
+    gain: z.number().int().min(1).max(5).optional(),
+  }),
   z.object({ type: z.literal('COLLECT'), sourceId: z.string().min(1) }),
   z.object({ type: z.literal('TRAVEL'), destination: LocationSchema }),
   z.object({ type: z.literal('SAMPLE_POST'), postId: z.string().min(1) }),

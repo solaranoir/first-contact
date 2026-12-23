@@ -65,7 +65,7 @@ export const ModalLayer: React.FC<ModalLayerProps> = ({
           state={state}
           reducedMotion={settings.reducedMotion}
           onStepSound={() => soundAdapter.play('radioStep')}
-          onIdentify={(frequencyHz) => dispatchForPanel({ type: 'IDENTIFY_SIGNAL', frequencyHz })}
+          onIdentify={(frequencyHz, gain) => dispatchForPanel({ type: 'IDENTIFY_SIGNAL', frequencyHz, gain })}
           onClose={closeModal}
         />
       );

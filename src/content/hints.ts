@@ -15,8 +15,8 @@ export interface PuzzleHintLadder {
 export const RADIO_HINTS: PuzzleHintLadder = {
   title: 'Tuning Hints',
   tiers: [
-    'Sweep the dial and watch Signal Strength and the Signal Readout: they climb as you near the beacon. The waterfall glows brightest at its frequency.',
-    'A lock needs at least 85% strength within ±200 Hz of the beacon. Use the 100 Hz steps to fine-tune once the readout turns strong.',
+    'Sweep the dial and watch Signal Strength and the Signal Readout. More than one carrier is out there: the distress beacon is the one that pulses in threes on the spectrum and waterfall, and it reads strongest.',
+    'A lock needs at least 85% strength within ±200 Hz of the beacon, with the gain between 2 and 4 (the default, 3, is fine). Use the 100 Hz steps to fine-tune once the readout turns strong.',
     'The beacon is at 7.1130 MHz (7,113,000 Hz).',
   ],
 };
