@@ -362,6 +362,20 @@
   margin: 0;
 }
 
+/* GUG-057: Scout's status, the last line of the mission card */
+.hud-companion {
+  margin-top: 0.22rem;
+  font-size: 0.74rem;
+  color: var(--text-muted-on-dark);
+}
+.hud-companion-name {
+  font-weight: 600;
+  color: var(--color-stardust-light);
+}
+.hud-companion-status--catching-up {
+  color: var(--color-solar-bright);
+}
+
 .hud-tool-rack {
   pointer-events: auto;
   display: flex;
@@ -377,6 +391,7 @@
 }
 
 .hud-tool-btn {
+  gap: 0.3em;
   min-height: 30px;
   padding: 0.2rem 0.5rem;
   font-size: 0.76rem;
@@ -839,12 +854,34 @@ input[type='checkbox'] {
 
   .hud-mission-card {
     width: 100%;
-    padding: 0.5rem 0.68rem;
+    padding: 0.42rem 0.6rem;
   }
 
+  /* GUG-057: on small screens the objective is the card. Title, kicker and divider repeat it. */
+  .hud-mission-title,
+  .hud-mission-divider,
+  .hud-objective-kicker {
+    display: none;
+  }
+
+  /* GUG-057: one row of touch-sized tools; keyboard shortcuts are not shown on touch layouts. */
   .hud-tool-rack {
-    justify-content: flex-start;
-    padding: 0.3rem;
+    flex-wrap: nowrap;
+    justify-content: stretch;
+    gap: 0.2rem;
+    padding: 0.22rem;
+  }
+
+  .hud-tool-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.15rem 0.3rem;
+    font-size: 0.72rem;
+  }
+
+  .hud-key-hint {
+    display: none;
   }
 
   .hud-objective-text {

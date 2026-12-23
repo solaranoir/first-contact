@@ -1,3 +1,4 @@
+import type { CompanionStatus } from '../../game/companion/companionStatus.ts';
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { MapInteractable } from '../../content/index.ts';
 import { gameStore, missionStep, type Location } from '../../domain/index.ts';
@@ -37,6 +38,7 @@ export function useGameSession(
   const [screen, setScreen] = useState<Screen>('title');
   const [nearby, setNearby] = useState<MapInteractable | null>(null);
   const [guidedTravel, setGuidedTravel] = useState<{ targetName: string | null } | null>(null);
+  const [companionStatus, setCompanionStatus] = useState<CompanionStatus>('beside');
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -49,6 +51,7 @@ export function useGameSession(
     const bridge = mountFrontierGame(hostRef.current, settingsRef.current, {
       onInteract: (interactable) => callbacksRef.current.onInteract(interactable),
       onNearbyChange: setNearby,
+      onCompanionStatus: setCompanionStatus,
       onNavigation: (update: NavigationUpdate) => {
         if (update.type === 'status') {
           setGuidedTravel(update.active && update.guided ? { targetName: update.targetName } : null);
@@ -79,5 +82,5 @@ export function useGameSession(
     };
   }, [screen, hostRef, bridgeRef]);
 
-  return { screen, setScreen, nearby, guidedTravel };
+  return { screen, setScreen, nearby, guidedTravel, companionStatus };
 }

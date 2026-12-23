@@ -27,6 +27,8 @@
    - Verified at `1280×720` (desktop) and `360×800` (mobile) with zero horizontal overflow.
    - Full-width bottom-sheet modals on narrow screens and an adaptive touch D-pad + Interact button without overlap.
    - Zero time-critical puzzle inputs.
+   - **Compact HUD (GUG-057).** HUD boxes cover about 9% of a 1280×720 viewport and 25% of a 360×800 one (31% before), checked in `e2e/hud.spec.ts`. On small screens the mission card shows only location, beat, objective and Scout's status, and the tools sit in one row of 44 px touch targets. The keyboard shortcut is hidden visually but kept in each button's accessible name.
+   - **Companion status in text.** The mission card ends with Scout's name and status: *At your side*, *Following*, *Catching up* (after a relocation), or *Has picked up a scent* during Scout's Lead. It is not a live region, so it doesn't chatter while he moves.
 
 ## Documented Canvas Limitations
 HTML `<canvas>` rendered by Phaser 3 does not natively expose individual sprites to the accessibility tree. To bridge this gap:

@@ -1,3 +1,4 @@
+import type { CompanionStatus } from './companion/companionStatus.ts';
 import type { MapInteractable } from '../content/index.ts';
 import type { Location } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
@@ -20,6 +21,8 @@ export interface GameBridgeCallbacks {
   /** An automatic transition region was entered. The domain still authorizes the TRAVEL. */
   onAutomaticTransition?: (destination: Location) => void;
   onNavigation?: (update: NavigationUpdate) => void;
+  /** GUG-057: Scout's coarse status for the HUD; called only when it changes (and on scene start). */
+  onCompanionStatus?: (status: CompanionStatus) => void;
 }
 
 export interface GameBridge {
