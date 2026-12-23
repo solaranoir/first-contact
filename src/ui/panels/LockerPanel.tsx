@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ITEM_BY_ID } from '../../content/index.ts';
 import { isStepAtLeast, missionStep, type GameState } from '../../domain/index.ts';
+import { ItemIcon } from '../ItemIcon.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface LockerPanelProps {
@@ -52,7 +53,8 @@ export const LockerPanel: React.FC<LockerPanelProps> = ({ state, onCollect, onCl
           const collected = state.collectedSources.includes(sourceId);
           return (
             <div key={sourceId} className="item-card">
-              <div>
+              <ItemIcon itemId={itemId} />
+              <div className="item-card-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                   <strong>{item.name}</strong>
                   <span className={`status-chip ${collected ? 'ok' : 'warn'}`}>

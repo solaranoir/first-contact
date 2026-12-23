@@ -1,6 +1,7 @@
 import React from 'react';
 import { ITEM_BY_ID } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
+import { ItemIcon } from '../ItemIcon.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 import { RangerCard } from '../RangerCard.tsx';
 
@@ -36,7 +37,8 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({ state, onClose }
             const def = ITEM_BY_ID[itemId];
             return (
               <div key={itemId} className="item-card">
-                <div>
+                <ItemIcon itemId={itemId} />
+                <div className="item-card-body">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <strong>{def?.name ?? itemId}</strong>
                     <span className="status-chip warn">QTY ×{qty}</span>

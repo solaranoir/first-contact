@@ -8,7 +8,10 @@ export const ItemDefinitionSchema = z.object({
   category: z.enum(['tool', 'component', 'quest', 'reward']),
   nonconsumable: z.boolean(),
   description: z.string().min(1),
-  icon: z.string().min(1),
+  /** GUG-049: the item's icon asset ID (src/content/assets/itemIcons.ts). */
+  icon: z.string().regex(/^item-[a-z0-9-]+$/),
+  /** What the icon shows, for screen readers. Describes the picture; the name is shown beside it. */
+  iconAlt: z.string().min(1),
 });
 export type ItemDefinition = z.infer<typeof ItemDefinitionSchema>;
 
