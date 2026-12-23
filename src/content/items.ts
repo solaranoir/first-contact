@@ -9,7 +9,8 @@ export const ITEMS: readonly ItemDefinition[] = [
     nonconsumable: true,
     description:
       'Canvas roll holding insulated drivers, a brass continuity tester, crimpers, and stubborn frontier optimism. Reusable for any field repair.',
-    icon: 'wrench',
+    icon: 'item-repair-kit',
+    iconAlt: 'Canvas tool roll holding two screwdrivers, a brass continuity tester and crimpers',
   },
   {
     id: 'spare-fuse',
@@ -19,7 +20,8 @@ export const ITEMS: readonly ItemDefinition[] = [
     nonconsumable: false,
     description:
       'Heavy ceramic cartridge fuse rated for legacy Meridian observatory power buses. Consumed when seated into a blown junction.',
-    icon: 'fuse',
+    icon: 'item-spare-fuse',
+    iconAlt: 'Cream ceramic cartridge fuse with brass end caps and a rust band',
   },
   {
     id: 'replacement-cable',
@@ -29,7 +31,8 @@ export const ITEMS: readonly ItemDefinition[] = [
     nonconsumable: false,
     description:
       'Copper-braided high-voltage jumper salvaged from an old observatory crate. Bridges a severed power bus line.',
-    icon: 'cable',
+    icon: 'item-replacement-cable',
+    iconAlt: 'Coil of teal-sheathed cable with copper braid and brass ring terminals',
   },
   {
     id: 'recording',
@@ -39,7 +42,8 @@ export const ITEMS: readonly ItemDefinition[] = [
     nonconsumable: true,
     description:
       'Three-fragment archival recording captured on Channel B from Redshift Observatory’s last active night, forty-three years ago.',
-    icon: 'reel',
+    icon: 'item-recording',
+    iconAlt: 'Teal open-reel tape spool with a blank paper tag tied to the hub',
   },
   {
     id: 'receiver-upgrade',
@@ -49,7 +53,8 @@ export const ITEMS: readonly ItemDefinition[] = [
     nonconsumable: true,
     description:
       'Calibrated wideband antenna module installed at Standing Wave Ranch. Opens clean reception across the outer frontier bands.',
-    icon: 'antenna',
+    icon: 'item-receiver-upgrade',
+    iconAlt: 'Brass-cornered pre-amp box with three dials, an amber lamp and a telescoping antenna',
   },
 ] as const;
 
