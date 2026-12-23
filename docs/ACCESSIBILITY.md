@@ -18,7 +18,7 @@
 3. **No Audio-Only Clues & Safe Audio Controls:**
    - Synthesized Web Audio never auto-plays before user interaction.
    - Independent Mute toggle, Ambient Music volume, and Analog SFX volume controls persist across sessions.
-   - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge, textual signal description, and a progressive hint after 2 failed attempts.
+   - Radio receiver displays numeric frequency, numeric strength (`0–100%`), noise floor, lock badge and a textual signal description. After 2 failed attempts it *offers* hints without giving any away.
 4. **Reduced Motion (A15):**
    - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
    - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
@@ -27,6 +27,12 @@
    - Verified at `1280×720` (desktop) and `360×800` (mobile) with zero horizontal overflow.
    - Full-width bottom-sheet modals on narrow screens and an adaptive touch D-pad + Interact button without overlap.
    - Zero time-critical puzzle inputs.
+6. **Escalating, player-requested hints (GUG-018):**
+   - The radio, power junction, relay rack, telemetry console and journal each have a hint ladder (`ui/HintLadder.tsx`, content in `content/hints.ts` and the journal's field hints).
+   - Nothing is shown until the player asks. Each request reveals one more tier, from a nudge, to the method, to the answer. The last radio, power, relay and decoding request is labelled **Show the Answer**.
+   - **Accessible fallback:** a player can always reach the answer. The radio's answer tier adds **Tune the Dial to the Beacon** for anyone who cannot use the dial or read the spectrum. The player still presses *Identify Signal*.
+   - Tiers are announced to screen readers (`role="status"`, `aria-live="polite"`). Every control is a native button, so keyboard-only play works. Hints can be hidden and shown again without losing what was revealed.
+   - No exact answer appears unasked anywhere: the radio's direction feedback, the locker, the journal's beat list and the travel chart don't name the frequency before it is found. A unit test checks this.
 
 ## Documented Canvas Limitations
 HTML `<canvas>` rendered by Phaser 3 does not natively expose individual sprites to the accessibility tree. To bridge this gap:

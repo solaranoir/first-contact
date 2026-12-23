@@ -41,8 +41,8 @@ export const LockerPanel: React.FC<LockerPanelProps> = ({ state, onCollect, onCl
     >
       {!unlocked && (
         <div className="feedback-note hint" role="status">
-          Identify the 7.113 MHz distress signal at the Ranch Radio Console first so you know what
-          parts to pack for the badlands.
+          Identify the distress signal at the Ranch Radio Console first so you know what parts to
+          pack for the badlands.
         </div>
       )}
 

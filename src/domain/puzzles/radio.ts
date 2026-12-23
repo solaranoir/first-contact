@@ -58,9 +58,9 @@ export function evaluateRadioSignal(
   } else if (eligible) {
     directionHint = 'Signal locked! Press Identify Signal to log the distress beacon.';
   } else if (intHz < RADIO_TARGET_HZ) {
-    directionHint = 'Signal rises higher up the band (increase frequency toward 7.1130 MHz).';
+    directionHint = 'From where the dial sits now, the signal is stronger higher up the band.';
   } else {
-    directionHint = 'Signal rises lower down the band (decrease frequency toward 7.1130 MHz).';
+    directionHint = 'From where the dial sits now, the signal is stronger lower down the band.';
   }
 
   return {

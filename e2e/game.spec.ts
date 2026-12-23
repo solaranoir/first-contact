@@ -45,7 +45,12 @@ async function playUpToDecision(page: Page, captureScreenshots = false) {
   await page.getByTestId('radio-identify-btn').click();
   await expect(page.getByTestId('radio-feedback')).toContainText('not locked');
   await page.getByTestId('radio-identify-btn').click();
+  // GUG-018: hints are offered, never given unasked; each request reveals one more tier.
   await expect(page.getByTestId('radio-hint')).toBeVisible();
+  await expect(page.getByTestId('radio-panel')).not.toContainText('7.113');
+  await page.getByTestId('radio-hints-next').click();
+  await expect(page.getByTestId('radio-hints-tier-1')).toBeVisible();
+  await expect(page.getByTestId('radio-hints-tier-2')).toHaveCount(0);
 
   // Keyboard numeric entry
   await page.getByTestId('radio-numeric-input').fill('7113000');

@@ -6,6 +6,7 @@ import {
   MISSION_TITLE,
 } from '../../content/index.ts';
 import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
+import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface JournalPanelProps {
@@ -17,7 +18,6 @@ type JournalTab = 'mission' | 'discoveries' | 'badges';
 
 export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) => {
   const [tab, setTab] = useState<JournalTab>('mission');
-  const [hintsOpen, setHintsOpen] = useState(false);
 
   const step = missionStep(state);
   const currentIdx = stepIndex(step);
@@ -79,25 +79,13 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted-on-dark)' }}>
               Location: {currentGuide.locationHint}
             </div>
-            <div style={{ marginTop: '0.65rem' }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setHintsOpen((v) => !v)}
-                aria-expanded={hintsOpen}
-              >
-                {hintsOpen ? 'Hide Field Hints' : 'Open Field Hints'}
-              </button>
-            </div>
-            {hintsOpen && (
-              <ul style={{ margin: '0.6rem 0 0', paddingLeft: '1.2rem', fontSize: '0.86rem' }}>
-                {currentGuide.hints.map((hint, i) => (
-                  <li key={i} style={{ marginBottom: '0.25rem' }}>
-                    {hint}
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* GUG-018: field hints escalate one at a time, only when asked; reset per beat. */}
+            <HintLadder
+              key={currentGuide.step}
+              title="Field Hints"
+              tiers={currentGuide.hints}
+              testId="journal-hints"
+            />
           </div>
 
           <div className="card-list">
