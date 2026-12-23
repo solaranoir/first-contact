@@ -57,5 +57,7 @@ export interface GameBridge {
     scout?: { x: number; y: number; mode: string };
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
+    /** GUG-015: decoded texture memory held now, in bytes, and the number of textures. */
+    textureMemory?: import('./rendering/assetLoading.ts').TextureMemoryReport;
   };
 }

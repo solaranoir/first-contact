@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COWGIRL_ASSET_IDS, COWGIRL_BOX } from '../content/assets/characterArt.ts';
+import { COWGIRL_BOX } from '../content/assets/characterArt.ts';
 import {
   GEOMETRY_KIT_ASSETS,
   applyGeometryKitPreview,
@@ -21,7 +21,7 @@ import {
   type WorldMapDefinition,
 } from '../world/index.ts';
 import { PlayerView } from './actors/playerView.ts';
-import { SCOUT_ASSET_IDS, ScoutView } from './actors/scoutView.ts';
+import { ScoutView } from './actors/scoutView.ts';
 import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from './bridge.ts';
 import { CameraDirector } from './camera/cameraDirector.ts';
 import { cameraModeFor } from './camera/cameraModes.ts';
@@ -33,6 +33,9 @@ import { PlayerMovement } from './movement/playerMovement.ts';
 import { NAVIGATION_MESSAGES } from './navigation/navigationMessages.ts';
 import { RouteDirector } from './navigation/routeDirector.ts';
 import { PRODUCTION_IMAGE_URLS } from './rendering/productionArt.ts';
+import { measureTextureMemory, sceneImageIds, texturesToRelease } from './rendering/assetLoading.ts';
+
+const PRODUCTION_KEYS: ReadonlySet<string> = new Set(Object.keys(PRODUCTION_IMAGE_URLS));
 import { WorldRenderer } from './rendering/worldRenderer.ts';
 import { ensureSharedSprites } from './sprites.ts';
 
@@ -142,19 +145,15 @@ export class FrontierScene extends Phaser.Scene {
   }
 
   /**
-   * GUG-037: queue only the production art needed for the active map (plus approved characters).
+   * GUG-037 / GUG-015: queue the essential images (characters) and the active map's own art only.
    * Phaser runs preload before create on every (re)start and textures persist across restarts,
-   * so switching maps loads each biome's art lazily once without blocking initial Ranch startup.
+   * so each territory's art loads lazily, once, when it is first entered. See assetLoading.ts.
    */
   preload(): void {
-    const needed = new Set<string>([...COWGIRL_ASSET_IDS, ...SCOUT_ASSET_IDS]);
-    if (this.world.terrain.groundTexture) needed.add(this.world.terrain.groundTexture.assetId);
-    if (this.world.terrain.pathTexture) needed.add(this.world.terrain.pathTexture.assetId);
-    for (const obj of this.world.objects) {
-      for (const v of obj.visuals) needed.add(v.assetId);
-      for (const occ of obj.occlusion) {
-        if (occ.visual) needed.add(occ.visual.assetId);
-      }
+    const needed = sceneImageIds(this.world);
+    // GUG-015: release the previous territory's art first, so only one territory is resident.
+    for (const key of texturesToRelease(this.textures.getTextureKeys(), needed, this.world.id, PRODUCTION_KEYS)) {
+      this.textures.remove(key);
     }
     for (const key of needed) {
       const url = PRODUCTION_IMAGE_URLS[key];
@@ -318,6 +317,10 @@ export class FrontierScene extends Phaser.Scene {
       dogTexture: this.scoutView.textureKey,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
+      // GUG-015: decoded texture memory held right now (images and generated canvases).
+      textureMemory: measureTextureMemory(
+        this.textures.getTextureKeys().map((key) => ({ key, source: this.textures.get(key).source })),
+      ),
     };
   }
 
