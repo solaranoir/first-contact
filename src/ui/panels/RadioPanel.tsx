@@ -18,7 +18,9 @@ import {
 import { RADIO_HINTS } from '../../content/hints.ts';
 import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { RotaryKnob } from '../RotaryKnob.tsx';
 import { SpectrumView, WaterfallView } from './RadioSpectrum.tsx';
+import { SignalMeter } from './SignalMeter.tsx';
 
 const WATERFALL_ROWS = 14;
 
@@ -151,137 +153,152 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
         </>
       }
     >
-      <div className="radio-readout-grid">
-        <div className="readout-tile">
-          <div className="readout-label">Frequency</div>
-          <div className="readout-value" data-testid="radio-freq-display">
-            {evaluation.frequencyMhzLabel}
+      {/* GUG-059: the receiver faceplate. Frequency first, signal strength second, lock explicit. */}
+      <div className="receiver-faceplate" data-testid="radio-faceplate">
+        <div className="receiver-displays">
+          <div className="receiver-window receiver-window--frequency">
+            <div className="receiver-window-label">Frequency</div>
+            <div className="receiver-frequency" data-testid="radio-freq-display">
+              {evaluation.frequencyMhzLabel}
+            </div>
+            <div className="receiver-window-sub">{evaluation.frequencyHz.toLocaleString()} Hz</div>
           </div>
-          <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted-on-dark)' }}>
-            {evaluation.frequencyHz.toLocaleString()} Hz
+          <div className="receiver-window receiver-window--meter">
+            <div className="receiver-window-label">Signal Strength</div>
+            <SignalMeter strength={evaluation.strength} locked={evaluation.eligible} />
+            <div className="receiver-strength" data-testid="radio-strength-display">
+              {evaluation.strength}%
+            </div>
           </div>
-        </div>
-        <div className="readout-tile">
-          <div className="readout-label">Signal Strength</div>
-          <div className="readout-value" data-testid="radio-strength-display">
-            {evaluation.strength}%
-          </div>
-          <div className="meter-track" aria-hidden="true">
-            <div className="meter-fill" style={{ width: `${evaluation.strength}%` }} />
-          </div>
-        </div>
-        <div className="readout-tile">
-          <div className="readout-label">Noise Floor &amp; Lock</div>
-          <div style={{ marginTop: '0.2rem' }}>
-            <span
-              className={`status-chip ${evaluation.eligible ? 'ok' : 'warn'}`}
-              data-testid="radio-lock-status"
-            >
+          <div className="receiver-window receiver-window--lock">
+            <div className="receiver-window-label">Lock</div>
+            <div className={`receiver-lamp${evaluation.eligible ? ' is-lit' : ''}`} aria-hidden="true" />
+            <span className={`status-chip ${evaluation.eligible ? 'ok' : 'warn'}`} data-testid="radio-lock-status">
               {evaluation.eligible ? '● LOCK READY' : '○ SEARCHING'}
             </span>
-          </div>
-          <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted-on-dark)', marginTop: '0.25rem' }}>
-            Ranch Noise Penalty: -{evaluation.noiseFloor}%
+            <div className="receiver-window-sub">Noise −{evaluation.noiseFloor}%</div>
           </div>
         </div>
-      </div>
 
-      <div className="instrument-box">
-        <div className="readout-label">Spectrum</div>
-        <SpectrumView
-          frame={frame}
-          frequencyHz={evaluation.frequencyHz}
-          locked={evaluation.eligible}
-          label={`Spectrum view ${viewLabel}`}
-          testId="radio-spectrum"
-        />
-        <div className="readout-label" style={{ marginTop: '0.5rem' }}>
-          Waterfall
-        </div>
-        <WaterfallView
-          rows={history}
-          frequencyHz={evaluation.frequencyHz}
-          locked={evaluation.eligible}
-          label={`Waterfall view ${viewLabel}`}
-          testId="radio-waterfall"
-        />
-        <p style={{ margin: '0.65rem 0 0', fontSize: '0.9rem' }} role="status" aria-live="polite">
-          <strong>Signal Readout:</strong> {evaluation.signalDescription}
-        </p>
-      </div>
-
-      <div className="instrument-box">
-        <label htmlFor="radio-gain" className="field-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
-          RF Gain: <span data-testid="radio-gain-display">{gain} of {RADIO_GAIN_MAX}</span>
-          {gain === RADIO_DEFAULT_GAIN ? ' (default)' : ''}
-        </label>
-        <div className="step-controls-row">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => changeGain(gain - 1)}
-            disabled={gain <= RADIO_GAIN_MIN}
-            data-testid="radio-gain-down"
-          >
-            Gain −
-          </button>
-          <input
-            id="radio-gain"
-            type="range"
-            min={RADIO_GAIN_MIN}
-            max={RADIO_GAIN_MAX}
-            step={1}
-            value={gain}
-            aria-valuetext={`Gain ${gain} of ${RADIO_GAIN_MAX}`}
-            onChange={(e) => changeGain(Number(e.target.value))}
-            style={{ flex: 1 }}
-            data-testid="radio-gain-slider"
+        <div className="receiver-scope">
+          <div className="receiver-window-label">Spectrum</div>
+          <SpectrumView
+            frame={frame}
+            frequencyHz={evaluation.frequencyHz}
+            locked={evaluation.eligible}
+            label={`Spectrum view ${viewLabel}`}
+            testId="radio-spectrum"
           />
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => changeGain(gain + 1)}
-            disabled={gain >= RADIO_GAIN_MAX}
-            data-testid="radio-gain-up"
-          >
-            Gain +
-          </button>
-        </div>
-      </div>
-
-      <div className="instrument-box">
-        <label htmlFor="radio-slider" className="field-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
-          Dial Sweep (100 Hz steps)
-        </label>
-        <input
-          id="radio-slider"
-          type="range"
-          min={RADIO_BAND_MIN_HZ}
-          max={RADIO_BAND_MAX_HZ}
-          step={RADIO_STEP_HZ}
-          value={frequencyHz}
-          onChange={(e) => applyFrequency(Number(e.target.value))}
-          style={{ width: '100%' }}
-        />
-
-        <div className="step-controls-row" style={{ marginTop: '0.65rem' }}>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz - 1000)}>
-            -1000 Hz
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz - 100)}>
-            -100 Hz
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz + 100)}>
-            +100 Hz
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz + 1000)}>
-            +1000 Hz
-          </button>
+          <div className="receiver-window-label" style={{ marginTop: '0.45rem' }}>
+            Waterfall
+          </div>
+          <WaterfallView
+            rows={history}
+            frequencyHz={evaluation.frequencyHz}
+            locked={evaluation.eligible}
+            label={`Waterfall view ${viewLabel}`}
+            testId="radio-waterfall"
+          />
+          <p className="receiver-readout" role="status" aria-live="polite">
+            <strong>Signal Readout:</strong> {evaluation.signalDescription}
+          </p>
         </div>
 
-        <form onSubmit={handleNumericApply} className="step-controls-row" style={{ marginTop: '0.75rem' }}>
+        <div className="receiver-dial">
+          <label htmlFor="radio-slider" className="receiver-window-label">
+            Band Dial (100 Hz steps)
+          </label>
+          <input
+            id="radio-slider"
+            className="receiver-dial-input"
+            type="range"
+            min={RADIO_BAND_MIN_HZ}
+            max={RADIO_BAND_MAX_HZ}
+            step={RADIO_STEP_HZ}
+            value={frequencyHz}
+            aria-valuetext={evaluation.frequencyMhzLabel}
+            onChange={(e) => applyFrequency(Number(e.target.value))}
+          />
+          <div className="receiver-dial-scale" aria-hidden="true">
+            {[7.1, 7.105, 7.11, 7.115, 7.12, 7.125].map((mhz) => (
+              <span key={mhz}>{mhz.toFixed(3)}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="receiver-controls">
+          <div className="receiver-control-group">
+            <RotaryKnob
+              label="Fine Tuning"
+              value={frequencyHz}
+              min={RADIO_BAND_MIN_HZ}
+              max={RADIO_BAND_MAX_HZ}
+              step={RADIO_STEP_HZ}
+              bigStep={1000}
+              valueText={evaluation.frequencyMhzLabel}
+              onChange={applyFrequency}
+              testId="radio-tuning-knob"
+              dragPixelsPerStep={6}
+            />
+            <div className="receiver-steps">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz - 1000)}>
+                −1000 Hz
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz - 100)}>
+                −100 Hz
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz + 100)}>
+                +100 Hz
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyFrequency(frequencyHz + 1000)}>
+                +1000 Hz
+              </button>
+            </div>
+          </div>
+
+          <div className="receiver-control-group">
+            <RotaryKnob
+              label="RF Gain"
+              value={gain}
+              min={RADIO_GAIN_MIN}
+              max={RADIO_GAIN_MAX}
+              step={1}
+              bigStep={1}
+              valueText={`Gain ${gain} of ${RADIO_GAIN_MAX}`}
+              onChange={changeGain}
+              testId="radio-gain-knob"
+              dragPixelsPerStep={24}
+            />
+            <div className="receiver-steps">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => changeGain(gain - 1)}
+                disabled={gain <= RADIO_GAIN_MIN}
+                data-testid="radio-gain-down"
+              >
+                Gain −
+              </button>
+              <span className="receiver-gain-value" data-testid="radio-gain-display">
+                {gain} of {RADIO_GAIN_MAX}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => changeGain(gain + 1)}
+                disabled={gain >= RADIO_GAIN_MAX}
+                data-testid="radio-gain-up"
+              >
+                Gain +
+              </button>
+            </div>
+            <div className="receiver-window-sub">{gain === RADIO_DEFAULT_GAIN ? 'Default gain' : '\u00a0'}</div>
+          </div>
+        </div>
+
+        <form onSubmit={handleNumericApply} className="receiver-entry">
           <label htmlFor="radio-numeric-input" className="field-label">
-            Direct Entry (Hz or MHz):
+            Direct Entry (Hz or MHz)
           </label>
           <input
             id="radio-numeric-input"
@@ -291,7 +308,6 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
             inputMode="decimal"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
-            style={{ width: '150px' }}
           />
           <button type="submit" className="btn btn-solar btn-sm" data-testid="radio-tune-btn">
             Tune

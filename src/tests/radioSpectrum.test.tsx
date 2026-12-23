@@ -198,7 +198,7 @@ describe('GUG-019 radio panel', () => {
     expect(spectrum.getAttribute('aria-label')).toContain('a steady carrier');
   });
 
-  it('gain is adjustable by buttons and slider, bounded, and sent with Identify', () => {
+  it('gain is adjustable by buttons and knob, bounded, and sent with Identify', () => {
     const { onIdentify, current } = renderPanel();
     expect(screen.getByTestId('radio-gain-display').textContent).toBe('3 of 5');
     fireEvent.click(screen.getByTestId('radio-gain-up'));
@@ -213,8 +213,10 @@ describe('GUG-019 radio panel', () => {
     expect(screen.getByTestId('radio-feedback').textContent).toContain('overloaded');
     expect(current().radioIdentified).toBe(false);
 
-    fireEvent.change(screen.getByTestId('radio-gain-slider'), { target: { value: '3' } });
-    expect(screen.getByTestId('radio-gain-slider').getAttribute('aria-valuetext')).toBe('Gain 3 of 5');
+    const knob = screen.getByTestId('radio-gain-knob');
+    fireEvent.keyDown(knob, { key: 'ArrowDown' });
+    fireEvent.keyDown(knob, { key: 'ArrowLeft' });
+    expect(knob.getAttribute('aria-valuetext')).toBe('Gain 3 of 5');
     fireEvent.click(screen.getByTestId('radio-identify-btn'));
     expect(current().radioIdentified).toBe(true);
   });
