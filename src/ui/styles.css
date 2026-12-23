@@ -937,3 +937,188 @@ input[type='checkbox'] {
 .hint-ladder-tiers li + li {
   margin-top: 0.3rem;
 }
+
+/* ── GUG-062: galactic navigation chart ───────────────────────────────────────── */
+.galactic-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.galactic-chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.galactic-chart-toolbar .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.galactic-chart-zoom {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted-on-dark);
+}
+.galactic-chart-svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  max-height: 52vh;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-orbit-dark);
+  background: var(--color-midnight-deep);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.galactic-chart-svg:active {
+  cursor: grabbing;
+}
+.galactic-chart-svg:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.galactic-chart-help {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted-on-dark);
+}
+.chart-space {
+  fill: var(--color-midnight-deep);
+}
+.chart-nebula-stop {
+  stop-opacity: 0.16;
+}
+.chart-nebula-stop--sage {
+  stop-color: var(--color-sage);
+}
+.chart-nebula-stop--redshift {
+  stop-color: var(--color-redshift);
+}
+.chart-nebula-stop--edge {
+  stop-opacity: 0;
+}
+.chart-grid {
+  stroke: var(--color-orbit);
+  stroke-width: 0.6;
+  opacity: 0.25;
+  vector-effect: non-scaling-stroke;
+}
+.chart-star {
+  fill: var(--color-stardust);
+  opacity: 0.45;
+}
+.chart-star.is-bright {
+  opacity: 0.85;
+}
+.chart-meridian {
+  fill: none;
+  stroke: var(--color-solar);
+  opacity: 0.6;
+}
+.chart-meridian-label {
+  fill: var(--color-solar);
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+.chart-course {
+  stroke: var(--color-solar-bright);
+}
+
+.chart-marker {
+  cursor: pointer;
+  outline: none;
+}
+.chart-marker-hit {
+  fill: transparent;
+}
+.chart-marker:focus-visible .chart-marker-hit {
+  fill: rgba(234, 220, 195, 0.12);
+  stroke: var(--color-solar-bright);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.chart-marker-select {
+  fill: none;
+  stroke: var(--color-stardust-light);
+}
+.chart-marker-name {
+  fill: var(--text-on-dark);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-midnight-deep);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.chart-marker-status {
+  fill: var(--text-muted-on-dark);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  paint-order: stroke;
+  stroke: var(--color-midnight-deep);
+  stroke-width: 3px;
+}
+.chart-glyph {
+  stroke: var(--color-midnight-deep);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.chart-marker--current .chart-glyph {
+  fill: var(--color-solar);
+}
+.chart-glyph-mark {
+  fill: var(--color-midnight);
+  stroke: none;
+}
+.chart-marker--current .chart-marker-status {
+  fill: var(--color-solar-bright);
+}
+.chart-marker-pulse {
+  fill: none;
+  stroke: var(--color-solar);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-pulse 2.4s ease-out infinite;
+}
+@keyframes chart-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.chart-marker--open .chart-glyph {
+  fill: var(--color-sage);
+}
+.chart-marker--locked .chart-glyph {
+  fill: var(--color-redshift);
+}
+.chart-glyph-shackle {
+  fill: none;
+  stroke: var(--color-redshift);
+  vector-effect: none;
+}
+.chart-marker--uncharted .chart-glyph-ring {
+  fill: var(--color-midnight);
+  stroke: var(--color-orbit);
+  vector-effect: none;
+}
+.chart-glyph-text {
+  fill: var(--color-orbit);
+  stroke: none;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.chart-marker--uncharted .chart-marker-name {
+  fill: var(--text-muted-on-dark);
+}
+.item-card.is-selected {
+  outline: 2px solid var(--color-solar);
+  outline-offset: 2px;
+}
