@@ -137,7 +137,7 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
   },
   {
     step: 'complete',
-    beatNumber: 12,
+    beatNumber: null,
     title: 'Frontier Signal Alive',
     objective: 'Mission complete! Explore freely, customize your antenna pennant, or review your journal.',
     locationHint: 'Standing Wave Ranch & Redshift Frontier',
@@ -151,6 +151,15 @@ export const MISSION_STEPS: readonly MissionStepGuide[] = [
 export const MISSION_STEP_MAP: Record<string, MissionStepGuide> = Object.fromEntries(
   MISSION_STEPS.map((s) => [s.step, s]),
 );
+
+/** GUG-016: the number of story beats, counted from the steps (11; completion is not a beat). */
+export const STORY_BEAT_COUNT = MISSION_STEPS.filter((s) => s.beatNumber !== null).length;
+
+/** The HUD's progress label: "Beat 5/11", or "Complete" once the mission is done. */
+export function beatProgressLabel(guide: MissionStepGuide | undefined): string {
+  if (guide && guide.beatNumber === null) return 'Complete';
+  return `Beat ${guide?.beatNumber ?? 1}/${STORY_BEAT_COUNT}`;
+}
 
 export const BADGES: readonly BadgeDefinition[] = [
   {

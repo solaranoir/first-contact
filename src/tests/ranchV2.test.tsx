@@ -93,7 +93,7 @@ describe('V2/V3 Ranch environmental composition, characters & settings', () => {
     // Beat 1: Field Guide starts expanded
     const { rerender } = render(<GameHud {...baseProps} state={createInitialState()} />);
     expect(screen.getByTestId('hud-location').textContent).toBe('Standing Wave Ranch');
-    expect(screen.getByTestId('hud-step').textContent).toContain('Beat 1/12');
+    expect(screen.getByTestId('hud-step').textContent).toContain('Beat 1/11');
     expect(screen.getByTestId('hud-controls-guide').textContent).toContain('WASD / Arrows Move');
 
     fireEvent.click(screen.getByTestId('hud-camera-view-btn'));

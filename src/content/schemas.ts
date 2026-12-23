@@ -33,7 +33,11 @@ export type DiscoveryDefinition = z.infer<typeof DiscoveryDefinitionSchema>;
 
 export const MissionStepGuideSchema = z.object({
   step: MissionStepSchema,
-  beatNumber: z.number().int().min(1).max(12),
+  /**
+   * GUG-016: the story beat this step is, numbered 1–11 as in the lore bible ("11 story beats
+   * plus completion state"). Null for the completion state, which is not a beat.
+   */
+  beatNumber: z.number().int().min(1).nullable(),
   title: z.string().min(1),
   objective: z.string().min(1),
   locationHint: z.string().min(1),
