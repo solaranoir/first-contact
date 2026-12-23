@@ -938,6 +938,297 @@ input[type='checkbox'] {
   margin-top: 0.3rem;
 }
 
+/* ── GUG-059: physical receiver faceplate ─────────────────────────────────────── */
+.receiver-faceplate {
+  position: relative;
+  padding: 1rem 1rem 0.9rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 12px 12px, #6b7f84 0 3px, #2b3d44 3.5px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #6b7f84 0 3px, #2b3d44 3.5px 5px, transparent 5.5px),
+    radial-gradient(circle at 12px calc(100% - 12px), #6b7f84 0 3px, #2b3d44 3.5px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #6b7f84 0 3px, #2b3d44 3.5px 5px, transparent 5.5px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, var(--color-midnight-soft), var(--color-midnight));
+  border: 2px solid var(--color-orbit-dark);
+  box-shadow:
+    inset 0 1px 0 rgba(234, 220, 195, 0.08),
+    inset 0 -2px 0 rgba(7, 14, 18, 0.5),
+    0 10px 24px rgba(7, 14, 18, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.receiver-displays {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.8fr;
+  gap: 0.7rem;
+}
+
+.receiver-window {
+  border-radius: var(--radius-md);
+  background: #0c161b;
+  border: 2px solid #0a1216;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(234, 220, 195, 0.08);
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.receiver-window-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted-on-dark);
+}
+
+.receiver-window-sub {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted-on-dark);
+}
+
+/* Frequency is the primary reading: large amber vacuum-fluorescent digits. */
+.receiver-frequency {
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 4.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--color-solar-bright);
+  text-shadow: 0 0 10px rgba(230, 184, 110, 0.45);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.receiver-window--meter {
+  align-items: center;
+}
+
+.signal-meter {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  display: block;
+}
+.signal-meter-scale {
+  fill: none;
+  stroke: var(--color-stardust);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+.signal-meter-lockzone {
+  fill: none;
+  stroke: var(--color-sage);
+  stroke-width: 6;
+}
+.signal-meter-tick {
+  stroke: var(--color-stardust);
+  stroke-width: 2;
+}
+.signal-meter-num {
+  fill: var(--text-muted-on-dark);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.signal-meter-needle {
+  transition: transform 180ms ease-out;
+}
+.signal-meter-needle line {
+  stroke: var(--color-redshift);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.signal-meter-needle line.is-locked {
+  stroke: var(--color-sage);
+}
+.signal-meter-hub {
+  fill: var(--color-stardust);
+}
+
+.receiver-strength {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-on-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.receiver-window--lock {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.receiver-lamp {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #0a1216;
+  background: radial-gradient(circle at 35% 35%, #4b5752, #232b28);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.receiver-lamp.is-lit {
+  background: radial-gradient(circle at 35% 35%, var(--feedback-success-text), var(--color-sage) 55%, var(--color-sage-deep));
+  box-shadow:
+    0 0 12px rgba(146, 159, 135, 0.8),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.receiver-scope {
+  border-radius: var(--radius-md);
+  background: #0c161b;
+  border: 2px solid #0a1216;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+  padding: 0.55rem 0.7rem 0.7rem;
+}
+
+.receiver-readout {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.receiver-dial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.receiver-dial-input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--color-solar);
+}
+.receiver-dial-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted-on-dark);
+  border-top: 2px solid var(--color-orbit-dark);
+  padding-top: 0.2rem;
+}
+
+.receiver-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.8rem;
+}
+
+.receiver-control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 0.55rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-orbit-dark);
+  background: rgba(12, 22, 27, 0.45);
+}
+
+.receiver-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.receiver-steps .btn {
+  min-height: 44px;
+  font-family: var(--font-mono);
+}
+
+.receiver-gain-value {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-on-dark);
+  min-width: 3.5em;
+  text-align: center;
+}
+
+.receiver-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.receiver-entry .field-input {
+  width: 160px;
+  font-family: var(--font-mono);
+}
+
+/* Rotary knob: a real slider (role="slider"); keyboard, pointer and touch. */
+.rotary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rotary-knob {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #3a4c53, #1b282e, #3a4c53, #1b282e, #3a4c53);
+  border: 2px solid #0a1216;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(234, 220, 195, 0.15);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.rotary-knob:active {
+  cursor: grabbing;
+}
+.rotary-knob:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.rotary-cap {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5b6f76, #24343b 70%);
+  position: relative;
+  transition: transform 120ms ease-out;
+}
+.rotary-pointer {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--color-solar-bright);
+}
+.rotary-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted-on-dark);
+}
+
+@media (max-width: 760px) {
+  .receiver-displays {
+    grid-template-columns: 1fr 1fr;
+  }
+  .receiver-window--frequency {
+    grid-column: 1 / -1;
+  }
+  .receiver-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── GUG-062: galactic navigation chart ───────────────────────────────────────── */
 .galactic-chart {
   display: flex;
