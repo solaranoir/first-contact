@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
+import { waitForSceneReady } from './helpers';
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots');
 
@@ -246,6 +247,10 @@ test('Full Reconnect ending playthrough, reload persistence, zero external reque
     await travel('ranch', 'Standing Wave Ranch');
   }
 
+  // The last trip restarts the scene: between its shutdown and create the count is briefly 0, so
+  // wait for the new scene to settle before checking that subscriptions never pile up.
+  await waitForSceneReady(page);
+  await expect.poll(async () => (await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.()))?.activeSubscriptions).toBe(1);
   const diag = await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.());
   expect(diag?.sceneTransitions).toBeGreaterThanOrEqual(20);
   expect(diag?.activeSubscriptions).toBe(1);
