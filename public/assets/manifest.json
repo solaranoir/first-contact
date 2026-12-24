@@ -67,6 +67,15 @@
       "attribution": "GUG-075: arrangements of the original \"Standing Wave\" theme (AUDIO-STYLE-GUIDE \u00a72), written for the project and synthesized at run time; melody-search check (\u00a77.4) recorded in PR"
     },
     {
+      "id": "synthesized-stations",
+      "path": "src/audio/stations.ts",
+      "type": "web-audio-synthesizer",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "GUG-076: original in-universe radio programmes (Standing Wave theme and two companion tunes, weather chimes, night pads) synthesized at run time; no recordings, real stations or call signs; melody-search check (AUDIO-STYLE-GUIDE \u00a77.4) recorded in PR"
+    },
+    {
       "id": "synthesized-ambience",
       "path": "src/audio/ambience.ts",
       "type": "web-audio-synthesizer",

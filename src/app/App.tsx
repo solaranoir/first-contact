@@ -9,6 +9,7 @@ import { PANEL_FOLEY } from '../audio/foley.ts';
 import { scoutCueForDialogue } from '../audio/scout.ts';
 import { ambienceFor } from '../audio/ambience.ts';
 import { musicFor } from '../audio/music.ts';
+import { stationFor } from '../content/stations.ts';
 import type { GameBridge, LandmarkTravelMode, VirtualInputVector } from '../game/bridge.ts';
 import { GameHud } from '../ui/GameHud.tsx';
 import { TitleScreen } from '../ui/panels/TitleScreen.tsx';
@@ -81,8 +82,11 @@ export const App: React.FC = () => {
   useEffect(() => {
     soundAdapter.setAmbience(ambience);
     // GUG-075: the music follows the place too, the title screen and the decision.
-    soundAdapter.setMusic(musicFor(ambience, state.decision));
-  }, [ambience, state.decision]);
+    // GUG-076: at the ranch, a station on the ranch radio takes the place of the ranch music.
+    const station = session.screen === 'playing' ? stationFor(settings.radioStation, state.location) : null;
+    soundAdapter.setStation(station);
+    soundAdapter.setMusic(station ? null : musicFor(ambience, state.decision));
+  }, [ambience, state.decision, state.location, settings.radioStation, session.screen]);
 
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
   // GUG-066: controller input, and whether prompts show controller buttons.

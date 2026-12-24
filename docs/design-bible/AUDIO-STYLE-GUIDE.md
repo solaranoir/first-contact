@@ -88,6 +88,14 @@ Proposed stations:
 
 The chosen station is saved as a preference, not in the save game (#76), and survives reloads.
 
+**Implemented (GUG-076)** in `src/content/stations.ts` (names and identities) and `src/audio/stations.ts` (programmes and receiver), synthesized at run time (§7.1):
+- **Choosing:** Pause → *Ranch Radio Station*, with each station's identity shown beneath. Saved as `radioStation`, default Off.
+- **Where it plays:** from the ranch radio, so only while the player is at the ranch, where it takes the place of the ranch music (crossfading). Elsewhere the place's music plays as usual.
+- **Sound:** every programme loop opens with its ident. The receiver band-limits to 200 Hz–6 kHz, saturates lightly (tanh) and adds hiss, then trims to about the level of the music it replaces.
+- **Muting and pause:** stations are muted while the receiver panel is open and duck with pause like the music.
+- **Content:** Porch Light plays the theme and two companion tunes. Weather Sonde's chime groups never number three, so nothing echoes the beacon's three-pulse. Long Night plays the motif augmented three times over.
+- **Frequencies:** stations show no frequency, so none can be confused with 7.113 MHz or the GUG-019 carriers.
+
 ## 5. Sound effects vocabulary
 
 Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of its action, and has a visual equivalent: no information is carried by sound alone (§6).

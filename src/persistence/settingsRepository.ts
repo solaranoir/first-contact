@@ -1,3 +1,4 @@
+import { STATION_IDS } from '../content/stations.ts';
 import { z } from 'zod';
 import type { StorageLike } from './saveRepository.ts';
 
@@ -30,6 +31,8 @@ export const GameSettingsSchema = z.object({
   muted: z.boolean().default(false),
   musicVolume: z.number().min(0).max(1).default(0.45),
   sfxVolume: z.number().min(0).max(1).default(0.7),
+  /** GUG-076: the ranch radio's station, a preference rather than part of the save game. */
+  radioStation: z.enum(STATION_IDS).catch('off').default('off'),
   /** GUG-073: Scout's sounds (cues and paws), relative to the effects volume. */
   companionVolume: z.number().min(0).max(1).catch(1).default(1),
   reducedMotion: z.boolean().default(false),

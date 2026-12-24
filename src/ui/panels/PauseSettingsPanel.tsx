@@ -1,3 +1,4 @@
+import { STATIONS, STATION_IDS, type StationId } from '../../content/stations.ts';
 import React, { useEffect, useState } from 'react';
 import { missionStep, type GameState } from '../../domain/index.ts';
 import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings } from '../../persistence/settingsRepository.ts';
@@ -301,6 +302,30 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
                 }
               />
             </div>
+          </div>
+
+          {/* GUG-076: the ranch radio's station, saved as a preference. */}
+          <div className="field-group">
+            <label htmlFor="station-select" className="field-label">
+              Ranch Radio Station
+            </label>
+            <select
+              id="station-select"
+              data-testid="setting-station"
+              value={settings.radioStation}
+              aria-describedby="station-identity"
+              onChange={(e) => onUpdateSettings({ ...settings, radioStation: e.target.value as StationId })}
+            >
+              {STATION_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {STATIONS[id].name}
+                </option>
+              ))}
+            </select>
+            <p id="station-identity" className="field-hint" data-testid="station-identity" style={{ margin: '0.3rem 0 0' }}>
+              {STATIONS[settings.radioStation].identity} Plays while you&rsquo;re at the ranch, in place of the
+              ranch music.
+            </p>
           </div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer' }}>
