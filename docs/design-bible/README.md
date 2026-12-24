@@ -8,6 +8,7 @@
 | [REPOSITORY-REVIEW.md](./REPOSITORY-REVIEW.md) | Live-repository inspection: token mapping, contrast verification, documented deviations and proposed follow-ups. |
 | [ASSET-APPROVAL.md](./ASSET-APPROVAL.md) | Per-asset approval checklist. |
 | [asset-manifest-template.json](./asset-manifest-template.json) | Manifest schema template for new world assets. |
+| [AUDIO-STYLE-GUIDE.md](./AUDIO-STYLE-GUIDE.md) | GUG-069: sonic identity, the "Standing Wave" theme, territory soundscapes, proposed radio stations, mix and accessibility, rights and provenance. Enforced by `src/tests/audioStyleGuide.test.ts`. |
 | [EXCEPTIONS-LOG.md](./EXCEPTIONS-LOG.md) | Approved intentional deviations. |
 | `reference/` | Provisional reference images from the GUG-010 geometry kit: workshop comparison, geometry test yard, assembled ironwood. These are concept and fixture art, not production sprites (bible §8, §11). Also holds the GUG-036 reference sheet (`gug-036-standards-sheet.svg`) and the script that generates it. |
 
