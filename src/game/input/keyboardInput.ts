@@ -1,5 +1,5 @@
 import type { KeyBindings } from '../../persistence/settingsRepository.ts';
-import type { VirtualInputVector } from '../bridge.ts';
+import { CONTEXT_PANEL_ATTR, type VirtualInputVector } from '../bridge.ts';
 
 /**
  * Movement direction from held keys (the bound keys and the arrow keys) plus the on-screen
@@ -39,7 +39,7 @@ export interface KeyboardInputHandlers {
 
 /**
  * Window keyboard listeners: tracks held keys, fires Interact, and ignores typing in form
- * fields. Held keys are dropped on blur, when the page is hidden, and while paused.
+ * fields, keys a focused control already handled, and Interact inside a contextual panel. Held keys are dropped on blur, when the page is hidden, and while paused.
  *
  * GUG-013: after a reset, a key still physically held does not move the player again until it
  * is pressed afresh. Its auto-repeat key-downs are ignored, so nothing moves on resume or after
@@ -58,6 +58,12 @@ export class KeyboardInput {
     if (this.handlers.isPaused()) return;
     const tag = (event.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // GUG-064: the world keeps running beside a contextual panel. A key the focused control
+    // already used (arrows in the satchel's pockets) doesn't also walk, and Interact pressed
+    // inside the panel belongs to the panel, not to the object the player stands at.
+    if (event.defaultPrevented) return;
+    const inPanel = (event.target as Element | null)?.closest?.(`[${CONTEXT_PANEL_ATTR}]`) != null;
+    if (inPanel && event.code === this.handlers.interactCode()) return;
     // An auto-repeat of a key that is not held here was pressed before the last reset.
     if (event.repeat && !this.keys.has(event.code)) return;
 

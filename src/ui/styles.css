@@ -1644,3 +1644,39 @@ input[type='checkbox'] {
     justify-content: center;
   }
 }
+
+/* GUG-064: contextual panels dock beside the running world. No backdrop: the world stays
+   visible and clickable. Above the HUD (20), below toasts (25) and modals (50). */
+.context-dock {
+  position: absolute;
+  z-index: 22;
+  top: 4.25rem;
+  right: 0.7rem;
+  bottom: 0.75rem;
+  width: min(420px, calc(100% - 1.4rem));
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.context-panel {
+  pointer-events: auto;
+  max-width: none;
+  max-height: 100%;
+}
+
+@media (max-width: 760px) {
+  /* A bottom sheet: the mission card stays readable above it. */
+  .context-dock {
+    top: auto;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: auto;
+    align-items: flex-end;
+  }
+
+  .context-panel {
+    max-height: 56dvh;
+  }
+}
