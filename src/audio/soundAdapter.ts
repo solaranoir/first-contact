@@ -42,6 +42,11 @@ export interface AudioDiagnostics {
   ambience: { key: AmbienceKey | null; beds: number; timers: number };
 }
 
+/** GUG-078: the volumes audio reads: a master and one per bus. */
+type AudioSettings = Pick<GameSettings, 'muted' | 'masterVolume' | 'musicVolume' | 'ambienceVolume' | 'sfxVolume' | 'radioVolume'>;
+/** Callers may leave out the GUG-078 volumes; ambience then follows music and the radio effects, as before. */
+type AudioSettingsInput = Pick<AudioSettings, 'muted' | 'musicVolume' | 'sfxVolume'> & Partial<AudioSettings>;
+
 /** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
 export const SFX_REPEAT_GAP_MS = 45;
 /** No more than this many oscillators at once; extra effects are dropped rather than stacked. */
@@ -52,6 +57,8 @@ const PAD_INTERVAL_MS = 4400;
  * default music volume: beds −47 to −50 dBFS RMS against the pad's −44.
  */
 const AMBIENCE_BUS = 0.18;
+/** GUG-078: the receiver kept the level it had on the effects bus (0.35 × volume). */
+const RADIO_BUS = 0.35;
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
@@ -63,6 +70,8 @@ export class SoundAdapter {
   private receiverMix: ReceiverMix | null = null;
   /** GUG-070: the territory soundscape bus. Follows the music volume until #78 adds its own. */
   private ambienceGain: GainNode | null = null;
+  private masterGain: GainNode | null = null;
+  private radioGain: GainNode | null = null;
   private ambience: AmbienceEngine | null = null;
   private wantedAmbience: AmbienceKey | null = null;
   private ambientInterval: number | null = null;
@@ -77,10 +86,13 @@ export class SoundAdapter {
   private readonly footstepCount: Record<Walker, number> = { player: 0, scout: 0 };
   private readonly footstepPlayed: Record<Walker, number> = { player: 0, scout: 0 };
   private skipped = 0;
-  private settings: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> = {
+  private settings: AudioSettings = {
     muted: false,
+    masterVolume: 1,
     musicVolume: 0.45,
+    ambienceVolume: 0.45,
     sfxVolume: 0.7,
+    radioVolume: 0.7,
   };
 
   /**
@@ -97,9 +109,14 @@ export class SoundAdapter {
         this.musicGain = this.ctx.createGain();
         this.sfxGain = this.ctx.createGain();
         this.ambienceGain = this.ctx.createGain();
-        this.musicGain.connect(this.ctx.destination);
-        this.sfxGain.connect(this.ctx.destination);
-        this.ambienceGain.connect(this.ctx.destination);
+        // GUG-078: every bus feeds the master, which feeds the speakers.
+        this.masterGain = this.ctx.createGain();
+        this.radioGain = this.ctx.createGain();
+        this.masterGain.connect(this.ctx.destination);
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.ambienceGain.connect(this.masterGain);
+        this.radioGain.connect(this.masterGain);
         this.ambience = new AmbienceEngine(this.ctx, this.ambienceGain, {
           audible: () => this.ambienceAudible(),
           track: (source, chain) => this.track(source, chain),
@@ -130,12 +147,22 @@ export class SoundAdapter {
     if (this.unlocked) this.ambience?.set(key);
   }
 
-  private ambienceAudible(): boolean {
-    return this.ctx?.state === 'running' && !this.settings.muted && this.settings.musicVolume > 0.01;
+  /** GUG-078: Mute, or the master volume at zero, silences every bus. */
+  private silent(): boolean {
+    return this.settings.muted || this.settings.masterVolume <= 0.01;
   }
 
-  updateSettings(next: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'>): void {
-    this.settings = { ...next };
+  private ambienceAudible(): boolean {
+    return this.ctx?.state === 'running' && !this.silent() && this.settings.ambienceVolume > 0.01;
+  }
+
+  updateSettings(next: AudioSettingsInput): void {
+    this.settings = {
+      masterVolume: 1,
+      ambienceVolume: next.musicVolume,
+      radioVolume: next.sfxVolume,
+      ...next,
+    };
     this.applyVolumes();
   }
 
@@ -154,7 +181,7 @@ export class SoundAdapter {
   openReceiver(mix: ReceiverMix): void {
     this.receiverMix = mix;
     if (!this.receiver && this.ctx && this.sfxGain && this.unlocked) {
-      this.receiver = new ReceiverVoice(this.ctx, this.sfxGain, { track: (s, chain) => this.track(s, chain) });
+      this.receiver = new ReceiverVoice(this.ctx, this.radioGain ?? this.sfxGain, { track: (s, chain) => this.track(s, chain) });
     }
     this.receiver?.update(mix);
   }
@@ -219,7 +246,9 @@ export class SoundAdapter {
     const sfxTarget = this.settings.muted ? 0 : this.settings.sfxVolume * 0.35;
     this.musicGain.gain.setTargetAtTime(musicTarget, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.04);
-    this.ambienceGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.musicVolume * AMBIENCE_BUS, now, 0.08);
+    this.ambienceGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.ambienceVolume * AMBIENCE_BUS, now, 0.08);
+    this.radioGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.radioVolume * RADIO_BUS, now, 0.04);
+    this.masterGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.masterVolume, now, 0.04);
   }
 
   /** Tracks a source and disconnects it and its chain when it ends, so nothing piles up. */
@@ -250,7 +279,7 @@ export class SoundAdapter {
     ];
 
     const triggerPad = () => {
-      if (!this.ctx || !this.musicGain || !this.unlocked || this.settings.muted || this.settings.musicVolume <= 0.01) {
+      if (!this.ctx || !this.musicGain || !this.unlocked || this.silent() || this.settings.musicVolume <= 0.01) {
         return;
       }
       if (this.ctx.state !== 'running') return;
@@ -287,7 +316,7 @@ export class SoundAdapter {
 
   play(name: SfxName): void {
     if (!this.unlocked || !this.ctx || !this.sfxGain) return;
-    if (this.settings.muted || this.settings.sfxVolume <= 0.01) return;
+    if (this.silent() || this.settings.sfxVolume <= 0.01) return;
     if (this.ctx.state !== 'running') return;
     // One event, one sound: a second call for the same sound straight away is dropped, and
     // effects never stack past the voice cap (GUG-074).
@@ -394,7 +423,7 @@ export class SoundAdapter {
   footstep(surface: Surface, walker: Walker): void {
     this.footstepCount[walker] += 1;
     if (!this.unlocked || !this.ctx || !this.sfxGain) return;
-    if (this.settings.muted || this.settings.sfxVolume <= 0.01) return;
+    if (this.silent() || this.settings.sfxVolume <= 0.01) return;
     if (this.ctx.state !== 'running' || this.voices.size >= MAX_VOICES) return;
     const variant = nextVariant(this.lastStep[walker], FOOTSTEP_VARIANT_COUNT);
     this.lastStep[walker] = variant;
@@ -426,6 +455,10 @@ export class SoundAdapter {
     this.ambience = null;
     this.ambienceGain?.disconnect();
     this.ambienceGain = null;
+    this.radioGain?.disconnect();
+    this.radioGain = null;
+    this.masterGain?.disconnect();
+    this.masterGain = null;
     this.musicGain?.disconnect();
     this.sfxGain?.disconnect();
     this.musicGain = null;
