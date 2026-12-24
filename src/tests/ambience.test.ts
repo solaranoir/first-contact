@@ -115,6 +115,17 @@ describe('GUG-070 soundscapes', () => {
     expect(CROSSFADE_S).toBe(2);
   });
 
+  it('releases the old bed after the fade even if its sources never report ending', () => {
+    const { e } = engine();
+    e.set('ranch');
+    e.set('canyon');
+    expect(e.beds).toBe(2);
+    vi.advanceTimersByTime(CROSSFADE_S * 1000 + 200);
+    expect(e.beds).toBe(1);
+    e.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('plays spot sounds only while audible, and keeps scheduling', () => {
     let audible = false;
     const { e } = engine(() => audible);

@@ -235,6 +235,7 @@ export class AmbienceEngine {
   private current: Bed | null = null;
   private readonly fading = new Set<Bed>();
   private readonly noise = new Map<NoiseColour, AudioBuffer>();
+  private readonly releaseTimers = new Map<number, () => void>();
 
   constructor(
     private readonly ctx: BaseAudioContext,
@@ -264,6 +265,7 @@ export class AmbienceEngine {
   }
 
   dispose(): void {
+    for (const release of [...this.releaseTimers.values()]) release();
     for (const bed of [...this.fading, ...(this.current ? [this.current] : [])]) this.stop(bed, 0);
     this.fading.clear();
     this.current = null;
@@ -365,12 +367,25 @@ export class AmbienceEngine {
         // Already stopped.
       }
     }
-    const last = bed.sources[bed.sources.length - 1];
+    let released = false;
+    // Released on a wall-clock timer after the fade, not only on 'ended': a context whose clock
+    // doesn't advance (no audio device, CI) never fires 'ended', and the bed would linger.
+    const timer = fadeS > 0 ? window.setTimeout(() => release(), (fadeS + 0.15) * 1000) : undefined;
     const release = () => {
+      if (released) return;
+      released = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        this.releaseTimers.delete(timer);
+      }
       bed.gain.disconnect();
       this.fading.delete(bed);
     };
-    if (last && fadeS > 0) last.addEventListener('ended', release);
-    else release();
+    if (timer === undefined) {
+      release();
+      return;
+    }
+    this.releaseTimers.set(timer, release);
+    bed.sources[bed.sources.length - 1]?.addEventListener('ended', release);
   }
 }
