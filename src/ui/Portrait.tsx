@@ -41,10 +41,16 @@ export const Portrait: React.FC<PortraitProps> = (props) => {
   const size = large ? PORTRAIT_LARGE_DISPLAY_PX : PORTRAIT_DISPLAY_PX;
   const anchor = props.character === 'cowgirl' ? COWGIRL_BADGE_ANCHOR[props.expression] : null;
   const pinned = appearance && anchor && appearance.hatBadge !== 'star' ? appearance.hatBadge : null;
+  // Sized as a share of the portrait, so it scales wherever the portrait is shown smaller.
+  const badgeShare = anchor ? `${anchor.size * BADGE_COVER * 100}%` : '0';
   const badgePx = anchor ? Math.round(anchor.size * size * BADGE_COVER) : 0;
 
   return (
-    <span className="portrait" style={{ width: size, height: size }} data-testid={`portrait-${character}`}>
+    <span
+      className="portrait"
+      style={{ '--portrait-size': `${size}px` } as React.CSSProperties}
+      data-testid={`portrait-${character}`}
+    >
       <img
         src={url}
         alt={decorative ? '' : `${name}, ${EXPRESSION_DESCRIPTION[expression]}`}
@@ -57,7 +63,7 @@ export const Portrait: React.FC<PortraitProps> = (props) => {
       {pinned && anchor && (
         <span
           className="portrait-badge"
-          style={{ left: `${anchor.x * 100}%`, top: `${anchor.y * 100}%`, width: badgePx, height: badgePx }}
+          style={{ left: `${anchor.x * 100}%`, top: `${anchor.y * 100}%`, width: badgeShare, height: badgeShare }}
           data-testid={`portrait-badge-${pinned}`}
         >
           <HatBadgeIcon badge={pinned} size={badgePx} />

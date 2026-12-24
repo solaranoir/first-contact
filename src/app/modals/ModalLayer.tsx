@@ -40,6 +40,8 @@ interface ModalLayerProps {
   autosavePaused: boolean;
   onLoadLatestSave: () => void;
   onKeepThisTab: () => void;
+  /** GUG-063: conversations seen this session, oldest first. */
+  dialogueHistory?: readonly DialoguePayload[];
 }
 
 /**
@@ -69,6 +71,7 @@ const PanelContent: React.FC<ModalLayerProps> = ({
   autosavePaused,
   onLoadLatestSave,
   onKeepThisTab,
+  dialogueHistory = [],
 }) => {
   switch (modal?.type) {
     case undefined:
@@ -148,7 +151,17 @@ const PanelContent: React.FC<ModalLayerProps> = ({
         />
       );
     case 'dialogue':
-      return <DialoguePanel dialogue={modal.payload} onAction={onDialogueAction} onClose={closeModal} />;
+      return (
+        <DialoguePanel
+          dialogue={modal.payload}
+          earlier={dialogueHistory}
+          playerName={state.playerName}
+          dogName={state.dogName}
+          appearance={state.appearance}
+          onAction={onDialogueAction}
+          onClose={closeModal}
+        />
+      );
     case 'journal':
       return <JournalPanel state={state} onClose={closeModal} />;
     case 'inventory':

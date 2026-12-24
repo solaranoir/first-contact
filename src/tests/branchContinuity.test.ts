@@ -4,6 +4,7 @@ import {
   getGreenhouseDialogue,
   getRanchRadioIntroDialogue,
   getStarChartDialogue,
+  dialogueText,
   type DialoguePayload,
 } from '../content/index.ts';
 import {
@@ -56,7 +57,7 @@ function finished(decision: Decision): GameState {
   return run(afterDecision(decision), [{ type: 'INSTALL_UPGRADE' }]);
 }
 
-const text = (d: DialoguePayload) => `${d.speaker} ${d.role} ${d.lines.join(' ')}`;
+const text = (d: DialoguePayload) => `${d.speaker} ${d.role} ${dialogueText(d).join(' ')}`;
 const allDialogue = (s: GameState) =>
   [getAntennaDialogue(s), getGreenhouseDialogue(s), getRanchRadioIntroDialogue(s), getStarChartDialogue(s)]
     .map(text)

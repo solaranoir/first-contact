@@ -162,7 +162,7 @@ describe('canon register matches the runtime registry', () => {
   it('reveals "It listened." only after decoding', () => {
     const before = getStarChartDialogue({ ...createInitialState(), recordingDecoded: false });
     const after = getStarChartDialogue({ ...createInitialState(), recordingDecoded: true });
-    expect(before.lines.join(' ')).not.toContain('It listened');
-    expect(after.lines.join(' ')).toContain('It listened');
+    expect(before.lines.map((l) => l.text).join(' ')).not.toContain('It listened');
+    expect(after.lines.map((l) => l.text).join(' ')).toContain('It listened');
   });
 });

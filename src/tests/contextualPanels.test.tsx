@@ -26,7 +26,7 @@ function Frame({ presentation, onClose = () => {} }: { presentation: PanelPresen
 describe('GUG-064 which panels are contextual', () => {
   it('opens ordinary interactions beside the world', () => {
     const contextual: OpenModal[] = [
-      { type: 'dialogue', payload: { id: 'x', speaker: 'Sun-Dome Greenhouse', role: 'Note', lines: ['Hi'] } },
+      { type: 'dialogue', payload: { id: 'x', speaker: 'Sun-Dome Greenhouse', role: 'Note', lines: [{ kind: 'narration', text: 'Hi' }] } },
       { type: 'locker' },
       { type: 'survey', postId: null },
       { type: 'journal' },
