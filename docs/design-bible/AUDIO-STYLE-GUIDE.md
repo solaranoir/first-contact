@@ -58,6 +58,13 @@ Each territory has a bed (a constant ambience) and spot sounds (occasional, plac
 
 The powered/unpowered change crossfades over 2 s when the power circuit closes. The change is the reward, so the hum arrives gently.
 
+**Implemented (GUG-070)** in `src/audio/ambience.ts`, synthesized at run time (§7.1, procedural):
+- **Beds:** filtered pink or brown noise, 10 s buffers, looped from random start points with seamless joins. Slow filter wobbles make the gusts. The powered observatory adds a 60/120 Hz hum.
+- **Spot sounds:** each has its own randomized timer.
+- **Independence and level:** every territory is an independent loop with its own gain and timers, and a change crossfades over 2 s. The ambience bus follows the music volume until #78 gives it its own control. It sits about 4 dB under the music pad: beds measure −47 to −50 dBFS RMS against the pad's −44 at the default volume.
+- **Muted or hidden:** nothing is scheduled while muted, at zero volume or while the tab is hidden.
+- **Deferred:** the greenhouse fan, the radio-porch hiss, the cable hum and the dish motor need positional audio, which comes later. The Wayfarer interior has no map yet.
+
 ## 4. In-universe radio stations (#76)
 
 The ranch radio and the Wayfarer receiver can play stations. They are diegetic: the music comes from a receiver in the world, so it is band-limited (about 200 Hz–6 kHz), lightly saturated, with a whisper of hiss.
