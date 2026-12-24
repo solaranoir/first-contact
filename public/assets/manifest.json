@@ -58,6 +58,15 @@
       "attribution": "Original Web Audio Cosmic Americana ambient pad and analog radio/engineering sound effects"
     },
     {
+      "id": "synthesized-ambience",
+      "path": "src/audio/ambience.ts",
+      "type": "web-audio-synthesizer",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "GUG-070: original procedural territory soundscapes (filtered noise beds, hum and spot sounds) synthesized at run time; no recordings or samples"
+    },
+    {
       "id": "font-arvo",
       "path": "node_modules/@fontsource/arvo",
       "type": "font/woff2",
