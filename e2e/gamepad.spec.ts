@@ -29,12 +29,21 @@ async function connect(page: Page) {
   await page.evaluate(() => window.dispatchEvent(new Event('gamepadconnected')));
 }
 
-/** Holds a button for a few frames, then releases it. */
+/**
+ * Waits for the page to draw two frames. The game polls the controller once per animation frame,
+ * so two frames guarantee at least one poll. CI WebKit draws only a few frames a second: a press
+ * timed by the wall clock could start and end between two polls and never be seen.
+ */
+async function frames(page: Page) {
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+}
+
+/** Holds a button until the game has polled it, then releases it until the release is polled. */
 async function press(page: Page, button: number) {
   await page.evaluate((b) => (window.__pad.buttons[b] = true), button);
-  await page.waitForTimeout(120);
+  await frames(page);
   await page.evaluate((b) => (window.__pad.buttons[b] = false), button);
-  await page.waitForTimeout(120);
+  await frames(page);
 }
 
 test('a controller walks, opens and closes panels, navigates menus, and prompts follow it', async ({ page }) => {
