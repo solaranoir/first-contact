@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import type { DialoguePayload, MapInteractable } from '../content/index.ts';
-import { gameStore, type Location } from '../domain/index.ts';
+import { gameStore, isPowerRestored, type Location } from '../domain/index.ts';
 import type { SaveLoadResult } from '../persistence/saveRepository.ts';
 import { saveSlots, type SaveSlotId, type SlotSummary } from '../persistence/saveSlots.ts';
 import { soundAdapter } from '../audio/soundAdapter.ts';
+import { ambienceFor } from '../audio/ambience.ts';
 import type { GameBridge, LandmarkTravelMode, VirtualInputVector } from '../game/bridge.ts';
 import { GameHud } from '../ui/GameHud.tsx';
 import { TitleScreen } from '../ui/panels/TitleScreen.tsx';
@@ -70,6 +71,12 @@ export const App: React.FC = () => {
     onToggleCamera: toggleCameraView,
     nearbyId: session.nearby?.id ?? null,
   });
+
+  // GUG-070: the territory soundscape follows the player, and the observatory's power.
+  const ambience = session.screen === 'playing' ? ambienceFor(state.location, isPowerRestored(state.power)) : null;
+  useEffect(() => {
+    soundAdapter.setAmbience(ambience);
+  }, [ambience]);
 
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
 

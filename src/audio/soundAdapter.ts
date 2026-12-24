@@ -1,4 +1,5 @@
 import type { GameSettings } from '../persistence/settingsRepository.ts';
+import { AmbienceEngine, type AmbienceKey } from './ambience.ts';
 
 export type SfxName =
   | 'uiClick'
@@ -27,6 +28,8 @@ export interface AudioDiagnostics {
   listeners: number;
   /** Sounds skipped because the same one had just played, or too many were sounding. */
   skipped: number;
+  /** GUG-070: the territory soundscape playing (or wanted, before unlock), beds sounding, spot timers. */
+  ambience: { key: AmbienceKey | null; beds: number; timers: number };
 }
 
 /** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
@@ -34,6 +37,11 @@ export const SFX_REPEAT_GAP_MS = 45;
 /** No more than this many oscillators at once; extra effects are dropped rather than stacked. */
 export const MAX_VOICES = 32;
 const PAD_INTERVAL_MS = 4400;
+/**
+ * Ambience sits under the music (style guide §6: beds 4 dB below music). Measured in Chromium at the
+ * default music volume: beds −47 to −50 dBFS RMS against the pad's −44.
+ */
+const AMBIENCE_BUS = 0.18;
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
@@ -41,6 +49,10 @@ export class SoundAdapter {
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
+  /** GUG-070: the territory soundscape bus. Follows the music volume until #78 adds its own. */
+  private ambienceGain: GainNode | null = null;
+  private ambience: AmbienceEngine | null = null;
+  private wantedAmbience: AmbienceKey | null = null;
   private ambientInterval: number | null = null;
   private chordIndex = 0;
   private unlocked = false;
@@ -69,8 +81,14 @@ export class SoundAdapter {
         this.ctx = new AudioCtor();
         this.musicGain = this.ctx.createGain();
         this.sfxGain = this.ctx.createGain();
+        this.ambienceGain = this.ctx.createGain();
         this.musicGain.connect(this.ctx.destination);
         this.sfxGain.connect(this.ctx.destination);
+        this.ambienceGain.connect(this.ctx.destination);
+        this.ambience = new AmbienceEngine(this.ctx, this.ambienceGain, {
+          audible: () => this.ambienceAudible(),
+          track: (source, chain) => this.track(source, chain),
+        });
         this.applyVolumes();
       } catch {
         this.ctx = null;
@@ -84,6 +102,20 @@ export class SoundAdapter {
     }
     this.unlocked = true;
     this.startAmbientLoop();
+    this.ambience?.set(this.wantedAmbience);
+  }
+
+  /**
+   * GUG-070: the territory soundscape to play (null on the title screen). Remembered until audio
+   * unlocks; a change crossfades. Calling it again with the same key does nothing.
+   */
+  setAmbience(key: AmbienceKey | null): void {
+    this.wantedAmbience = key;
+    if (this.unlocked) this.ambience?.set(key);
+  }
+
+  private ambienceAudible(): boolean {
+    return this.ctx?.state === 'running' && !this.settings.muted && this.settings.musicVolume > 0.01;
   }
 
   updateSettings(next: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'>): void {
@@ -107,6 +139,11 @@ export class SoundAdapter {
       ambientLoop: this.ambientInterval !== null,
       listeners: this.visibilityAttached ? 1 : 0,
       skipped: this.skipped,
+      ambience: {
+        key: this.ambience?.key ?? this.wantedAmbience,
+        beds: this.ambience?.beds ?? 0,
+        timers: this.ambience?.timers ?? 0,
+      },
     };
   }
 
@@ -140,6 +177,7 @@ export class SoundAdapter {
     const sfxTarget = this.settings.muted ? 0 : this.settings.sfxVolume * 0.35;
     this.musicGain.gain.setTargetAtTime(musicTarget, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.04);
+    this.ambienceGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.musicVolume * AMBIENCE_BUS, now, 0.08);
   }
 
   /** Tracks a source and disconnects it and its chain when it ends, so nothing piles up. */
@@ -319,6 +357,10 @@ export class SoundAdapter {
       voice.disconnect();
     }
     this.voices.clear();
+    this.ambience?.dispose();
+    this.ambience = null;
+    this.ambienceGain?.disconnect();
+    this.ambienceGain = null;
     this.musicGain?.disconnect();
     this.sfxGain?.disconnect();
     this.musicGain = null;
