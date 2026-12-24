@@ -29,8 +29,10 @@ export interface AudioDiagnostics {
   listeners: number;
   /** Sounds skipped because the same one had just played, or too many were sounding. */
   skipped: number;
-  /** GUG-071: footsteps played, by walker. */
+  /** GUG-071: footsteps the scene reported (feet landed), by walker, whether or not they sounded. */
   footsteps: Record<Walker, number>;
+  /** GUG-071: footsteps that actually sounded (unlocked, running, unmuted, under the voice cap). */
+  footstepsPlayed: Record<Walker, number>;
 }
 
 /** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
@@ -55,6 +57,7 @@ export class SoundAdapter {
   private readonly lastPlayed = new Map<SfxName, number>();
   private readonly lastStep: Record<Walker, number> = { player: -1, scout: -1 };
   private readonly footstepCount: Record<Walker, number> = { player: 0, scout: 0 };
+  private readonly footstepPlayed: Record<Walker, number> = { player: 0, scout: 0 };
   private skipped = 0;
   private settings: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> = {
     muted: false,
@@ -114,6 +117,7 @@ export class SoundAdapter {
       listeners: this.visibilityAttached ? 1 : 0,
       skipped: this.skipped,
       footsteps: { ...this.footstepCount },
+      footstepsPlayed: { ...this.footstepPlayed },
     };
   }
 
@@ -319,12 +323,13 @@ export class SoundAdapter {
    * skipped when muted, silent, hidden or at the voice cap.
    */
   footstep(surface: Surface, walker: Walker): void {
+    this.footstepCount[walker] += 1;
     if (!this.unlocked || !this.ctx || !this.sfxGain) return;
     if (this.settings.muted || this.settings.sfxVolume <= 0.01) return;
     if (this.ctx.state !== 'running' || this.voices.size >= MAX_VOICES) return;
     const variant = nextVariant(this.lastStep[walker], FOOTSTEP_VARIANT_COUNT);
     this.lastStep[walker] = variant;
-    this.footstepCount[walker] += 1;
+    this.footstepPlayed[walker] += 1;
     for (const source of footstep(this.ctx, this.sfxGain, this.ctx.currentTime, surface, walker, variant)) this.track(source, []);
   }
 

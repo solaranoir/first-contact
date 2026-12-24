@@ -1,37 +1,47 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startNewGame, waitForSceneReady } from './helpers';
 
-/** GUG-071: walking makes footsteps for the player and Scout; standing still and Mute make none. */
+/**
+ * GUG-071: walking lands footsteps for the player and Scout; standing still lands none; Mute
+ * silences them. Whether they *sound* depends on the browser actually running audio (CI machines
+ * without an audio device never start the context), so that part is checked only when it runs.
+ */
 
-async function steps(page: Page) {
+async function audio(page: Page) {
   const d = await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.());
   if (!d) throw new Error('diagnostics unavailable');
-  return d.audio.footsteps;
+  return d.audio;
 }
 
-test('footsteps follow walking, for the player and Scout, and stop with Mute', async ({ page }) => {
+async function walk(page: Page, key: string, ms: number) {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(ms);
+  await page.keyboard.up(key);
+}
+
+test('footsteps follow walking, for the player and Scout, and Mute silences them', async ({ page }) => {
   await startNewGame(page);
   await waitForSceneReady(page);
-  await expect.poll(async () => (await page.evaluate(() => window.__GUG_DIAGNOSTICS__?.()))?.audio.unlocked).toBe(true);
+  await expect.poll(async () => (await audio(page)).unlocked).toBe(true);
 
-  const still = await steps(page);
+  const still = await audio(page);
   await page.waitForTimeout(600);
-  expect(await steps(page)).toEqual(still);
+  expect((await audio(page)).footsteps).toEqual(still.footsteps);
 
-  await page.keyboard.down('KeyD');
-  await page.waitForTimeout(1200);
-  await page.keyboard.up('KeyD');
-  const walked = await steps(page);
-  expect(walked.player).toBeGreaterThan(still.player + 1);
-  await expect.poll(async () => (await steps(page)).scout).toBeGreaterThan(still.scout);
+  await walk(page, 'KeyD', 1200);
+  const walked = await audio(page);
+  expect(walked.footsteps.player).toBeGreaterThan(still.footsteps.player + 1);
+  await expect.poll(async () => (await audio(page)).footsteps.scout).toBeGreaterThan(still.footsteps.scout);
+  const running = walked.context === 'running';
+  if (running) expect(walked.footstepsPlayed.player).toBeGreaterThan(still.footstepsPlayed.player);
 
-  // Muted: no footsteps are made at all.
+  // Muted: feet still land, but nothing sounds.
   await page.getByTestId('hud-pause-btn').click();
   await page.getByTestId('setting-mute').check();
   await page.keyboard.press('Escape');
-  const muted = await steps(page);
-  await page.keyboard.down('KeyA');
-  await page.waitForTimeout(1000);
-  await page.keyboard.up('KeyA');
-  expect((await steps(page)).player).toBe(muted.player);
+  const muted = await audio(page);
+  await walk(page, 'KeyA', 1000);
+  const after = await audio(page);
+  expect(after.footsteps.player).toBeGreaterThan(muted.footsteps.player);
+  expect(after.footstepsPlayed.player).toBe(muted.footstepsPlayed.player);
 });
