@@ -5,6 +5,7 @@ import {
   LAYER_BASE,
   buildRenderPlan,
   evaluateCondition,
+  interactionAction,
   objectiveInteractableIds,
   occluderTargetOpacity,
   readWorldState,
@@ -18,6 +19,7 @@ import {
   type WorldMapDefinition,
   type WorldRect,
 } from '../../world/index.ts';
+import { ACTION_BADGE_DISPLAY, ensureActionBadge, MARKER_COLORS } from './actionBadges.ts';
 import { contactShadowShapes } from './contactShadows.ts';
 import { PAINTERS, paintTerrain, type PaintContext } from './placeholders.ts';
 
@@ -194,6 +196,8 @@ export class WorldRenderer {
   }
 
   build(state: GameState): void {
+    // GUG-051: every interaction badge exists before the first marker, whichever map loads first.
+    ensureActionBadge(this.scene, 'inspect', MARKER_COLORS[0]!);
     const { width, height } = this.map.bounds;
     const textured = this.terrainTexture('groundTexture') !== null;
     this.terrain = paintTerrain(this.scene, this.map.terrain, width, height, TILE_SIZE, textured).setDepth(LAYER_BASE.terrain);
@@ -942,7 +946,7 @@ export class WorldRenderer {
 
   /**
    * Diegetic interaction indicator (Critique §6):
-   * Small brass/amber diamond pip + subtle ring that never obscures artwork, paired with an
+   * Small brass action badge (GUG-051) + subtle ring that never obscures artwork, paired with an
    * active-objective solar-gold highlight and optional persistent label (accessibility mode).
    */
   private instantiateMarker(item: MarkerRenderItem, ctx: PaintContext): Phaser.GameObjects.GameObject[] {
@@ -953,37 +957,21 @@ export class WorldRenderer {
     const sampled = ctx.state['survey-post-sampled'] === true;
     const pipColor = sampled ? 0x929f87 : 0xd6a050;
 
-    // Small refined brass/amber diamond indicator pin with warm center glint
-    const pip = this.scene.add.graphics().setDepth(depth);
+    // Survey posts keep their high-contrast anchor disc so they read at Overview scale (Review §8 & §11).
+    const pip = this.scene.add.graphics().setDepth(depth - 0.005);
     if (tracksSurvey) {
-      // High-contrast orbital-blue & midnight anchor ring so survey posts read cleanly at Overview scale (Review §8 & §11)
       pip.fillStyle(0x192a32, 0.72);
       pip.fillCircle(obj.x, obj.y, 13.5);
       pip.lineStyle(2, sampled ? 0x929f87 : 0x56777e, 0.95);
       pip.strokeCircle(obj.x, obj.y, 13.5);
     }
-    pip.fillStyle(0x192a32, 0.94);
-    pip.fillPoints(
-      [
-        { x: obj.x, y: obj.y - 8.5 },
-        { x: obj.x + 8.5, y: obj.y },
-        { x: obj.x, y: obj.y + 8.5 },
-        { x: obj.x - 8.5, y: obj.y },
-      ],
-      true,
-    );
-    pip.fillStyle(pipColor, 1);
-    pip.fillPoints(
-      [
-        { x: obj.x, y: obj.y - 5.5 },
-        { x: obj.x + 5.5, y: obj.y },
-        { x: obj.x, y: obj.y + 5.5 },
-        { x: obj.x - 5.5, y: obj.y },
-      ],
-      true,
-    );
-    pip.fillStyle(0xf6eedf, 0.95);
-    pip.fillCircle(obj.x, obj.y, 2.2);
+    // GUG-051: a badge showing what interacting does (inspect, repair, talk, travel, collect).
+    const action = interactionAction(obj.kind);
+    const badge = this.scene.add
+      .image(obj.x, obj.y, ensureActionBadge(this.scene, action, pipColor))
+      .setDisplaySize(ACTION_BADGE_DISPLAY, ACTION_BADGE_DISPLAY)
+      .setDepth(depth)
+      .setData('action', action);
 
     // Subtle diegetic ring
     const ring = this.scene.add
@@ -1004,7 +992,7 @@ export class WorldRenderer {
       .setDepth(depth + 0.03)
       .setVisible(false);
 
-    const objects: Phaser.GameObjects.GameObject[] = [pip, ring, objectiveRing, chevron];
+    const objects: Phaser.GameObjects.GameObject[] = [pip, badge, ring, objectiveRing, chevron];
 
     if ('power-restored' in ctx.state) {
       objects.push(
