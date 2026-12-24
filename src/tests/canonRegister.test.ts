@@ -10,6 +10,7 @@ import {
   STORY_BEAT_COUNT,
   TERRITORIES,
   getStarChartDialogue,
+  LETTERS,
 } from '../content/index.ts';
 import {
   CANONICAL_RECORDING_FRAGMENTS,
@@ -38,7 +39,8 @@ interface Register {
   territories: { id: string; cards: string[]; locations: string[]; status: string; cultureStatus: string }[];
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
-  characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
+  characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean; proposedImplementation?: string }[];
+  correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
   approvedDecisions: string[];
   pendingDecisions: string[];
@@ -87,6 +89,21 @@ describe('canon register structure', () => {
     const candidates = register.characters.filter((c) => c.status === 'approved-candidate');
     expect(candidates.map((c) => c.id).sort()).toEqual(['inez-vale', 'kit-rook', 'mara-venn']);
     expect(candidates.every((c) => c.implementationApproved === false)).toBe(true);
+    // GUG-092 implements them as proposed only, pending the owner's approval.
+    expect(candidates.every((c) => c.proposedImplementation === 'GUG-092')).toBe(true);
+  });
+
+  it('records every GUG-092 letter as a proposed story record matching the runtime', () => {
+    expect(register.correspondence.map((c) => c.id)).toEqual(LETTERS.map((l) => l.id));
+    for (const letter of LETTERS) {
+      const record = register.correspondence.find((c) => c.id === letter.id)!;
+      expect(record.status).toBe('proposed');
+      expect(record.from).toBe(letter.from);
+      expect(record.branch).toBe(letter.branch ?? 'both');
+      expect(record.spoilerTier).toBe(letter.spoiler);
+      expect(record.prerequisites.missionStepAtLeast).toBe(letter.after);
+      expect(record.prerequisites.flag).toBe(letter.requires);
+    }
   });
 
   it('records exactly the seven approved decisions', () => {

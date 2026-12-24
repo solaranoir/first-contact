@@ -219,17 +219,20 @@
     {
       "id": "mara-venn",
       "status": "approved-candidate",
-      "implementationApproved": false
+      "implementationApproved": false,
+      "proposedImplementation": "GUG-092"
     },
     {
       "id": "inez-vale",
       "status": "approved-candidate",
-      "implementationApproved": false
+      "implementationApproved": false,
+      "proposedImplementation": "GUG-092"
     },
     {
       "id": "kit-rook",
       "status": "approved-candidate",
-      "implementationApproved": false
+      "implementationApproved": false,
+      "proposedImplementation": "GUG-092"
     }
   ],
   "mysteries": [
@@ -283,5 +286,141 @@
     "additional-technology-rules",
     "settlement-locations",
     "mystery-resolutions"
-  ]
+  ],
+  "correspondence": [
+    {
+      "id": "kit-first-packet",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "kit-rook",
+      "senderTerritory": "the-drift",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "prepare",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "kit-rook",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "inez-greenhouse-care",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "inez-vale",
+      "senderTerritory": "verdant-reach",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "depart",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "inez-vale",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "mara-relay-notes",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "decode",
+        "flag": "relaySolved"
+      },
+      "branch": "both",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "mara-after-reconnect",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "reconnect",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "mara-after-isolate",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "isolate",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "kit-pre-amp",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "kit-rook",
+      "senderTerritory": "the-drift",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "both",
+      "knowledgeHolder": "kit-rook",
+      "spoilerTier": "post-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "inez-beans",
+      "status": "proposed",
+      "source": "src/content/correspondence.ts",
+      "from": "inez-vale",
+      "senderTerritory": "verdant-reach",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "both",
+      "knowledgeHolder": "inez-vale",
+      "spoilerTier": "post-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": []
+    }
+  ],
+  "correspondenceNote": "GUG-092 (2026-12-24): letters implemented as PROPOSED story records for owner review; candidates' implementationApproved stays false until approved."
 }

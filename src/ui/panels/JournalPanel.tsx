@@ -4,6 +4,9 @@ import {
   DISCOVERIES,
   MISSION_STEPS,
   MISSION_TITLE,
+  CORRESPONDENTS,
+  letterText,
+  receivedLetters,
 } from '../../content/index.ts';
 import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
 import { HintLadder } from '../HintLadder.tsx';
@@ -12,12 +15,22 @@ import { ModalFrame } from '../ModalFrame.tsx';
 interface JournalPanelProps {
   state: GameState;
   onClose: () => void;
+  /** GUG-092: letters that arrived this session and haven't been read yet. */
+  unreadLetters?: readonly string[];
+  /** Called when the Letters tab is opened. */
+  onReadLetters?: () => void;
 }
 
-type JournalTab = 'mission' | 'discoveries' | 'badges';
+type JournalTab = 'mission' | 'discoveries' | 'letters' | 'badges';
 
-export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) => {
+export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose, unreadLetters = [], onReadLetters }) => {
   const [tab, setTab] = useState<JournalTab>('mission');
+  const [seenUnread] = useState<readonly string[]>(unreadLetters);
+  const letters = receivedLetters(state).reverse();
+  const openLetters = () => {
+    setTab('letters');
+    onReadLetters?.();
+  };
 
   const step = missionStep(state);
   const currentIdx = stepIndex(step);
@@ -54,6 +67,16 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
           onClick={() => setTab('discoveries')}
         >
           Discoveries ({state.discoveries.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'letters'}
+          className="tab-btn"
+          data-testid="journal-tab-letters"
+          onClick={openLetters}
+        >
+          Letters ({letters.length}){unreadLetters.length > 0 ? ` · ${unreadLetters.length} new` : ''}
         </button>
         <button
           type="button"
@@ -135,6 +158,40 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose }) =>
                 </div>
               </div>
             ))
+          )}
+        </div>
+      )}
+
+      {/* GUG-092: letters from the radio correspondents, newest first; each is its own transcript. */}
+      {tab === 'letters' && (
+        <div role="tabpanel" aria-label="Letters" className="card-list" data-testid="journal-letters">
+          {letters.length === 0 ? (
+            <div className="feedback-note">
+              No letters yet. Once the ranch receiver is working, travellers on the frontier may write.
+            </div>
+          ) : (
+            letters.map((letter) => {
+              const from = CORRESPONDENTS[letter.from];
+              return (
+                <article key={letter.id} className="item-card letter-card" data-testid={`letter-${letter.id}`} aria-labelledby={`letter-${letter.id}-subject`}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <strong id={`letter-${letter.id}-subject`}>{letter.subject}</strong>
+                      {seenUnread.includes(letter.id) && <span className="status-chip warn">NEW</span>}
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--color-stardust)' }}>
+                      From {from.name} · {from.role}, {from.territory}
+                    </div>
+                    {letterText(letter, state).map((paragraph) => (
+                      <p key={paragraph} style={{ margin: '0.4rem 0 0', fontSize: '0.9rem', color: 'var(--color-solar-bright)' }}>
+                        {paragraph}
+                      </p>
+                    ))}
+                    <p style={{ margin: '0.4rem 0 0', fontSize: '0.88rem', fontStyle: 'italic' }}>— {from.name}</p>
+                  </div>
+                </article>
+              );
+            })
           )}
         </div>
       )}

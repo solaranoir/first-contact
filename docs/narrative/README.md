@@ -5,6 +5,7 @@
 | [LORE-BIBLE.md](./LORE-BIBLE.md) | Lore Bible v1.1: territories, Meridian Line history, characters, the First Contact continuity lock, branch continuity, technology, mysteries, writing rules and governance. Kept verbatim as delivered. |
 | [canon-register.json](./canon-register.json) | Machine-readable canon: territories, mission, facts, characters, mysteries, approved and pending decisions. Validated by `src/tests/canonRegister.test.ts`. |
 | [SOURCE-RECONCILIATION.md](./SOURCE-RECONCILIATION.md) | Source-to-canon mapping against the live repository, plus documented discrepancies. |
+| [CORRESPONDENCE.md](./CORRESPONDENCE.md) | GUG-092 radio letters from Mara Venn, Inez Vale and Kit Rook, **proposed** for owner review, with their full text and continuity checklist. |
 | [VERIFICATION.md](./VERIFICATION.md) | The integration and verification handoff that accompanied the bible, kept for the record. |
 
 ## Approval status
