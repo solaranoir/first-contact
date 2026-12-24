@@ -1,5 +1,6 @@
 import type { CompanionStatus } from '../../game/companion/companionStatus.ts';
 import { surfaceFor } from '../../audio/foley.ts';
+import { REUNION_COOLDOWN_MS, reunionCue } from '../../audio/scout.ts';
 import { soundAdapter, type AudioDiagnostics } from '../../audio/soundAdapter.ts';
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { MapInteractable } from '../../content/index.ts';
@@ -51,10 +52,22 @@ export function useGameSession(
   useEffect(() => {
     if (screen !== 'playing' || !hostRef.current) return;
 
+    let lastStatus: CompanionStatus = 'beside';
+    let lastReunion = -Infinity;
     const bridge = mountFrontierGame(hostRef.current, settingsRef.current, {
       onInteract: (interactable) => callbacksRef.current.onInteract(interactable),
       onNearbyChange: setNearby,
-      onCompanionStatus: setCompanionStatus,
+      onCompanionStatus: (status) => {
+        // GUG-073: Scout huffs when he gets back to her after falling behind (rate-limited).
+        const cue = reunionCue(lastStatus, status);
+        const now = performance.now();
+        if (cue && now - lastReunion >= REUNION_COOLDOWN_MS) {
+          lastReunion = now;
+          soundAdapter.play(cue);
+        }
+        lastStatus = status;
+        setCompanionStatus(status);
+      },
       // GUG-071: footsteps on the current territory's surface.
       onFootstep: (walker) => soundAdapter.footstep(surfaceFor(gameStore.getSnapshot().location), walker),
       onNavigation: (update: NavigationUpdate) => {

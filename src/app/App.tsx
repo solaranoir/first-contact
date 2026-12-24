@@ -6,6 +6,7 @@ import type { SaveLoadResult } from '../persistence/saveRepository.ts';
 import { saveSlots, type SaveSlotId, type SlotSummary } from '../persistence/saveSlots.ts';
 import { soundAdapter } from '../audio/soundAdapter.ts';
 import { PANEL_FOLEY } from '../audio/foley.ts';
+import { scoutCueForDialogue } from '../audio/scout.ts';
 import { ambienceFor } from '../audio/ambience.ts';
 import { musicFor } from '../audio/music.ts';
 import type { GameBridge, LandmarkTravelMode, VirtualInputVector } from '../game/bridge.ts';
@@ -97,6 +98,13 @@ export const App: React.FC = () => {
     const cue = modalType ? PANEL_FOLEY[modalType] : undefined;
     if (cue) soundAdapter.play(cue);
   }, [modalType]);
+
+  // GUG-073: a dialogue that shows Scout plays his cue for the expression he's shown with.
+  const dialogueCue = modal?.type === 'dialogue' ? scoutCueForDialogue(modal.payload) : null;
+  const dialogueId = modal?.type === 'dialogue' ? modal.payload.id : null;
+  useEffect(() => {
+    if (dialogueCue) soundAdapter.play(dialogueCue);
+  }, [dialogueId, dialogueCue]);
 
   // GUG-012: ask as soon as another tab's save is detected; the open panel pauses the world.
   useEffect(() => {

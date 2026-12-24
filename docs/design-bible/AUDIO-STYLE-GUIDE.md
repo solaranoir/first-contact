@@ -102,7 +102,7 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 | `collect` | An item enters the satchel | Bright two-note lift |
 | `travel` | The Wayfarer departs | Swelling glide up |
 | `samplePost` | A survey post is sampled | Three-note rising chime |
-| `dogCue` | Scout signals a find | Two quick, curious chirps |
+| `dogCue` | Scout signals a find (the buried cable) | A single friendly bark (GUG-073; was two chirps) |
 | `powerSwitch` | The power circuit closes | Heavy clunk, then a rising hum |
 | `relaySuccess` | The relay channels are restored | Three-note major arpeggio |
 | `error` | An action is refused | Short low buzz, gentle, never harsh |
@@ -114,6 +114,9 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 | `fuseSeat` | The fuse is fitted | Firm snap |
 | `cableUncoil` | The cable is fitted | Rubbery slide, then a brass terminal click |
 | `machinery` | The power switch is thrown without power | Heavy mechanical clunk |
+| `scoutSniff` | A dialogue shows Scout sniffing | Three quick sniffs |
+| `scoutHuff` | A dialogue shows Scout curious or alert; he gets back to her after falling behind (at most every 20 s) | A soft, contented huff |
+| `scoutWag` | A dialogue shows Scout happy | Three soft tail thumps on the ground |
 
 ### 5.2 Planned families
 
@@ -122,7 +125,7 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 | #71 | Footsteps (implemented in `src/audio/foley.ts`: dirt at the ranch, gravel in the Badlands, grating in the observatory; the porch isn't walkable) | One set per surface: dirt, porch wood, observatory grating, gravel. At least 4 variations each, with small random pitch (±3%) and level (±2 dB) changes. Scout's paws are lighter and quicker |
 | #71 | Equipment | Locker latch, toolbox, cable uncoil, fuse seat, switch, crate lid. Honest mechanical sounds, brass and steel |
 | #72 | Radio tuning (implemented in `src/audio/receiver.ts`, driven by `receiverMix` in `src/domain/puzzles/radio.ts`; the panel's *Speaker* line says what is heard) | Band noise that thins as the dial nears a carrier; each GUG-019 carrier has its own timbre: a steady sonde tone, a warbling mast harmonic, the beacon's three-pulse. The lock adds the `signalLock` tones. Gain 1 buries the beacon in hiss; gain 5 clips into gentle distortion, matching the on-screen readout |
-| #73 | Scout | Sniffing, a soft "huff", tail thumps, a single friendly bark at a find. No growls, whines of pain or yelps. Barks are never louder than the UI and never repeat more than twice |
+| #73 | Scout (implemented in `src/audio/scout.ts`; cues and paws on the *Companion Volume* setting) | Sniffing, a soft "huff", tail thumps, a single friendly bark at a find. No growls, whines of pain or yelps. Barks are never louder than the UI and never repeat more than twice |
 
 ## 6. Mix, levels and accessibility
 
