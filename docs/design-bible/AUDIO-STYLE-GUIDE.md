@@ -44,6 +44,8 @@ One original main theme, from which all music and musical cues come.
 
 No lyrics, no vocals, no quotation of any existing tune. Melodies are checked against §7.4 before they ship.
 
+**Implemented (GUG-075)** in `src/audio/music.ts`, synthesized at run time (§7.1, procedural), replacing the single ambient pad. Every loop is 16 bars on the D–G–E fifths (B minor colour for the powered observatory and Isolate). The music follows the title screen, the place (the same keys as the soundscape: ranch, canyon, observatory dark or powered) and, once the decision is made, its ending. A change crossfades over 3 s. Pausing (any modal) crossfades to 40% through a 900 Hz low-pass rather than stopping, and back on resume. The receiver panel silences it (§6).
+
 ## 3. Territory soundscapes (#70)
 
 Each territory has a bed (a constant ambience) and spot sounds (occasional, placed or random). Beds loop seamlessly with at least 45 s before a repeat. Spot sounds are spaced at random, at least 6 s apart.
@@ -141,7 +143,7 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 
 **Ducking.** Music dips 6 dB under stingers and dialogue and returns over 0.8 s. Stations and music are muted, not ducked, while the receiver panel is open.
 
-**Lifecycle (#74).** Nothing plays before the first user gesture (ADR-003). Sound pauses when the tab is hidden or the game is paused, and resumes on return. A scene restart never doubles a loop: at most one bed and one music track at a time. Long loops fade in and out over at least 0.5 s, never cut.
+**Lifecycle (#74).** Nothing plays before the first user gesture (ADR-003). Sound pauses when the tab is hidden, and resumes on return. When the game is paused, music ducks and muffles instead (GUG-075) and interface sounds still play. A scene restart never doubles a loop: at most one bed and one music track at a time. Long loops fade in and out over at least 0.5 s, never cut.
 
 **Accessibility.**
 - Every sound with meaning has a visual equivalent already in the game: the lock readout, banners, Scout's cue bubble, the power status dot. New sounds must keep that true.
