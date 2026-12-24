@@ -231,3 +231,44 @@ export function radioWaterfall(gain: number, tick: number, rows: number, bins = 
   for (let r = rows - 1; r >= 0; r--) frames.push(radioSpectrumFrame(gain, tick - r, bins));
   return frames;
 }
+
+/**
+ * GUG-072: what the receiver's speaker plays, from the same evaluation the displays use, so sound
+ * and picture always agree. Levels are 0–1.
+ * - static: band noise; thins as the dial nears a carrier, rises with gain.
+ * - carrier: the dominant carrier's loudness. Gain 1 buries it in the hiss.
+ * - overload: gain 5 clips the front end into gentle distortion, matching the readout.
+ */
+export interface ReceiverMix {
+  static: number;
+  carrier: number;
+  pattern: SignalPattern | null;
+  overload: boolean;
+}
+
+const GAIN_NOISE: Record<number, number> = { 1: 0.5, 2: 0.75, 3: 0.9, 4: 1, 5: 1 };
+
+export function receiverMix(evaluation: RadioEvaluation): ReceiverMix {
+  const gain = clampGain(evaluation.gain);
+  const noise = GAIN_NOISE[gain] ?? 0.9;
+  if (!evaluation.inBand) return { static: noise, carrier: 0, pattern: null, overload: gain === RADIO_GAIN_MAX };
+  const heard = evaluation.dominant && evaluation.strength >= 25 ? evaluation.strength / 100 : 0;
+  const carrier = gain === RADIO_GAIN_MIN ? heard * 0.35 : heard;
+  return {
+    static: Math.max(0.08, Math.round(noise * (1 - carrier * 0.8) * 100) / 100),
+    carrier: Math.round(carrier * 100) / 100,
+    pattern: carrier > 0 ? (evaluation.dominant?.pattern ?? null) : null,
+    overload: gain === RADIO_GAIN_MAX,
+  };
+}
+
+/** Words for the speaker readout: the visual equivalent of what is heard. */
+export function staticWord(level: number): 'heavy' | 'moderate' | 'light' {
+  return level > 0.6 ? 'heavy' : level > 0.3 ? 'moderate' : 'light';
+}
+
+export const PATTERN_WORD: Readonly<Record<SignalPattern, string>> = {
+  'three-pulse': 'tone pulsing in threes',
+  steady: 'steady tone',
+  warble: 'warbling tone',
+};

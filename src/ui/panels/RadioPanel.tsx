@@ -9,8 +9,12 @@ import {
   RADIO_STILL_TICK,
   RADIO_TARGET_HZ,
   RADIO_TICK_MS,
+  PATTERN_WORD,
   clampGain,
   evaluateRadioSignal,
+  receiverMix,
+  staticWord,
+  type ReceiverMix,
   radioSpectrumFrame,
   radioWaterfall,
   type GameState,
@@ -30,6 +34,12 @@ interface RadioPanelProps {
   onIdentify: (frequencyHz: number, gain: number) => { ok: boolean; reason?: string };
   onStepSound: () => void;
   onClose: () => void;
+  /** GUG-072: the receiver's speaker; follows the dial and gain while the panel is open. */
+  receiverAudio?: {
+    open: (mix: ReceiverMix) => void;
+    update: (mix: ReceiverMix) => void;
+    close: () => void;
+  };
 }
 
 export const RadioPanel: React.FC<RadioPanelProps> = ({
@@ -38,6 +48,7 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
   onIdentify,
   onStepSound,
   onClose,
+  receiverAudio,
 }) => {
   const initialHz = state.radioIdentified ? RADIO_TARGET_HZ : 7_108_000;
   const [frequencyHz, setFrequencyHz] = useState<number>(initialHz);
@@ -126,6 +137,26 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
           : 'a warbling carrier';
   const viewLabel = `tuned to ${evaluation.frequencyMhzLabel}, gain ${gain} of ${RADIO_GAIN_MAX}, hearing ${carrierWord} at ${evaluation.strength}% strength`;
 
+  // GUG-072: the speaker plays what the displays show: the same evaluation drives both.
+  const mix = receiverMix(evaluation);
+  const mixKey = `${mix.static}|${mix.carrier}|${mix.pattern}|${mix.overload}`;
+  const audioRef = React.useRef(receiverAudio);
+  audioRef.current = receiverAudio;
+  const mixRef = React.useRef(mix);
+  mixRef.current = mix;
+  useEffect(() => {
+    audioRef.current?.open(mixRef.current);
+    return () => audioRef.current?.close();
+  }, []);
+  useEffect(() => {
+    audioRef.current?.update(mixRef.current);
+  }, [mixKey]);
+  const speakerText = [
+    `${staticWord(mix.static)} static`,
+    mix.pattern ? PATTERN_WORD[mix.pattern] : 'no tone',
+    ...(mix.overload ? ['overloaded, distorted'] : []),
+  ].join(' · ');
+
   const changeGain = (next: number) => {
     setGain(clampGain(next));
     onStepSound();
@@ -201,6 +232,10 @@ export const RadioPanel: React.FC<RadioPanelProps> = ({
           />
           <p className="receiver-readout" role="status" aria-live="polite">
             <strong>Signal Readout:</strong> {evaluation.signalDescription}
+          </p>
+          {/* GUG-072: the visual equivalent of the speaker. */}
+          <p className="receiver-speaker" data-testid="radio-speaker">
+            <strong>Speaker:</strong> {speakerText}
           </p>
         </div>
 

@@ -1096,6 +1096,13 @@ input[type='checkbox'] {
   line-height: 1.5;
 }
 
+/* GUG-072: what the speaker is playing, in words. */
+.receiver-speaker {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted-on-dark);
+}
+
 .receiver-dial {
   display: flex;
   flex-direction: column;
