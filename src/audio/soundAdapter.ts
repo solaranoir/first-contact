@@ -14,25 +14,56 @@ export type SfxName =
   | 'badge'
   | 'upgrade';
 
-class SoundAdapter {
+/** GUG-074: the adapter's lifecycle, as tests and `__GUG_DIAGNOSTICS__` see it. */
+export interface AudioDiagnostics {
+  /** The AudioContext state, or 'none' before the first gesture and after dispose. */
+  context: AudioContextState | 'none';
+  unlocked: boolean;
+  /** Oscillators still sounding or scheduled. Each is disconnected when it ends. */
+  activeVoices: number;
+  /** Whether the ambient pad loop is scheduled (at most one, ever). */
+  ambientLoop: boolean;
+  /** Document listeners the adapter holds (only `visibilitychange`). */
+  listeners: number;
+  /** Sounds skipped because the same one had just played, or too many were sounding. */
+  skipped: number;
+}
+
+/** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
+export const SFX_REPEAT_GAP_MS = 45;
+/** No more than this many oscillators at once; extra effects are dropped rather than stacked. */
+export const MAX_VOICES = 32;
+const PAD_INTERVAL_MS = 4400;
+
+type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+
+export class SoundAdapter {
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private ambientInterval: number | null = null;
   private chordIndex = 0;
   private unlocked = false;
+  /** A modal has paused the game: the pad stops; interface clicks still sound (GUG-074). */
+  private paused = false;
+  private visibilityAttached = false;
+  private readonly voices = new Set<AudioScheduledSourceNode>();
+  private readonly lastPlayed = new Map<SfxName, number>();
+  private skipped = 0;
   private settings: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> = {
     muted: false,
     musicVolume: 0.45,
     sfxVolume: 0.7,
   };
 
+  /**
+   * Creates the context on the first user gesture (never autoplay) and resumes it on later ones,
+   * in case the browser suspended it. Safe to call on every gesture: it never adds a second loop.
+   */
   unlock(): void {
     if (typeof window === 'undefined') return;
     if (!this.ctx) {
-      const AudioCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const AudioCtor = window.AudioContext || (window as AudioWindow).webkitAudioContext;
       if (!AudioCtor) return;
       try {
         this.ctx = new AudioCtor();
@@ -46,7 +77,8 @@ class SoundAdapter {
         return;
       }
     }
-
+    this.attachVisibility();
+    if (this.documentHidden()) return;
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
@@ -59,6 +91,48 @@ class SoundAdapter {
     this.applyVolumes();
   }
 
+  /** Follows the game's pause: the ambient pad stops while a modal is open and returns after. */
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) this.stopAmbientLoop();
+    else this.startAmbientLoop();
+  }
+
+  getDiagnostics(): AudioDiagnostics {
+    return {
+      context: this.ctx?.state ?? 'none',
+      unlocked: this.unlocked,
+      activeVoices: this.voices.size,
+      ambientLoop: this.ambientInterval !== null,
+      listeners: this.visibilityAttached ? 1 : 0,
+      skipped: this.skipped,
+    };
+  }
+
+  private documentHidden(): boolean {
+    return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  }
+
+  private attachVisibility(): void {
+    if (this.visibilityAttached || typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    this.visibilityAttached = true;
+  }
+
+  /** A hidden tab is silent: the loop stops and the context suspends; both return on show. */
+  private readonly onVisibilityChange = (): void => {
+    if (!this.ctx) return;
+    if (this.documentHidden()) {
+      this.stopAmbientLoop();
+      if (this.ctx.state === 'running') void this.ctx.suspend().catch(() => {});
+      return;
+    }
+    if (!this.unlocked) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+    this.startAmbientLoop();
+  };
+
   private applyVolumes(): void {
     if (!this.ctx || !this.musicGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
@@ -68,8 +142,25 @@ class SoundAdapter {
     this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.04);
   }
 
+  /** Tracks a source and disconnects it and its chain when it ends, so nothing piles up. */
+  private track(source: AudioScheduledSourceNode, chain: AudioNode[]): void {
+    this.voices.add(source);
+    source.onended = () => {
+      this.voices.delete(source);
+      source.disconnect();
+      for (const node of chain) node.disconnect();
+    };
+  }
+
+  private stopAmbientLoop(): void {
+    if (this.ambientInterval === null || typeof window === 'undefined') return;
+    window.clearInterval(this.ambientInterval);
+    this.ambientInterval = null;
+  }
+
   private startAmbientLoop(): void {
     if (this.ambientInterval !== null || typeof window === 'undefined') return;
+    if (!this.unlocked || this.paused || this.documentHidden()) return;
     // Warm cosmic Americana desert fifths (D2/A2/E3 -> G2/D3/A3 -> A2/E3/B3 -> F#2/C#3/A3)
     const chords: number[][] = [
       [146.83, 220.0, 329.63],
@@ -103,19 +194,30 @@ class SoundAdapter {
         env.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
         osc.connect(env);
         env.connect(filter);
+        // The filter is shared by the chord's voices; the last one to end releases it.
+        this.track(osc, freq === freqs[freqs.length - 1] ? [env, filter] : [env]);
         osc.start(now);
         osc.stop(now + 4.5);
       }
     };
 
     triggerPad();
-    this.ambientInterval = window.setInterval(triggerPad, 4400);
+    this.ambientInterval = window.setInterval(triggerPad, PAD_INTERVAL_MS);
   }
 
   play(name: SfxName): void {
     if (!this.unlocked || !this.ctx || !this.sfxGain) return;
     if (this.settings.muted || this.settings.sfxVolume <= 0.01) return;
     if (this.ctx.state !== 'running') return;
+    // One event, one sound: a second call for the same sound straight away is dropped, and
+    // effects never stack past the voice cap (GUG-074).
+    const stamp = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const last = this.lastPlayed.get(name);
+    if ((last !== undefined && stamp - last < SFX_REPEAT_GAP_MS) || this.voices.size >= MAX_VOICES) {
+      this.skipped += 1;
+      return;
+    }
+    this.lastPlayed.set(name, stamp);
 
     const now = this.ctx.currentTime;
 
@@ -140,6 +242,7 @@ class SoundAdapter {
       env.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
       osc.connect(env);
       env.connect(this.sfxGain);
+      this.track(osc, [env]);
       osc.start(now + delay);
       osc.stop(now + delay + duration + 0.02);
     };
@@ -199,16 +302,34 @@ class SoundAdapter {
     }
   }
 
+  /** Stops everything and releases the context and listeners. A later gesture starts afresh. */
   dispose(): void {
-    if (this.ambientInterval !== null && typeof window !== 'undefined') {
-      window.clearInterval(this.ambientInterval);
-      this.ambientInterval = null;
+    this.stopAmbientLoop();
+    if (this.visibilityAttached && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
     }
+    this.visibilityAttached = false;
+    for (const voice of this.voices) {
+      voice.onended = null;
+      try {
+        voice.stop();
+      } catch {
+        // Already stopped.
+      }
+      voice.disconnect();
+    }
+    this.voices.clear();
+    this.musicGain?.disconnect();
+    this.sfxGain?.disconnect();
+    this.musicGain = null;
+    this.sfxGain = null;
     if (this.ctx) {
       void this.ctx.close().catch(() => {});
       this.ctx = null;
     }
+    this.lastPlayed.clear();
     this.unlocked = false;
+    this.paused = false;
   }
 }
 

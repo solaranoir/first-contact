@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { soundAdapter } from '../../audio/soundAdapter.ts';
 import { gameStore, type Location } from '../../domain/index.ts';
 import type { GameBridge } from '../../game/bridge.ts';
 import type { ActiveModal, OpenModal } from './activeModal.ts';
@@ -47,6 +48,8 @@ export function useModalController({
   const paused = layerOf(modal) === 'modal';
   useEffect(() => {
     bridgeRef.current?.setPaused(paused);
+    // GUG-074: the ambient pad pauses with the game; interface clicks still sound.
+    soundAdapter.setPaused(paused);
   }, [paused, bridgeRef]);
 
   // Walking away: runs only when the nearby object changes, so an interaction that reports
