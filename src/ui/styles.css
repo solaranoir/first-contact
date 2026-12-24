@@ -1680,3 +1680,27 @@ input[type='checkbox'] {
     max-height: 56dvh;
   }
 }
+
+/* GUG-050: character portraits; a crescent or sun hat badge is pinned over the painted star. */
+.portrait {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.portrait > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block;
+  pointer-events: none;
+}
+
+.portrait-badge > svg {
+  display: block;
+}
