@@ -1,4 +1,5 @@
 import type { CompanionStatus } from '../../game/companion/companionStatus.ts';
+import { surfaceFor } from '../../audio/foley.ts';
 import { soundAdapter, type AudioDiagnostics } from '../../audio/soundAdapter.ts';
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { MapInteractable } from '../../content/index.ts';
@@ -54,6 +55,8 @@ export function useGameSession(
       onInteract: (interactable) => callbacksRef.current.onInteract(interactable),
       onNearbyChange: setNearby,
       onCompanionStatus: setCompanionStatus,
+      // GUG-071: footsteps on the current territory's surface.
+      onFootstep: (walker) => soundAdapter.footstep(surfaceFor(gameStore.getSnapshot().location), walker),
       onNavigation: (update: NavigationUpdate) => {
         if (update.type === 'status') {
           setGuidedTravel(update.active && update.guided ? { targetName: update.targetName } : null);
