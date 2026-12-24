@@ -41,3 +41,26 @@ Exceptions: describe rule, rationale, affected assets, mitigation, approver and 
 - [x] Approved by the art director. Coordinator decision recorded here.
 
 Open, outside this approval: the 22-unit width against S-4's 40-wide canvas (REPOSITORY-REVIEW D-10).
+
+### A-2: Scout sprites (GUG-041)
+| Field | Value |
+|---|---|
+| Asset IDs | `art.scout-{front,right,back,left}` (4 sprites) |
+| Version | PR #116 (ranch V3), prepared by `scripts/prepare-ranch-v3.py` |
+| Issue | GUG-041 (#41) |
+| Reviewer | Art director (repository owner) |
+| Date | 2026-12-23 |
+| Status | **Approved** in engine |
+
+- [x] Provenance and usage rights recorded: `src/content/assets/ranchArt.ts`. Source: the approved R3 Scout turnaround.
+- [x] Identity (bible §8): orange-and-white Brittany spaniel, floppy ears, red bandana and harness with its pack. The GUG-050 portraits were checked against these sprites.
+- [x] Readable at gameplay scale on the ranch, Badlands and observatory floors.
+- [x] Source 72×56, runtime 36×28 (exactly 2×, S-5). Aspect ratio preserved.
+- [x] Ground registration: origin at 0.92 of the height (paws), on the actor layer with the 24×7 contact shadow beneath.
+- [x] Directions: four drawn views. Names stay front/right/back/left (not the S-10 south/east/north/west); renaming is left to GUG-043's frames.
+- [x] Geometry and companion behaviour unchanged: Scout's follow and footprint (GUG-011) don't depend on the sprite.
+- [x] Reduced motion: breathing, tail sway and trot bounce stop (`characterMotion.ts`).
+- [x] In-engine screenshots: `docs/screenshots/11-ranch-v3-closeup.png`, `13-badlands-exploration.png`.
+- [x] Approved by the art director on 2026-12-23. Coordinator decision recorded here.
+
+Open, outside this approval: the 36-unit width against S-4's 34-wide Scout canvas. Behaviour states (sniff, sit, sleep, excited) are GUG-043.
