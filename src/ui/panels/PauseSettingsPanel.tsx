@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { missionStep, type GameState } from '../../domain/index.ts';
-import type { GameSettings, KeyBindings } from '../../persistence/settingsRepository.ts';
+import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings } from '../../persistence/settingsRepository.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface PauseSettingsPanelProps {
@@ -169,6 +169,57 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
           )}
         </div>
       )}
+
+      <div className="instrument-box">
+        <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+          Text &amp; HUD Size
+        </h3>
+        <div className="customizer-grid">
+          <div className="field-group">
+            <label htmlFor="text-scale-select" className="field-label">
+              Text Size
+            </label>
+            <select
+              id="text-scale-select"
+              className="field-select"
+              value={settings.textScale}
+              onChange={(e) =>
+                onUpdateSettings({ ...settings, textScale: Number(e.target.value) as GameSettings['textScale'] })
+              }
+              data-testid="setting-text-scale"
+            >
+              {TEXT_SCALES.map((scale) => (
+                <option key={scale} value={scale}>
+                  {Math.round(scale * 100)}%{scale === 1 ? ' (Standard)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field-group">
+            <label htmlFor="hud-scale-select" className="field-label">
+              HUD Size
+            </label>
+            <select
+              id="hud-scale-select"
+              className="field-select"
+              value={settings.hudScale}
+              onChange={(e) =>
+                onUpdateSettings({ ...settings, hudScale: Number(e.target.value) as GameSettings['hudScale'] })
+              }
+              data-testid="setting-hud-scale"
+            >
+              {HUD_SCALES.map((scale) => (
+                <option key={scale} value={scale}>
+                  {Math.round(scale * 100)}%{scale === 1 ? ' (Standard)' : scale < 1 ? ' (Compact)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="field-hint" style={{ margin: '0.5rem 0 0' }}>
+          Text size multiplies your browser&rsquo;s own text setting. Both are saved on this device.
+        </p>
+      </div>
 
       <div className="instrument-box">
         <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
