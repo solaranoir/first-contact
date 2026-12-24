@@ -84,7 +84,7 @@
 
 - [x] **Status:** every letter and both new call tones are proposed; the candidates' approval status is unchanged.
 - [x] **Branch safety:** see above; tested in `src/tests/correspondence.test.tsx`.
-- [x] **Knowledge holder:** Mara hears of the relay and the decision through Kit, or her own yard's indicator board (Reconnect). Inez hears of the greenhouse through Kit. Kit sees the mast from the landing lights.
+- [x] **Knowledge holder:** Mara hears of the relay and the decision through Kit, or the Copper yard's indicator board (Reconnect). Inez hears of the greenhouse through Kit. Kit sees the mast from the landing lights.
 - [x] **Dates and geography:** only established intervals; no distances or travel times.
 - [x] **Dynamic names:** `{player}` and `{dog}`.
 - [x] **Accessibility:** letters are text, read in Journal → Letters. A call tone always comes with a text notice naming the writer. Nothing in the letters is needed to finish the mission.
