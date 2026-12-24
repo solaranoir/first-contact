@@ -30,6 +30,8 @@ export const GameSettingsSchema = z.object({
   muted: z.boolean().default(false),
   musicVolume: z.number().min(0).max(1).default(0.45),
   sfxVolume: z.number().min(0).max(1).default(0.7),
+  /** GUG-073: Scout's sounds (cues and paws), relative to the effects volume. */
+  companionVolume: z.number().min(0).max(1).catch(1).default(1),
   reducedMotion: z.boolean().default(false),
   touchControls: z.enum(['auto', 'always', 'off']).default('auto'),
   /**
