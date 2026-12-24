@@ -155,19 +155,22 @@ describe('GUG-074 audio lifecycle', () => {
     audio.dispose();
   });
 
-  it('pauses the pad with the game, keeps interface sounds, and never doubles the loop on resume', () => {
+  // GUG-075 changed this: pausing now ducks and muffles the music instead of stopping it.
+  it('ducks the music with the game, keeps interface sounds, and never doubles the loop on resume', () => {
     const { audio, ctx } = unlocked();
+    audio.setMusic('ranch');
+    const timers = vi.getTimerCount();
     audio.setPaused(true);
-    expect(audio.getDiagnostics().ambientLoop).toBe(false);
+    expect(audio.getDiagnostics().music.ducked).toBe(true);
+    expect(audio.getDiagnostics().ambientLoop).toBe(true);
     const count = ctx.oscillators.length;
-    vi.advanceTimersByTime(20000);
-    expect(ctx.oscillators.length).toBe(count);
     audio.play('uiClick');
     expect(ctx.oscillators.length).toBe(count + 1);
     audio.setPaused(false);
     audio.setPaused(false);
+    expect(audio.getDiagnostics().music.ducked).toBe(false);
     expect(audio.getDiagnostics().ambientLoop).toBe(true);
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(timers);
     audio.dispose();
   });
 

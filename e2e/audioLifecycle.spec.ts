@@ -23,11 +23,13 @@ test('audio unlocks on a gesture, pauses with the game and the tab, and never do
   await expect.poll(async () => (await audio(page)).unlocked).toBe(true);
   expect(await audio(page)).toMatchObject({ ambientLoop: true, listeners: 1 });
 
-  // A modal pauses the game and the ambient pad; closing it brings back exactly one loop.
+  // A modal pauses the game; the music ducks rather than stopping (GUG-075), still one loop.
   await page.getByTestId('hud-pause-btn').click();
-  await expect.poll(async () => (await audio(page)).ambientLoop).toBe(false);
+  await expect.poll(async () => (await audio(page)).music.ducked).toBe(true);
+  expect((await audio(page)).ambientLoop).toBe(true);
   await page.keyboard.press('Escape');
-  await expect.poll(async () => (await audio(page)).ambientLoop).toBe(true);
+  await expect.poll(async () => (await audio(page)).music.ducked).toBe(false);
+  expect((await audio(page)).ambientLoop).toBe(true);
 
   // A hidden tab is silent; showing it resumes.
   await setHidden(page, true);
