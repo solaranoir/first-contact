@@ -10,6 +10,10 @@ interface ModalFrameProps {
   footer?: React.ReactNode;
   closeLabel?: string;
   testId?: string;
+  /** GUG-063: the element that describes the dialog (read out when it opens). */
+  describedBy?: string;
+  /** GUG-063: what takes focus on open; otherwise the first focusable control. */
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -23,6 +27,8 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
   footer,
   closeLabel = 'Close',
   testId,
+  describedBy,
+  initialFocusRef,
 }) => {
   const contextual = useContext(PanelPresentationContext) === 'contextual';
   const titleId = useId();
@@ -35,7 +41,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
     const panel = panelRef.current;
     if (panel) {
       const focusables = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      const first = focusables[0];
+      const first = initialFocusRef?.current ?? focusables[0];
       if (first) {
         first.focus();
       } else {
@@ -77,6 +83,8 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
         previousFocusRef.current.focus();
       }
     };
+    // initialFocusRef is read once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose, contextual]);
 
   const dialog = (
@@ -86,6 +94,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
       role="dialog"
       aria-modal={contextual ? undefined : 'true'}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       tabIndex={-1}
       data-testid={testId}
       data-presentation={contextual ? 'contextual' : 'modal'}

@@ -12,6 +12,7 @@ import { PauseSettingsPanel } from '../ui/panels/PauseSettingsPanel.tsx';
 import { ModalLayer } from './modals/ModalLayer.tsx';
 import { routeInteraction } from './modals/interactionRouter.ts';
 import { useModalController } from './modals/useModalController.ts';
+import { useDialogueHistory } from './session/useDialogueHistory.ts';
 import { createSavePersistence, type NewGameOptions } from './persistence/savePersistence.ts';
 import { useSaveLifecycle } from './persistence/useSaveLifecycle.ts';
 import { dispatchWithFeedback } from './session/commands.ts';
@@ -67,6 +68,8 @@ export const App: React.FC = () => {
     onToggleCamera: toggleCameraView,
     nearbyId: session.nearby?.id ?? null,
   });
+
+  const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
 
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
   useDomainFeedback(persistence, showNotice, openEnding);
@@ -220,6 +223,7 @@ export const App: React.FC = () => {
             autosavePaused={saveConflict.conflict}
             onLoadLatestSave={handleLoadLatestSave}
             onKeepThisTab={handleKeepThisTab}
+            dialogueHistory={dialogueHistory}
           />
         </main>
       )}

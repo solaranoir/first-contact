@@ -111,7 +111,8 @@ describe('GUG-050 Portrait', () => {
       expect(pin.style.left).toBe(`${anchor.x * 100}%`);
       expect(pin.style.top).toBe(`${anchor.y * 100}%`);
       // Wider than the painted star, so none of it shows around the pin.
-      expect(parseFloat(pin.style.width)).toBeGreaterThan(anchor.size * PORTRAIT_DISPLAY_PX);
+      expect(pin.style.width).toMatch(/%$/);
+      expect(parseFloat(pin.style.width)).toBeGreaterThan(anchor.size * 100);
     }
   });
 

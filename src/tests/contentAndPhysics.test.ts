@@ -26,12 +26,12 @@ describe('Content registry cross-reference validation', () => {
 
   it('produces canonical authored dialogue across narrative states', () => {
     const base = createInitialState({ playerName: 'Juno', dogName: 'Scout' });
-    expect(getRanchRadioIntroDialogue(base).lines[0]).toContain('Forty-three years out of service.');
+    expect(getRanchRadioIntroDialogue(base).lines[0]!.text).toContain('Forty-three years out of service.');
     expect(getGreenhouseDialogue(base).lines.length).toBeGreaterThan(0);
-    expect(getGreenhouseDialogue({ ...base, upgradeInstalled: true }).lines[1]).toContain('Scout');
-    expect(getAntennaDialogue(base).lines[0]).toContain('Redshift Rust');
-    expect(getAntennaDialogue({ ...base, pennant: 'sage', upgradeInstalled: true, decision: 'reconnect' }).lines[1]).toContain('Three revived');
-    expect(getAntennaDialogue({ ...base, pennant: 'gold', upgradeInstalled: true, decision: 'isolate' }).lines[1]).toContain('passive mode');
+    expect(getGreenhouseDialogue({ ...base, upgradeInstalled: true }).lines[1]!.text).toContain('Scout');
+    expect(getAntennaDialogue(base).lines[0]!.text).toContain('Redshift Rust');
+    expect(getAntennaDialogue({ ...base, pennant: 'sage', upgradeInstalled: true, decision: 'reconnect' }).lines[1]!.text).toContain('Three revived');
+    expect(getAntennaDialogue({ ...base, pennant: 'gold', upgradeInstalled: true, decision: 'isolate' }).lines[1]!.text).toContain('passive mode');
     expect(getBuriedCableDialogue(base).id).toBe('buried-cable-early');
     expect(
       getBuriedCableDialogue({
@@ -40,8 +40,8 @@ describe('Content registry cross-reference validation', () => {
       }).id,
     ).toBe('buried-cable-investigate');
     expect(getBuriedCableDialogue({ ...base, cableFound: true }).id).toBe('buried-cable-found');
-    expect(getStarChartDialogue(base).lines[1]).toContain('forty-three years ago');
-    expect(getStarChartDialogue({ ...base, recordingDecoded: true }).lines[1]).toContain('It listened.');
+    expect(getStarChartDialogue(base).lines[1]!.text).toContain('forty-three years ago');
+    expect(getStarChartDialogue({ ...base, recordingDecoded: true }).lines[1]!.text).toContain('It listened.');
   });
 });
 

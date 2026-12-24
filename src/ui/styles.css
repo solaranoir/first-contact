@@ -1686,6 +1686,8 @@ input[type='checkbox'] {
   position: relative;
   display: inline-block;
   flex: none;
+  width: var(--portrait-size, 64px);
+  height: var(--portrait-size, 64px);
 }
 
 .portrait > img {
@@ -1703,4 +1705,128 @@ input[type='checkbox'] {
 
 .portrait-badge > svg {
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* GUG-063: contextual dialogue. Speech in a cream bubble beside a portrait, actions beside a
+   portrait without one, narration on its own; lines are short enough to read comfortably. */
+.dialogue-thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.dialogue-beat {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+}
+
+.dialogue-beat--narration {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dialogue-beat p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.dialogue-narration {
+  color: var(--text-on-dark);
+}
+
+.dialogue-who {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dialogue-bubble {
+  position: relative;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-solar);
+  background: var(--bg-panel-cream);
+  color: var(--text-on-light);
+}
+
+/* The tail points at the speaker's portrait. */
+.dialogue-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  background: var(--bg-panel-cream);
+  border-left: 1.5px solid var(--color-solar);
+  border-bottom: 1.5px solid var(--color-solar);
+  transform: rotate(45deg);
+}
+
+.dialogue-bubble .dialogue-who {
+  color: var(--text-muted-on-light);
+}
+
+.dialogue-action {
+  padding: 0.15rem 0 0.15rem 0.75rem;
+  border-left: 2px solid var(--color-orbit);
+  color: var(--text-on-dark);
+}
+
+.dialogue-action .dialogue-who {
+  color: var(--color-solar-bright);
+}
+
+.dialogue-history {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-midnight-soft);
+}
+
+.dialogue-history-entry {
+  margin-top: 0.9rem;
+}
+
+.dialogue-history-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-solar-bright);
+}
+
+.dialogue-history-title span {
+  font-weight: 400;
+  color: var(--text-muted-on-dark);
+}
+
+.dialogue-beat--compact {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.dialogue-beat--compact .portrait {
+  width: 40px;
+  height: 40px;
+}
+
+.dialogue-beat--compact p {
+  font-size: 0.92rem;
+}
+
+@media (max-width: 760px) {
+  .dialogue-beat:not(.dialogue-beat--narration):not(.dialogue-beat--compact) {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .dialogue-beat:not(.dialogue-beat--compact) > .portrait {
+    width: 48px;
+    height: 48px;
+  }
 }
