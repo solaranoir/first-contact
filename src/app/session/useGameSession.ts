@@ -1,4 +1,5 @@
 import type { CompanionStatus } from '../../game/companion/companionStatus.ts';
+import { soundAdapter, type AudioDiagnostics } from '../../audio/soundAdapter.ts';
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { MapInteractable } from '../../content/index.ts';
 import { gameStore, missionStep, type Location } from '../../domain/index.ts';
@@ -14,6 +15,7 @@ declare global {
       storeListeners: { stateListeners: number; eventListeners: number };
       location: Location;
       step: string;
+      audio: AudioDiagnostics;
     };
   }
 }
@@ -70,6 +72,7 @@ export function useGameSession(
         storeListeners: gameStore.getListenerCounts(),
         location: snap.location,
         step: missionStep(snap),
+        audio: soundAdapter.getDiagnostics(),
       };
     };
 

@@ -1833,6 +1833,19 @@ input[type='checkbox'] {
   }
 }
 
+/* GUG-051: interaction action chips: icon plus word, never the icon alone. */
+.interaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: 700;
+  color: var(--color-solar-bright);
+}
+
+.interaction-chip .interaction-icon {
+  flex: none;
+}
+
 /* GUG-065: HUD size. The HUD cards zoom by the player's HUD size, on top of the text size that
    every rem already carries. Percentage widths still resolve against the screen, so a full-width
    card on a phone stays full width. */

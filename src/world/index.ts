@@ -9,3 +9,4 @@ export * from './transitions.ts';
 export * from './validation.ts';
 export * from './restore.ts';
 export * from './navigation/index.ts';
+export * from './interactionActions.ts';
