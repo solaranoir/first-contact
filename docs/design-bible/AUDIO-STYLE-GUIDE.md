@@ -99,12 +99,18 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 | `error` | An action is refused | Short low buzz, gentle, never harsh |
 | `badge` | A mission patch is earned | Four-note fanfare built on the motif |
 | `upgrade` | The receiver upgrade is installed | Rising four-note figure ending on a sine |
+| `latch` | The supply locker opens | Steel latch click and a short metal swing |
+| `fabric` | The satchel opens | Soft canvas swish |
+| `toolbox` | The workshop bench opens | Tools shifting in a steel box |
+| `fuseSeat` | The fuse is fitted | Firm snap |
+| `cableUncoil` | The cable is fitted | Rubbery slide, then a brass terminal click |
+| `machinery` | The power switch is thrown without power | Heavy mechanical clunk |
 
 ### 5.2 Planned families
 
 | Ticket | Family | Guidance |
 |---|---|---|
-| #71 | Footsteps | One set per surface: dirt, porch wood, observatory grating, gravel. At least 4 variations each, with small random pitch (±3%) and level (±2 dB) changes. Scout's paws are lighter and quicker |
+| #71 | Footsteps (implemented in `src/audio/foley.ts`: dirt at the ranch, gravel in the Badlands, grating in the observatory; the porch isn't walkable) | One set per surface: dirt, porch wood, observatory grating, gravel. At least 4 variations each, with small random pitch (±3%) and level (±2 dB) changes. Scout's paws are lighter and quicker |
 | #71 | Equipment | Locker latch, toolbox, cable uncoil, fuse seat, switch, crate lid. Honest mechanical sounds, brass and steel |
 | #72 | Radio tuning | Band noise that thins as the dial nears a carrier; each GUG-019 carrier has its own timbre: a steady sonde tone, a warbling mast harmonic, the beacon's three-pulse. The lock adds the `signalLock` tones. Gain 1 buries the beacon in hiss; gain 5 clips into gentle distortion, matching the on-screen readout |
 | #73 | Scout | Sniffing, a soft "huff", tail thumps, a single friendly bark at a find. No growls, whines of pain or yelps. Barks are never louder than the UI and never repeat more than twice |

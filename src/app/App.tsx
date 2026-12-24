@@ -5,6 +5,7 @@ import { gameStore, type Location } from '../domain/index.ts';
 import type { SaveLoadResult } from '../persistence/saveRepository.ts';
 import { saveSlots, type SaveSlotId, type SlotSummary } from '../persistence/saveSlots.ts';
 import { soundAdapter } from '../audio/soundAdapter.ts';
+import { PANEL_FOLEY } from '../audio/foley.ts';
 import type { GameBridge, LandmarkTravelMode, VirtualInputVector } from '../game/bridge.ts';
 import { GameHud } from '../ui/GameHud.tsx';
 import { TitleScreen } from '../ui/panels/TitleScreen.tsx';
@@ -76,6 +77,13 @@ export const App: React.FC = () => {
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
   useDomainFeedback(persistence, showNotice, openEnding);
   useSaveLifecycle(persistence, bridgeRef, session.screen === 'playing');
+
+  // GUG-071: opening the locker, satchel or workshop makes its handling sound.
+  const modalType = modal?.type ?? null;
+  useEffect(() => {
+    const cue = modalType ? PANEL_FOLEY[modalType] : undefined;
+    if (cue) soundAdapter.play(cue);
+  }, [modalType]);
 
   // GUG-012: ask as soon as another tab's save is detected; the open panel pauses the world.
   useEffect(() => {
