@@ -20,6 +20,7 @@ import { useDomainFeedback } from './session/useDomainFeedback.ts';
 import { useGameSession } from './session/useGameSession.ts';
 import { useNotices } from './session/useNotices.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
+import { useDisplayScale } from './settings/useDisplayScale.ts';
 
 /**
  * Composition root. Each concern lives in its own controller (GUG-007):
@@ -47,6 +48,7 @@ export const App: React.FC = () => {
 
   const { notice, showNotice, dismissNotice, showNavigationNotice } = useNotices();
   const { settings, updateSettings, toggleCameraView } = useSettingsController(bridgeRef);
+  useDisplayScale(settings);
 
   const runCommand = useCallback(
     (command: Parameters<typeof dispatchWithFeedback>[0]) => {

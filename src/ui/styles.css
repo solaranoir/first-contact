@@ -1650,10 +1650,11 @@ input[type='checkbox'] {
 .context-dock {
   position: absolute;
   z-index: 22;
-  top: 4.25rem;
+  /* Just below the tool rack, wherever it ends (GUG-065: it wraps at larger sizes). */
+  top: calc(var(--hud-rack-bottom, 3.75rem) + 0.5rem);
   right: 0.7rem;
   bottom: 0.75rem;
-  width: min(420px, calc(100% - 1.4rem));
+  width: min(26.25rem, calc(100% - 1.4rem));
   display: flex;
   align-items: flex-start;
   pointer-events: none;
@@ -1677,7 +1678,8 @@ input[type='checkbox'] {
   }
 
   .context-panel {
-    max-height: 56dvh;
+    /* Never over the tool rack, however tall larger sizes make the HUD (GUG-065). */
+    max-height: min(56dvh, calc(100dvh - var(--hud-rack-bottom, 0px) - 1rem));
   }
 }
 
@@ -1842,4 +1844,28 @@ input[type='checkbox'] {
 
 .interaction-chip .interaction-icon {
   flex: none;
+}
+
+/* GUG-065: HUD size. The HUD cards zoom by the player's HUD size, on top of the text size that
+   every rem already carries. Percentage widths still resolve against the screen, so a full-width
+   card on a phone stays full width. */
+.hud-mission-card,
+.hud-tool-rack,
+.hud-bottom > * {
+  zoom: var(--hud-scale, 1);
+}
+
+/* At larger sizes the phone's one-row tool rack wraps instead of clipping its labels. */
+@media (max-width: 760px) {
+  html[data-ui-enlarged='true'] .hud-tool-rack {
+    flex-wrap: wrap;
+  }
+  html[data-ui-enlarged='true'] .hud-tool-btn {
+    min-width: max-content;
+  }
+}
+
+.field-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted-on-dark);
 }

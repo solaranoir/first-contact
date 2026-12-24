@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MISSION_STEP_MAP, mapFor, type MapInteractable } from '../content/index.ts';
 import { missionStep, type GameState } from '../domain/index.ts';
 import type { GameSettings } from '../persistence/settingsRepository.ts';
@@ -69,6 +69,25 @@ export const GameHud: React.FC<GameHudProps> = ({
     (settings.touchControls === 'auto' && isSmallViewport);
   const isOverview = settings.cameraView === 'overview';
 
+  // GUG-065: contextual panels dock just below the tool rack, which wraps to more rows at larger
+  // text and HUD sizes. Publish where it ends.
+  const rackRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const rack = rackRef.current;
+    if (!rack || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty('--hud-rack-bottom', `${Math.ceil(rack.getBoundingClientRect().bottom)}px`);
+    const observer = new ResizeObserver(publish);
+    observer.observe(rack);
+    window.addEventListener('resize', publish);
+    publish();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', publish);
+      root.style.removeProperty('--hud-rack-bottom');
+    };
+  }, []);
+
   const pressDir = (x: number, y: number) => () => onVirtualInput({ x, y });
   const releaseDir = () => onVirtualInput({ x: 0, y: 0 });
 
@@ -106,7 +125,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
         </section>
 
-        <nav className="hud-tool-rack analog-surface" aria-label="Game menus">
+        <nav ref={rackRef} className="hud-tool-rack analog-surface" aria-label="Game menus">
           {map.definition.camera.overview && onToggleCameraView && (
             <button
               type="button"
