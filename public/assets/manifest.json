@@ -55,7 +55,16 @@
       "origin": "original",
       "status": "final",
       "license": "Project MIT / Original",
-      "attribution": "Original Web Audio Cosmic Americana ambient pad and analog radio/engineering sound effects"
+      "attribution": "Original Web Audio analog radio/engineering sound effects"
+    },
+    {
+      "id": "synthesized-music",
+      "path": "src/audio/music.ts",
+      "type": "web-audio-synthesizer",
+      "origin": "original",
+      "status": "final",
+      "license": "Project MIT / Original",
+      "attribution": "GUG-075: arrangements of the original \"Standing Wave\" theme (AUDIO-STYLE-GUIDE \u00a72), written for the project and synthesized at run time; melody-search check (\u00a77.4) recorded in PR"
     },
     {
       "id": "synthesized-ambience",

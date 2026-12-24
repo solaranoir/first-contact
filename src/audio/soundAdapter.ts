@@ -3,6 +3,7 @@ import type { ReceiverMix } from '../domain/index.ts';
 import { ReceiverVoice } from './receiver.ts';
 import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
 import { AmbienceEngine, type AmbienceKey } from './ambience.ts';
+import { MusicEngine, type MusicKey } from './music.ts';
 
 export type SfxName =
   | 'uiClick'
@@ -26,7 +27,7 @@ export interface AudioDiagnostics {
   unlocked: boolean;
   /** Oscillators still sounding or scheduled. Each is disconnected when it ends. */
   activeVoices: number;
-  /** Whether the ambient pad loop is scheduled (at most one, ever). */
+  /** Whether the music scheduler is running (at most one, ever; GUG-075 replaced the pad). */
   ambientLoop: boolean;
   /** Document listeners the adapter holds (only `visibilitychange`). */
   listeners: number;
@@ -40,13 +41,14 @@ export interface AudioDiagnostics {
   footstepsPlayed: Record<Walker, number>;
   /** GUG-070: the territory soundscape playing (or wanted, before unlock), beds sounding, spot timers. */
   ambience: { key: AmbienceKey | null; beds: number; timers: number };
+  /** GUG-075: the arrangement playing (or wanted, before unlock), arrangements sounding, ducked for pause, silenced by the receiver. */
+  music: { key: MusicKey | null; tracks: number; ducked: boolean; silenced: boolean };
 }
 
 /** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
 export const SFX_REPEAT_GAP_MS = 45;
 /** No more than this many oscillators at once; extra effects are dropped rather than stacked. */
 export const MAX_VOICES = 32;
-const PAD_INTERVAL_MS = 4400;
 /**
  * Ambience sits under the music (style guide §6: beds 4 dB below music). Measured in Chromium at the
  * default music volume: beds −47 to −50 dBFS RMS against the pad's −44.
@@ -65,8 +67,10 @@ export class SoundAdapter {
   private ambienceGain: GainNode | null = null;
   private ambience: AmbienceEngine | null = null;
   private wantedAmbience: AmbienceKey | null = null;
-  private ambientInterval: number | null = null;
-  private chordIndex = 0;
+  /** GUG-075: the location-aware music (replaces GUG-074's single ambient pad). */
+  private music: MusicEngine | null = null;
+  private wantedMusic: MusicKey | null = null;
+  private musicSilenced = false;
   private unlocked = false;
   /** A modal has paused the game: the pad stops; interface clicks still sound (GUG-074). */
   private paused = false;
@@ -100,6 +104,13 @@ export class SoundAdapter {
         this.musicGain.connect(this.ctx.destination);
         this.sfxGain.connect(this.ctx.destination);
         this.ambienceGain.connect(this.ctx.destination);
+        this.music = new MusicEngine(this.ctx, this.musicGain, {
+          canSchedule: () => this.ctx?.state === 'running' && !this.settings.muted && this.settings.musicVolume > 0.01,
+          track: (source, chain) => this.track(source, chain),
+        });
+        this.music.set(this.wantedMusic);
+        this.music.setPaused(this.paused);
+        this.music.setSilenced(this.musicSilenced);
         this.ambience = new AmbienceEngine(this.ctx, this.ambienceGain, {
           audible: () => this.ambienceAudible(),
           track: (source, chain) => this.track(source, chain),
@@ -139,12 +150,14 @@ export class SoundAdapter {
     this.applyVolumes();
   }
 
-  /** Follows the game's pause: the ambient pad stops while a modal is open and returns after. */
+  /**
+   * Follows the game's pause. GUG-075: music crossfades to a quieter, muffled mix while a modal is
+   * open, and back after; it no longer stops (it did in GUG-074).
+   */
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
     this.paused = paused;
-    if (paused) this.stopAmbientLoop();
-    else this.startAmbientLoop();
+    this.music?.setPaused(paused);
   }
 
   /**
@@ -153,6 +166,7 @@ export class SoundAdapter {
    */
   openReceiver(mix: ReceiverMix): void {
     this.receiverMix = mix;
+    this.setMusicSilenced(true);
     if (!this.receiver && this.ctx && this.sfxGain && this.unlocked) {
       this.receiver = new ReceiverVoice(this.ctx, this.sfxGain, { track: (s, chain) => this.track(s, chain) });
     }
@@ -168,6 +182,7 @@ export class SoundAdapter {
     this.receiver?.stop();
     this.receiver = null;
     this.receiverMix = null;
+    this.setMusicSilenced(false);
   }
 
   getDiagnostics(): AudioDiagnostics {
@@ -175,7 +190,7 @@ export class SoundAdapter {
       context: this.ctx?.state ?? 'none',
       unlocked: this.unlocked,
       activeVoices: this.voices.size,
-      ambientLoop: this.ambientInterval !== null,
+      ambientLoop: this.music?.scheduling ?? false,
       listeners: this.visibilityAttached ? 1 : 0,
       skipped: this.skipped,
       receiver: { open: this.receiverMix !== null, sounding: this.receiver !== null, mix: this.receiverMix },
@@ -185,6 +200,12 @@ export class SoundAdapter {
         key: this.ambience?.key ?? this.wantedAmbience,
         beds: this.ambience?.beds ?? 0,
         timers: this.ambience?.timers ?? 0,
+      },
+      music: {
+        key: this.music?.key ?? this.wantedMusic,
+        tracks: this.music?.tracks ?? 0,
+        ducked: this.paused,
+        silenced: this.musicSilenced,
       },
     };
   }
@@ -232,57 +253,27 @@ export class SoundAdapter {
     };
   }
 
+  /** Stops scheduling music (hidden tab, dispose). Arrangements already queued fade on their own. */
   private stopAmbientLoop(): void {
-    if (this.ambientInterval === null || typeof window === 'undefined') return;
-    window.clearInterval(this.ambientInterval);
-    this.ambientInterval = null;
+    this.music?.stop();
   }
 
+  /** Schedules music when it can be heard: unlocked, the tab visible (GUG-075). */
   private startAmbientLoop(): void {
-    if (this.ambientInterval !== null || typeof window === 'undefined') return;
-    if (!this.unlocked || this.paused || this.documentHidden()) return;
-    // Warm cosmic Americana desert fifths (D2/A2/E3 -> G2/D3/A3 -> A2/E3/B3 -> F#2/C#3/A3)
-    const chords: number[][] = [
-      [146.83, 220.0, 329.63],
-      [196.0, 293.66, 440.0],
-      [164.81, 246.94, 329.63],
-      [146.83, 220.0, 293.66],
-    ];
+    if (!this.unlocked || this.documentHidden()) return;
+    this.music?.start();
+  }
 
-    const triggerPad = () => {
-      if (!this.ctx || !this.musicGain || !this.unlocked || this.settings.muted || this.settings.musicVolume <= 0.01) {
-        return;
-      }
-      if (this.ctx.state !== 'running') return;
+  /** GUG-075: which arrangement plays (title, a place, an ending); a change crossfades. */
+  setMusic(key: MusicKey | null): void {
+    this.wantedMusic = key;
+    this.music?.set(key);
+  }
 
-      const freqs = chords[this.chordIndex % chords.length] ?? chords[0]!;
-      this.chordIndex += 1;
-      const now = this.ctx.currentTime;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(620, now);
-      filter.connect(this.musicGain);
-
-      for (const freq of freqs) {
-        const osc = this.ctx.createOscillator();
-        const env = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(0.22, now + 1.2);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
-        osc.connect(env);
-        env.connect(filter);
-        // The filter is shared by the chord's voices; the last one to end releases it.
-        this.track(osc, freq === freqs[freqs.length - 1] ? [env, filter] : [env]);
-        osc.start(now);
-        osc.stop(now + 4.5);
-      }
-    };
-
-    triggerPad();
-    this.ambientInterval = window.setInterval(triggerPad, PAD_INTERVAL_MS);
+  /** GUG-075: the radio receiver silences music so tuning is never masked (style guide §4). */
+  setMusicSilenced(silenced: boolean): void {
+    this.musicSilenced = silenced;
+    this.music?.setSilenced(silenced);
   }
 
   play(name: SfxName): void {
@@ -405,6 +396,8 @@ export class SoundAdapter {
   /** Stops everything and releases the context and listeners. A later gesture starts afresh. */
   dispose(): void {
     this.stopAmbientLoop();
+    this.music?.dispose();
+    this.music = null;
     this.receiver?.stop();
     this.receiver = null;
     this.receiverMix = null;
