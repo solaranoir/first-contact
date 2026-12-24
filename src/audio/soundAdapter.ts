@@ -1,5 +1,7 @@
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import { SCOUT_CUES, type ScoutCue } from './scout.ts';
+import type { ReceiverMix } from '../domain/index.ts';
+import { ReceiverVoice } from './receiver.ts';
 import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
 import { AmbienceEngine, type AmbienceKey } from './ambience.ts';
 
@@ -32,6 +34,8 @@ export interface AudioDiagnostics {
   listeners: number;
   /** Sounds skipped because the same one had just played, or too many were sounding. */
   skipped: number;
+  /** GUG-072: the receiver speaker: open (panel showing), sounding (a voice exists), what it plays. */
+  receiver: { open: boolean; sounding: boolean; mix: ReceiverMix | null };
   /** GUG-071: footsteps the scene reported (feet landed), by walker, whether or not they sounded. */
   footsteps: Record<Walker, number>;
   /** GUG-071: footsteps that actually sounded (unlocked, running, unmuted, under the voice cap). */
@@ -61,6 +65,8 @@ export class SoundAdapter {
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private companionGain: GainNode | null = null;
+  private receiver: ReceiverVoice | null = null;
+  private receiverMix: ReceiverMix | null = null;
   /** GUG-070: the territory soundscape bus. Follows the music volume until #78 adds its own. */
   private ambienceGain: GainNode | null = null;
   private ambience: AmbienceEngine | null = null;
@@ -120,6 +126,7 @@ export class SoundAdapter {
     }
     this.unlocked = true;
     this.startAmbientLoop();
+    if (this.receiverMix && !this.receiver) this.openReceiver(this.receiverMix);
     this.ambience?.set(this.wantedAmbience);
   }
 
@@ -149,6 +156,29 @@ export class SoundAdapter {
     else this.startAmbientLoop();
   }
 
+  /**
+   * GUG-072: the receiver's speaker while the radio panel is open. `updateReceiver` follows the
+   * dial and gain; nothing sounds before unlock, and Mute and the effects volume apply.
+   */
+  openReceiver(mix: ReceiverMix): void {
+    this.receiverMix = mix;
+    if (!this.receiver && this.ctx && this.sfxGain && this.unlocked) {
+      this.receiver = new ReceiverVoice(this.ctx, this.sfxGain, { track: (s, chain) => this.track(s, chain) });
+    }
+    this.receiver?.update(mix);
+  }
+
+  updateReceiver(mix: ReceiverMix): void {
+    this.receiverMix = mix;
+    this.receiver?.update(mix);
+  }
+
+  closeReceiver(): void {
+    this.receiver?.stop();
+    this.receiver = null;
+    this.receiverMix = null;
+  }
+
   getDiagnostics(): AudioDiagnostics {
     return {
       context: this.ctx?.state ?? 'none',
@@ -157,6 +187,7 @@ export class SoundAdapter {
       ambientLoop: this.ambientInterval !== null,
       listeners: this.visibilityAttached ? 1 : 0,
       skipped: this.skipped,
+      receiver: { open: this.receiverMix !== null, sounding: this.receiver !== null, mix: this.receiverMix },
       footsteps: { ...this.footstepCount },
       footstepsPlayed: { ...this.footstepPlayed },
       ambience: {
@@ -386,6 +417,9 @@ export class SoundAdapter {
   /** Stops everything and releases the context and listeners. A later gesture starts afresh. */
   dispose(): void {
     this.stopAmbientLoop();
+    this.receiver?.stop();
+    this.receiver = null;
+    this.receiverMix = null;
     if (this.visibilityAttached && typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.onVisibilityChange);
     }

@@ -25,6 +25,13 @@ import type { ActiveModal, OpenModal } from './activeModal.ts';
 import { PanelPresentationContext } from '../../ui/panelPresentation.ts';
 import { presentationOf } from './presentation.ts';
 
+/** GUG-072: the receiver speaker, bound once so the panel's effects stay stable. */
+const RECEIVER_AUDIO = {
+  open: (mix: Parameters<typeof soundAdapter.openReceiver>[0]) => soundAdapter.openReceiver(mix),
+  update: (mix: Parameters<typeof soundAdapter.updateReceiver>[0]) => soundAdapter.updateReceiver(mix),
+  close: () => soundAdapter.closeReceiver(),
+};
+
 interface ModalLayerProps {
   modal: ActiveModal;
   state: GameState;
@@ -82,6 +89,7 @@ const PanelContent: React.FC<ModalLayerProps> = ({
           state={state}
           reducedMotion={settings.reducedMotion}
           onStepSound={() => soundAdapter.play('radioStep')}
+          receiverAudio={RECEIVER_AUDIO}
           onIdentify={(frequencyHz, gain) => dispatchForPanel({ type: 'IDENTIFY_SIGNAL', frequencyHz, gain })}
           onClose={closeModal}
         />
