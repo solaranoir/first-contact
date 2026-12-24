@@ -13,6 +13,19 @@ export const KeyBindingsSchema = z.object({
 
 export type KeyBindings = z.infer<typeof KeyBindingsSchema>;
 
+/** GUG-065: text size, as a share of the browser's own text size (100% = the player's default). */
+export const TEXT_SCALES = [1, 1.15, 1.3, 1.5] as const;
+/** GUG-065: size of the HUD cards and buttons, on top of the text size. */
+export const HUD_SCALES = [0.85, 1, 1.15, 1.3] as const;
+
+const oneOf = <T extends readonly number[]>(values: T) =>
+  z
+    .number()
+    .refine((v): v is T[number] => values.includes(v))
+    // An unknown stored value falls back to 100% instead of discarding every other setting.
+    .catch(1 as T[number])
+    .default(1 as T[number]);
+
 export const GameSettingsSchema = z.object({
   muted: z.boolean().default(false),
   musicVolume: z.number().min(0).max(1).default(0.45),
@@ -28,6 +41,10 @@ export const GameSettingsSchema = z.object({
   persistentLabels: z.boolean().default(false),
   /** V2 ranch camera framing: 'closeup' (1.5x zoom) or 'overview' (1.0x full-ranch view). */
   cameraView: z.enum(['closeup', 'overview']).default('closeup'),
+  /** GUG-065: interface text size (TEXT_SCALES). */
+  textScale: oneOf(TEXT_SCALES),
+  /** GUG-065: HUD size (HUD_SCALES). */
+  hudScale: oneOf(HUD_SCALES),
   keyBindings: KeyBindingsSchema.default({
     moveUp: 'KeyW',
     moveDown: 'KeyS',
