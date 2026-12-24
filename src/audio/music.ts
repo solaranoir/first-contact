@@ -72,7 +72,7 @@ export const ANSWER_OPEN: readonly MelodyNote[] = [
   [36, NOTE.C4, 12],
 ];
 
-const shift = (notes: readonly MelodyNote[], by: number, scale = 1, octave = 1): MelodyNote[] =>
+export const shift = (notes: readonly MelodyNote[], by: number, scale = 1, octave = 1): MelodyNote[] =>
   notes.map(([t, f, l]) => [by + t * scale, f * octave, l * scale] as const);
 
 export type Timbre = 'lead' | 'pluck' | 'breath' | 'glass';
@@ -88,14 +88,14 @@ export interface Arrangement {
   melodyLevel: number;
 }
 
-const HOME: readonly (readonly number[])[] = [
+export const HOME: readonly (readonly number[])[] = [
   [NOTE.D3, NOTE.A3, NOTE.E4],
   [NOTE.G3, NOTE.D4, NOTE.A4],
   [NOTE.E3, NOTE.B3, NOTE.E4],
   [NOTE.D3, NOTE.A3, NOTE.D4],
 ];
 /** B minor is held back for the observatory and the decision (§2). */
-const OBSERVATORY: readonly (readonly number[])[] = [
+export const OBSERVATORY: readonly (readonly number[])[] = [
   [NOTE.D3, NOTE.A3, NOTE.Fs4],
   [NOTE.B2, NOTE.Fs3, NOTE.D4],
   [NOTE.G3, NOTE.D4, NOTE.B4],
@@ -153,25 +153,33 @@ export interface MusicHost {
   canSchedule(): boolean;
 }
 
-interface Track {
-  key: MusicKey;
+interface Track<K extends string> {
+  key: K;
   gain: GainNode;
   /** The next eighth to schedule, counted from `startTime`. */
   nextEighth: number;
   startTime: number;
 }
 
-/** Plays one arrangement at a time on the music bus, crossfading between them. */
-export class MusicEngine {
-  private current: Track | null = null;
-  private readonly fading = new Map<Track, number>();
+/**
+ * Plays one arrangement at a time on a bus, crossfading between them. The music uses the theme's
+ * arrangements; the radio stations (GUG-076) pass their own table.
+ */
+export class MusicEngine<K extends string = MusicKey> {
+  private current: Track<K> | null = null;
+  private readonly fading = new Map<Track<K>, number>();
   private timer: number | null = null;
   private readonly filter: BiquadFilterNode;
   private readonly level: GainNode;
   private paused = false;
   private silenced = false;
 
-  constructor(private readonly ctx: BaseAudioContext, bus: AudioNode, private readonly host: MusicHost) {
+  constructor(
+    private readonly ctx: BaseAudioContext,
+    bus: AudioNode,
+    private readonly host: MusicHost,
+    private readonly table: Readonly<Record<K, Arrangement>> = ARRANGEMENTS as unknown as Record<K, Arrangement>,
+  ) {
     this.level = ctx.createGain();
     this.filter = ctx.createBiquadFilter();
     this.filter.type = 'lowpass';
@@ -180,7 +188,7 @@ export class MusicEngine {
     this.filter.connect(bus);
   }
 
-  get key(): MusicKey | null {
+  get key(): K | null {
     return this.current?.key ?? null;
   }
 
@@ -201,7 +209,7 @@ export class MusicEngine {
     return this.silenced;
   }
 
-  set(key: MusicKey | null): void {
+  set(key: K | null): void {
     if (this.current?.key === key) return;
     const now = this.ctx.currentTime;
     if (this.current) this.fadeOut(this.current, now);
@@ -266,7 +274,7 @@ export class MusicEngine {
     this.filter.disconnect();
   }
 
-  private fadeOut(track: Track, now: number): void {
+  private fadeOut(track: Track<K>, now: number): void {
     track.gain.gain.cancelScheduledValues(now);
     track.gain.gain.setValueAtTime(Math.max(0.0001, track.gain.gain.value), now);
     track.gain.gain.linearRampToValueAtTime(0.0001, now + CROSSFADE_S);
@@ -283,7 +291,7 @@ export class MusicEngine {
     const track = this.current;
     if (!track || !this.host.canSchedule()) return;
     const horizon = this.ctx.currentTime + LOOKAHEAD_S;
-    const arrangement = ARRANGEMENTS[track.key];
+    const arrangement = this.table[track.key];
     while (track.startTime + track.nextEighth * EIGHTH_S < horizon) {
       const eighth = track.nextEighth;
       const at = track.startTime + eighth * EIGHTH_S;
@@ -292,7 +300,7 @@ export class MusicEngine {
     }
   }
 
-  private scheduleEighth(track: Track, a: Arrangement, step: number, at: number): void {
+  private scheduleEighth(track: Track<K>, a: Arrangement, step: number, at: number): void {
     if (step % BAR_EIGHTHS === 0 && a.padLevel > 0) {
       const chord = a.chords[(step / BAR_EIGHTHS) % a.chords.length]!;
       const barS = BAR_EIGHTHS * EIGHTH_S;

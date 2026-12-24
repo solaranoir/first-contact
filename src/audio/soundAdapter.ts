@@ -5,6 +5,8 @@ import { ReceiverVoice } from './receiver.ts';
 import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
 import { AmbienceEngine, type AmbienceKey } from './ambience.ts';
 import { MusicEngine, type MusicKey } from './music.ts';
+import { StationReceiver } from './stations.ts';
+import type { OnAirStation } from '../content/stations.ts';
 
 export type SfxName =
   | 'uiClick'
@@ -45,6 +47,8 @@ export interface AudioDiagnostics {
   ambience: { key: AmbienceKey | null; beds: number; timers: number };
   /** GUG-075: the arrangement playing (or wanted, before unlock), arrangements sounding, ducked for pause, silenced by the receiver. */
   music: { key: MusicKey | null; tracks: number; ducked: boolean; silenced: boolean };
+  /** GUG-076: the station on air (or wanted, before unlock), programmes sounding, muted by the receiver panel. */
+  station: { id: OnAirStation | null; tracks: number; silenced: boolean };
 }
 
 /** GUG-078: the volumes audio reads: a master, one per bus, and Scout's. */
@@ -86,6 +90,8 @@ export class SoundAdapter {
   private music: MusicEngine | null = null;
   private wantedMusic: MusicKey | null = null;
   private musicSilenced = false;
+  private stations: StationReceiver | null = null;
+  private wantedStation: OnAirStation | null = null;
   private unlocked = false;
   /** A modal has paused the game: the pad stops; interface clicks still sound (GUG-074). */
   private paused = false;
@@ -156,6 +162,7 @@ export class SoundAdapter {
     this.startAmbientLoop();
     if (this.receiverMix && !this.receiver) this.openReceiver(this.receiverMix);
     this.ambience?.set(this.wantedAmbience);
+    if (this.wantedStation) this.setStation(this.wantedStation);
   }
 
   /**
@@ -194,6 +201,7 @@ export class SoundAdapter {
     if (this.paused === paused) return;
     this.paused = paused;
     this.music?.setPaused(paused);
+    this.stations?.setPaused(paused);
   }
 
   /**
@@ -241,6 +249,11 @@ export class SoundAdapter {
         key: this.music?.key ?? this.wantedMusic,
         tracks: this.music?.tracks ?? 0,
         ducked: this.paused,
+        silenced: this.musicSilenced,
+      },
+      station: {
+        id: this.stations?.station ?? this.wantedStation,
+        tracks: this.stations?.tracks ?? 0,
         silenced: this.musicSilenced,
       },
     };
@@ -295,12 +308,14 @@ export class SoundAdapter {
   /** Stops scheduling music (hidden tab, dispose). Arrangements already queued fade on their own. */
   private stopAmbientLoop(): void {
     this.music?.stop();
+    this.stations?.stop();
   }
 
   /** Schedules music when it can be heard: unlocked, the tab visible (GUG-075). */
   private startAmbientLoop(): void {
     if (!this.unlocked || this.documentHidden()) return;
     this.music?.start();
+    this.stations?.start();
   }
 
   /** GUG-075: which arrangement plays (title, a place, an ending); a change crossfades. */
@@ -313,6 +328,28 @@ export class SoundAdapter {
   setMusicSilenced(silenced: boolean): void {
     this.musicSilenced = silenced;
     this.music?.setSilenced(silenced);
+    this.stations?.setSilenced(silenced);
+  }
+
+  /** GUG-076: the station the ranch radio plays (null: off, or the player isn't at the ranch). */
+  setStation(station: OnAirStation | null): void {
+    this.wantedStation = station;
+    if (station) this.ensureStations();
+    this.stations?.set(station);
+  }
+
+  /** Builds the ranch radio the first time a station is wanted, so nothing runs while it's off. */
+  private ensureStations(): void {
+    const bus = this.radioGain ?? this.sfxGain;
+    if (this.stations || !this.ctx || !bus) return;
+    // GUG-078: stations follow the Radio & Dialogue volume, under Master.
+    this.stations = new StationReceiver(this.ctx, bus, {
+      canSchedule: () => this.ctx?.state === 'running' && !this.silent() && this.settings.radioVolume > 0.01,
+      track: (source, chain) => this.track(source, chain),
+    });
+    this.stations.setPaused(this.paused);
+    this.stations.setSilenced(this.musicSilenced);
+    if (this.unlocked && !this.documentHidden()) this.stations.start();
   }
 
   play(name: SfxName): void {
@@ -438,6 +475,8 @@ export class SoundAdapter {
   dispose(): void {
     this.stopAmbientLoop();
     this.music?.dispose();
+    this.stations?.dispose();
+    this.stations = null;
     this.music = null;
     this.receiver?.stop();
     this.receiver = null;
