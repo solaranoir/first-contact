@@ -29,6 +29,8 @@ export interface GameBridgeCallbacks {
   onNavigation?: (update: NavigationUpdate) => void;
   /** GUG-057: Scout's coarse status for the HUD; called only when it changes (and on scene start). */
   onCompanionStatus?: (status: CompanionStatus) => void;
+  /** GUG-071: a foot (or paw) landed; the app plays the footstep for the current surface. */
+  onFootstep?: (walker: 'player' | 'scout') => void;
 }
 
 export interface GameBridge {

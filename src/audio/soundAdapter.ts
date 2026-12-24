@@ -1,4 +1,5 @@
 import type { GameSettings } from '../persistence/settingsRepository.ts';
+import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
 import { AmbienceEngine, type AmbienceKey } from './ambience.ts';
 
 export type SfxName =
@@ -13,7 +14,8 @@ export type SfxName =
   | 'relaySuccess'
   | 'error'
   | 'badge'
-  | 'upgrade';
+  | 'upgrade'
+  | FoleyName;
 
 /** GUG-074: the adapter's lifecycle, as tests and `__GUG_DIAGNOSTICS__` see it. */
 export interface AudioDiagnostics {
@@ -28,6 +30,10 @@ export interface AudioDiagnostics {
   listeners: number;
   /** Sounds skipped because the same one had just played, or too many were sounding. */
   skipped: number;
+  /** GUG-071: footsteps the scene reported (feet landed), by walker, whether or not they sounded. */
+  footsteps: Record<Walker, number>;
+  /** GUG-071: footsteps that actually sounded (unlocked, running, unmuted, under the voice cap). */
+  footstepsPlayed: Record<Walker, number>;
   /** GUG-070: the territory soundscape playing (or wanted, before unlock), beds sounding, spot timers. */
   ambience: { key: AmbienceKey | null; beds: number; timers: number };
 }
@@ -61,6 +67,9 @@ export class SoundAdapter {
   private visibilityAttached = false;
   private readonly voices = new Set<AudioScheduledSourceNode>();
   private readonly lastPlayed = new Map<SfxName, number>();
+  private readonly lastStep: Record<Walker, number> = { player: -1, scout: -1 };
+  private readonly footstepCount: Record<Walker, number> = { player: 0, scout: 0 };
+  private readonly footstepPlayed: Record<Walker, number> = { player: 0, scout: 0 };
   private skipped = 0;
   private settings: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> = {
     muted: false,
@@ -139,6 +148,8 @@ export class SoundAdapter {
       ambientLoop: this.ambientInterval !== null,
       listeners: this.visibilityAttached ? 1 : 0,
       skipped: this.skipped,
+      footsteps: { ...this.footstepCount },
+      footstepsPlayed: { ...this.footstepPlayed },
       ambience: {
         key: this.ambience?.key ?? this.wantedAmbience,
         beds: this.ambience?.beds ?? 0,
@@ -258,6 +269,11 @@ export class SoundAdapter {
     this.lastPlayed.set(name, stamp);
 
     const now = this.ctx.currentTime;
+    // GUG-071: equipment and handling cues.
+    if (name in FOLEY) {
+      for (const source of FOLEY[name as FoleyName](this.ctx, this.sfxGain, now)) this.track(source, []);
+      return;
+    }
 
     const tone = (
       freq: number,
@@ -338,6 +354,21 @@ export class SoundAdapter {
         tone(880.0, 0.35, 'sine', 0.38, undefined, 0.5);
         break;
     }
+  }
+
+  /**
+   * GUG-071: one footstep. Varied every time, never the same variant twice running, and quiet;
+   * skipped when muted, silent, hidden or at the voice cap.
+   */
+  footstep(surface: Surface, walker: Walker): void {
+    this.footstepCount[walker] += 1;
+    if (!this.unlocked || !this.ctx || !this.sfxGain) return;
+    if (this.settings.muted || this.settings.sfxVolume <= 0.01) return;
+    if (this.ctx.state !== 'running' || this.voices.size >= MAX_VOICES) return;
+    const variant = nextVariant(this.lastStep[walker], FOOTSTEP_VARIANT_COUNT);
+    this.lastStep[walker] = variant;
+    this.footstepPlayed[walker] += 1;
+    for (const source of footstep(this.ctx, this.sfxGain, this.ctx.currentTime, surface, walker, variant)) this.track(source, []);
   }
 
   /** Stops everything and releases the context and listeners. A later gesture starts afresh. */

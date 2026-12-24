@@ -26,7 +26,11 @@ export function feedbackForEvent(evt: DomainEvent, state: GameState): EventFeedb
     case 'CABLE_DISCOVERED':
       return { sound: 'dogCue', notice: `${state.dogName} uncovered the observatory conduit route!` };
     case 'POWER_PART_INSTALLED':
-      return { sound: 'collect' };
+      // GUG-071: the fuse snaps home; the cable uncoils and clicks into its terminal.
+      return { sound: evt.part === 'fuse' ? 'fuseSeat' : 'cableUncoil' };
+    case 'POWER_SWITCH_CHANGED':
+      // Restoring power has its own cue (POWER_RESTORED); otherwise the switch just clunks.
+      return evt.powered ? {} : { sound: 'machinery' };
     case 'POWER_RESTORED':
       return { sound: 'powerSwitch', notice: 'Observatory bus energized! Diagnose the east Relay Rack next.' };
     case 'RELAY_SOLVED':

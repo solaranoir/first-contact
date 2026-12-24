@@ -27,6 +27,7 @@ import { CameraDirector } from './camera/cameraDirector.ts';
 import { CompanionStatusTracker } from './companion/companionStatus.ts';
 import { cameraModeFor } from './camera/cameraModes.ts';
 import { ScoutCompanion } from './companion/scoutCompanion.ts';
+import { STRIDE, StrideCounter } from '../audio/foley.ts';
 import { WorldGeometryOverlay, parseOverlayCategories } from './debug/worldGeometryOverlay.ts';
 import { KeyboardInput, NO_MOVEMENT, hasMovementInput } from './input/keyboardInput.ts';
 import { InteractionController } from './interaction/interactionController.ts';
@@ -83,6 +84,8 @@ export class FrontierScene extends Phaser.Scene {
   private playerView!: PlayerView;
   private companion!: ScoutCompanion;
   private companionStatus = new CompanionStatusTracker();
+  private readonly playerStride = new StrideCounter(STRIDE.player);
+  private readonly scoutStride = new StrideCounter(STRIDE.scout);
   /** Scout's own navigation service (GUG-011); its grid cache outlives restarts like the player's. */
   private readonly scoutNavigation = createNavigationService();
   private scoutView!: ScoutView;
@@ -441,6 +444,7 @@ export class FrontierScene extends Phaser.Scene {
 
     // Companion.
     // GUG-011: breadcrumbs, routes, and a faded relocation when he is stuck or separated.
+    const prevScout = { ...this.companion.state.position };
     const follow = this.companion.step(this.movement.position, this.geometry, dt);
     if (follow.recovered) this.scoutView.relocate(reducedMotion);
     const fp = follow.state.position;
@@ -452,6 +456,13 @@ export class FrontierScene extends Phaser.Scene {
       dt,
     );
     if (changed) this.runtime.callbacks.onCompanionStatus?.(changed);
+    // GUG-071: footsteps by distance walked; jumps (direct travel, relocation) don't count.
+    if (moved && this.playerStride.add(Math.hypot(this.movement.position.x - prevPlayer.x, this.movement.position.y - prevPlayer.y))) {
+      this.runtime.callbacks.onFootstep?.('player');
+    }
+    if (follow.moved && !follow.recovered && this.scoutStride.add(Math.hypot(fp.x - prevScout.x, fp.y - prevScout.y))) {
+      this.runtime.callbacks.onFootstep?.('scout');
+    }
     this.scoutView.face(follow.state.facing);
     this.scoutView.render(follow.state.position, follow.moved, this.movement.position, dt, reducedMotion);
 
