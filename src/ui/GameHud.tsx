@@ -5,8 +5,11 @@ import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
 import type { CompanionStatus } from '../game/companion/companionStatus.ts';
 import { companionStatusLabel } from './companionLabel.ts';
+import { GAMEPAD_LABELS, type GamepadAction, type InputModeState } from '../app/input/gamepad.ts';
 
 interface GameHudProps {
+  /** GUG-066: keyboard or controller, for prompts. */
+  inputMode?: InputModeState;
   state: GameState;
   settings: GameSettings;
   nearby: MapInteractable | null;
@@ -44,6 +47,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   guidedTravel = null,
   onCancelTravel,
   companionStatus = 'beside',
+  inputMode,
 }) => {
   const step = missionStep(state);
   const [isSmallViewport, setIsSmallViewport] = useState<boolean>(() =>
@@ -61,7 +65,10 @@ export const GameHud: React.FC<GameHudProps> = ({
 
   const map = mapFor(state.location);
   const guide = MISSION_STEP_MAP[step];
-  const interactKeyLabel = settings.keyBindings.interact.replace('Key', '');
+  // GUG-066: prompts name controller buttons while a controller is in use.
+  const padLabels = inputMode?.mode === 'gamepad' ? GAMEPAD_LABELS[inputMode.style] : null;
+  const interactKeyLabel = padLabels ? padLabels.confirm : settings.keyBindings.interact.replace('Key', '');
+  const hint = (action: GamepadAction, key: string) => <span className="hud-key-hint"> [{padLabels ? padLabels[action] : key}]</span>;
   const showDpad =
     settings.touchControls === 'always' ||
     (settings.touchControls === 'auto' && isSmallViewport);
@@ -134,7 +141,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               data-testid="hud-camera-view-btn"
             >
               {isOverview ? 'Close-up' : 'Overview'}
-              <span className="hud-key-hint"> [V]</span>
+              {hint('camera', 'V')}
             </button>
           )}
           <button
@@ -143,7 +150,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenDirectory}
             data-testid="hud-landmarks-btn"
           >
-            Landmarks<span className="hud-key-hint"> [L]</span>
+            Landmarks{hint('landmarks', 'L')}
           </button>
           <button
             type="button"
@@ -151,7 +158,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenJournal}
             data-testid="hud-journal-btn"
           >
-            Journal<span className="hud-key-hint"> [J]</span>
+            Journal{hint('journal', 'J')}
           </button>
           <button
             type="button"
@@ -159,7 +166,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenMap}
             data-testid="hud-map-btn"
           >
-            Map<span className="hud-key-hint"> [M]</span>
+            Map{hint('map', 'M')}
           </button>
           <button
             type="button"
@@ -167,7 +174,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenInventory}
             data-testid="hud-inventory-btn"
           >
-            Satchel<span className="hud-key-hint"> [I]</span>
+            Satchel{hint('satchel', 'I')}
           </button>
           <button
             type="button"
@@ -175,7 +182,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             onClick={onOpenPause}
             data-testid="hud-pause-btn"
           >
-            Pause<span className="hud-key-hint"> [Esc]</span>
+            Pause{hint('pause', 'Esc')}
           </button>
         </nav>
       </header>
@@ -270,8 +277,10 @@ export const GameHud: React.FC<GameHudProps> = ({
             </button>
             {controlsExpanded && (
               <div className="hud-controls-hint">
-                WASD / Arrows Move · Click Walk · {interactKeyLabel} Interact
-                {map.definition.camera.overview ? ' · V View' : ''}
+                {padLabels
+                  ? `Left Stick / D-pad Move · ${padLabels.confirm} Interact · ${padLabels.back} Back · ${padLabels.pause} Pause`
+                  : `WASD / Arrows Move · Click Walk · ${interactKeyLabel} Interact`}
+                {map.definition.camera.overview ? ` · ${padLabels ? padLabels.camera : 'V'} View` : ''}
               </div>
             )}
           </div>

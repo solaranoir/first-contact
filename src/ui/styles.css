@@ -1856,3 +1856,22 @@ input[type='checkbox'] {
   font-size: 0.82rem;
   color: var(--text-muted-on-dark);
 }
+
+/* GUG-066: controller defaults in Pause. */
+.controller-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.controller-table th,
+.controller-table td {
+  text-align: left;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-bottom: 1px solid rgba(214, 160, 80, 0.18);
+}
+
+.controller-table thead th {
+  color: var(--text-muted-on-dark);
+  font-weight: 600;
+}
