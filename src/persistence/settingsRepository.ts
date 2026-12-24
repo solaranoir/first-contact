@@ -27,12 +27,36 @@ const oneOf = <T extends readonly number[]>(values: T) =>
     .catch(1 as T[number])
     .default(1 as T[number]);
 
-export const GameSettingsSchema = z.object({
+const volume = (fallback: number) => z.number().min(0).max(1).catch(fallback).default(fallback);
+
+/**
+ * GUG-078: settings saved before the Ambience and Radio & Dialogue volumes existed take them from
+ * the volume that used to drive them (music for ambience, effects for the receiver), so nobody's
+ * mix changes on upgrade (AUDIO-STYLE-GUIDE §6).
+ */
+function inheritVolumes(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const s = raw as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : undefined);
+  return {
+    ...s,
+    ambienceVolume: s.ambienceVolume ?? num(s.musicVolume),
+    radioVolume: s.radioVolume ?? num(s.sfxVolume),
+  };
+}
+
+export const GameSettingsObject = z.object({
   muted: z.boolean().default(false),
+  /** GUG-078: scales every bus; Mute still silences everything. */
+  masterVolume: volume(1),
   musicVolume: z.number().min(0).max(1).default(0.45),
+  /** GUG-078: the territory soundscapes (GUG-070), which used to follow the music volume. */
+  ambienceVolume: volume(0.45),
   sfxVolume: z.number().min(0).max(1).default(0.7),
   /** GUG-076: the ranch radio's station, a preference rather than part of the save game. */
   radioStation: z.enum(STATION_IDS).catch('off').default('off'),
+  /** GUG-078: the receiver speaker (GUG-072) and, later, stations and recorded dialogue. */
+  radioVolume: volume(0.7),
   /** GUG-073: Scout's sounds (cues and paws), relative to the effects volume. */
   companionVolume: z.number().min(0).max(1).catch(1).default(1),
   reducedMotion: z.boolean().default(false),
@@ -58,6 +82,8 @@ export const GameSettingsSchema = z.object({
     interact: 'KeyE',
   }),
 });
+
+export const GameSettingsSchema = z.preprocess(inheritVolumes, GameSettingsObject);
 
 export type GameSettings = z.infer<typeof GameSettingsSchema>;
 

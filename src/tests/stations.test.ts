@@ -128,6 +128,16 @@ describe('GUG-076 the ranch radio', () => {
     later.dispose();
   });
 
+  it('plays on the Radio & Dialogue bus (GUG-078)', () => {
+    const audio = adapter();
+    audio.unlock();
+    audio.setStation('sonde');
+    const radioGain = (audio as unknown as { radioGain: Node }).radioGain;
+    const stations = audio as unknown as { stations: { nodes: Node[] } };
+    expect(stations.stations.nodes.some((n) => n.targets.includes(radioGain))).toBe(true);
+    audio.dispose();
+  });
+
   it('band-limits to about 200 Hz–6 kHz', () => {
     const audio = adapter();
     audio.unlock();
