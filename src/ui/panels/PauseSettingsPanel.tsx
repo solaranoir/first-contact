@@ -249,6 +249,25 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
           </label>
 
           <div className="customizer-grid">
+            {/* GUG-078: scales every volume below. */}
+            <div className="field-group">
+              <label htmlFor="master-vol-slider" className="field-label">
+                Master Volume ({Math.round(settings.masterVolume * 100)}%)
+              </label>
+              <input
+                id="master-vol-slider"
+                data-testid="setting-master-vol"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.masterVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, masterVolume: Number(e.target.value) })
+                }
+              />
+            </div>
+
             <div className="field-group">
               <label htmlFor="music-vol-slider" className="field-label">
                 Ambient Music Volume ({Math.round(settings.musicVolume * 100)}%)
@@ -266,6 +285,25 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
               />
             </div>
 
+            {/* GUG-078: wind, hum and territory sounds (GUG-070). */}
+            <div className="field-group">
+              <label htmlFor="ambience-vol-slider" className="field-label">
+                Soundscape Volume ({Math.round(settings.ambienceVolume * 100)}%)
+              </label>
+              <input
+                id="ambience-vol-slider"
+                data-testid="setting-ambience-vol"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.ambienceVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, ambienceVolume: Number(e.target.value) })
+                }
+              />
+            </div>
+
             <div className="field-group">
               <label htmlFor="sfx-vol-slider" className="field-label">
                 Analog Effects Volume ({Math.round(settings.sfxVolume * 100)}%)
@@ -279,6 +317,25 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
                 value={settings.sfxVolume}
                 onChange={(e) =>
                   onUpdateSettings({ ...settings, sfxVolume: Number(e.target.value) })
+                }
+              />
+            </div>
+
+            {/* GUG-078: the receiver speaker; later, stations and recorded dialogue. */}
+            <div className="field-group">
+              <label htmlFor="radio-vol-slider" className="field-label">
+                Radio &amp; Dialogue Volume ({Math.round(settings.radioVolume * 100)}%)
+              </label>
+              <input
+                id="radio-vol-slider"
+                data-testid="setting-radio-vol"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.radioVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, radioVolume: Number(e.target.value) })
                 }
               />
             </div>

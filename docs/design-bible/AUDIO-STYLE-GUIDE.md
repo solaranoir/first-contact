@@ -63,7 +63,7 @@ The powered/unpowered change crossfades over 2 s when the power circuit closes. 
 **Implemented (GUG-070)** in `src/audio/ambience.ts`, synthesized at run time (§7.1, procedural):
 - **Beds:** filtered pink or brown noise, 10 s buffers, looped from random start points with seamless joins. Slow filter wobbles make the gusts. The powered observatory adds a 60/120 Hz hum.
 - **Spot sounds:** each has its own randomized timer.
-- **Independence and level:** every territory is an independent loop with its own gain and timers, and a change crossfades over 2 s. The ambience bus follows the music volume until #78 gives it its own control. It sits about 4 dB under the music pad: beds measure −47 to −50 dBFS RMS against the pad's −44 at the default volume.
+- **Independence and level:** every territory is an independent loop with its own gain and timers, and a change crossfades over 2 s. The ambience bus has its own *Soundscape Volume* (#78). It sits about 4 dB under the music pad: beds measure −47 to −50 dBFS RMS against the pad's −44 at the default volume.
 - **Muted or hidden:** nothing is scheduled while muted, at zero volume or while the tab is hidden.
 - **Deferred:** the greenhouse fan, the radio-porch hiss, the cable hum and the dish motor need positional audio, which comes later. The Wayfarer interior has no map yet.
 
@@ -130,6 +130,8 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 ## 6. Mix, levels and accessibility
 
 **Buses.** Master, then Music, Ambience, Effects and Radio/Dialogue. Each has its own volume (#78); Mute silences all of them. Saved settings that predate a bus default it to 100% of the old music or SFX value, so nobody's mix changes on upgrade.
+
+**Implemented (GUG-078):** *Master*, *Music*, *Soundscape* (ambience), *Effects* and *Radio & Dialogue* volumes in Pause, each saved on its own (`masterVolume`, `musicVolume`, `ambienceVolume`, `sfxVolume`, `radioVolume`). Every bus feeds a master gain. Radio & Dialogue carries the receiver speaker now, and stations and recorded dialogue when they arrive; the radio's step and lock tones stay effects. Settings saved before #78 take Soundscape from Music and Radio & Dialogue from Effects. A master at 0% is treated like Mute.
 
 **Levels** (measured on the delivered file, before bus gain):
 
