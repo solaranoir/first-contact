@@ -99,23 +99,32 @@ describe('GUG-007 interaction routing', () => {
 
 describe('GUG-007 keyboard shortcuts', () => {
   it('opens Pause on Escape only when nothing is open', () => {
-    expect(shortcutFor('Escape', false, 'ranch')).toEqual({ kind: 'open', modal: { type: 'pause' } });
-    expect(shortcutFor('Escape', true, 'ranch')).toBeNull();
+    expect(shortcutFor('Escape', null, 'ranch')).toEqual({ kind: 'open', modal: { type: 'pause' } });
+    expect(shortcutFor('Escape', { type: 'radio' }, 'ranch')).toBeNull();
+    // GUG-064: a contextual panel closes itself on Escape; Pause comes on the next press.
+    expect(shortcutFor('Escape', { type: 'journal' }, 'ranch')).toBeNull();
   });
 
-  it('maps J, M, I and L in either case, and ignores them while a panel is open', () => {
-    expect(shortcutFor('j', false, 'ranch')).toEqual({ kind: 'open', modal: { type: 'journal' } });
-    expect(shortcutFor('M', false, 'ranch')).toEqual({ kind: 'open', modal: { type: 'navigation' } });
-    expect(shortcutFor('i', false, 'ranch')).toEqual({ kind: 'open', modal: { type: 'inventory' } });
-    expect(shortcutFor('l', false, 'ranch')).toEqual({ kind: 'open', modal: { type: 'directory' } });
-    expect(shortcutFor('j', true, 'ranch')).toBeNull();
-    expect(shortcutFor('x', false, 'ranch')).toBeNull();
+  it('maps J, M, I and L in either case, and ignores them while a modal is open', () => {
+    expect(shortcutFor('j', null, 'ranch')).toEqual({ kind: 'open', modal: { type: 'journal' } });
+    expect(shortcutFor('M', null, 'ranch')).toEqual({ kind: 'open', modal: { type: 'navigation' } });
+    expect(shortcutFor('i', null, 'ranch')).toEqual({ kind: 'open', modal: { type: 'inventory' } });
+    expect(shortcutFor('l', null, 'ranch')).toEqual({ kind: 'open', modal: { type: 'directory' } });
+    expect(shortcutFor('j', { type: 'radio' }, 'ranch')).toBeNull();
+    expect(shortcutFor('x', null, 'ranch')).toBeNull();
+  });
+
+  it('GUG-064: beside a contextual panel, its key closes it and another panel key swaps it', () => {
+    expect(shortcutFor('j', { type: 'journal' }, 'ranch')).toEqual({ kind: 'close' });
+    expect(shortcutFor('I', { type: 'journal' }, 'ranch')).toEqual({ kind: 'open', modal: { type: 'inventory' } });
+    expect(shortcutFor('m', { type: 'locker' }, 'ranch')).toEqual({ kind: 'open', modal: { type: 'navigation' } });
+    expect(shortcutFor('v', { type: 'inventory' }, 'ranch')).toEqual({ kind: 'toggle-camera' });
   });
 
   it('toggles the camera with V outdoors only', () => {
-    expect(shortcutFor('v', false, 'ranch')).toEqual({ kind: 'toggle-camera' });
-    expect(shortcutFor('v', false, 'canyon')).toEqual({ kind: 'toggle-camera' });
-    expect(shortcutFor('v', false, 'observatory')).toBeNull();
+    expect(shortcutFor('v', null, 'ranch')).toEqual({ kind: 'toggle-camera' });
+    expect(shortcutFor('v', null, 'canyon')).toEqual({ kind: 'toggle-camera' });
+    expect(shortcutFor('v', null, 'observatory')).toBeNull();
   });
 
   it('never fires from form fields', () => {
@@ -245,15 +254,73 @@ describe('GUG-007 modal controller', () => {
     return { ref, setPaused };
   }
 
-  it('pauses the world while a panel is open', () => {
+  it('pauses the world while a modal panel is open', () => {
+    const { ref, setPaused } = bridgeStub();
+    const { result } = renderHook(() =>
+      useModalController({ playing: true, bridgeRef: ref, onToggleCamera: vi.fn(), getLocation: () => 'ranch' }),
+    );
+    act(() => result.current.openModal({ type: 'radio' }));
+    expect(setPaused).toHaveBeenLastCalledWith(true);
+    act(() => result.current.closeModal());
+    expect(setPaused).toHaveBeenLastCalledWith(false);
+  });
+
+  it('GUG-064: leaves the world running beside a contextual panel', () => {
     const { ref, setPaused } = bridgeStub();
     const { result } = renderHook(() =>
       useModalController({ playing: true, bridgeRef: ref, onToggleCamera: vi.fn(), getLocation: () => 'ranch' }),
     );
     act(() => result.current.openModal({ type: 'journal' }));
+    expect(setPaused).not.toHaveBeenCalledWith(true);
+    // Swapping to a modal pauses; back to a contextual panel resumes.
+    act(() => result.current.openModal({ type: 'pause' }));
     expect(setPaused).toHaveBeenLastCalledWith(true);
-    act(() => result.current.closeModal());
+    act(() => result.current.openModal({ type: 'inventory' }));
     expect(setPaused).toHaveBeenLastCalledWith(false);
+  });
+
+  it('GUG-064: closes a contextual panel opened at an object when the player walks away', () => {
+    const { ref } = bridgeStub();
+    const { result, rerender } = renderHook(
+      ({ nearbyId }: { nearbyId: string | null }) =>
+        useModalController({ playing: true, bridgeRef: ref, onToggleCamera: vi.fn(), getLocation: () => 'ranch', nearbyId }),
+      { initialProps: { nearbyId: null as string | null } },
+    );
+    // Opened before the scene reports the object nearby (click-to-move arrival): stays open.
+    act(() => result.current.openModal({ type: 'locker' }, 'ranch-locker'));
+    rerender({ nearbyId: 'ranch-locker' });
+    expect(result.current.modal).toEqual({ type: 'locker' });
+    rerender({ nearbyId: null });
+    expect(result.current.modal).toBeNull();
+  });
+
+  it('GUG-064: walking keeps unanchored panels and modals open', () => {
+    const { ref } = bridgeStub();
+    const { result, rerender } = renderHook(
+      ({ nearbyId }: { nearbyId: string | null }) =>
+        useModalController({ playing: true, bridgeRef: ref, onToggleCamera: vi.fn(), getLocation: () => 'ranch', nearbyId }),
+      { initialProps: { nearbyId: 'ranch-locker' as string | null } },
+    );
+    act(() => result.current.openModal({ type: 'journal' }));
+    rerender({ nearbyId: null });
+    expect(result.current.modal).toEqual({ type: 'journal' });
+    // A modal opened at an object (paused world) is never closed by a nearby change.
+    act(() => result.current.openModal({ type: 'radio' }, 'ranch-radio'));
+    rerender({ nearbyId: 'ranch-greenhouse' });
+    expect(result.current.modal).toEqual({ type: 'radio' });
+  });
+
+  it('GUG-064: a contextual panel key toggles it from the window', () => {
+    const { ref } = bridgeStub();
+    const { result } = renderHook(() =>
+      useModalController({ playing: true, bridgeRef: ref, onToggleCamera: vi.fn(), getLocation: () => 'ranch' }),
+    );
+    act(() => void fireEvent.keyDown(window, { key: 'i' }));
+    expect(result.current.modal).toEqual({ type: 'inventory' });
+    act(() => void fireEvent.keyDown(window, { key: 'j' }));
+    expect(result.current.modal).toEqual({ type: 'journal' });
+    act(() => void fireEvent.keyDown(window, { key: 'J' }));
+    expect(result.current.modal).toBeNull();
   });
 
   it('keeps open and close stable across renders', () => {

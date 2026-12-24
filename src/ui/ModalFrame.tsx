@@ -1,4 +1,6 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useContext, useEffect, useId, useRef } from 'react';
+import { CONTEXT_PANEL_ATTR } from '../game/bridge.ts';
+import { PanelPresentationContext } from './panelPresentation.ts';
 
 interface ModalFrameProps {
   title: string;
@@ -22,6 +24,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
   closeLabel = 'Close',
   testId,
 }) => {
+  const contextual = useContext(PanelPresentationContext) === 'contextual';
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -47,10 +50,9 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
         return;
       }
 
-      if (event.key === 'Tab' && panelRef.current) {
-        const focusables = Array.from(
-          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        );
+      // A contextual panel sits beside the running world: Tab may leave it (GUG-064).
+      if (event.key === 'Tab' && !contextual && panelRef.current) {
+        const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
         if (focusables.length === 0) return;
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;
@@ -67,11 +69,52 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      if (previousFocusRef.current && document.contains(previousFocusRef.current)) {
+      // Hand focus back only if it is still ours: a contextual panel the player walked away
+      // from may close while they are already playing on.
+      const active = document.activeElement;
+      const ours = !contextual || active === null || active === document.body || panel?.contains(active);
+      if (ours && previousFocusRef.current && document.contains(previousFocusRef.current)) {
         previousFocusRef.current.focus();
       }
     };
-  }, [onClose]);
+  }, [onClose, contextual]);
+
+  const dialog = (
+    <div
+      ref={panelRef}
+      className={`modal-panel analog-surface${contextual ? ' context-panel' : ''}`}
+      role="dialog"
+      aria-modal={contextual ? undefined : 'true'}
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      data-testid={testId}
+      data-presentation={contextual ? 'contextual' : 'modal'}
+      {...(contextual ? { [CONTEXT_PANEL_ATTR]: '' } : {})}
+    >
+      <div className="modal-header">
+        <div>
+          {subtitle && <div className="modal-subtitle">{subtitle}</div>}
+          <h2 id={titleId} className="modal-title">
+            {title}
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={onClose}
+          aria-label={`${closeLabel} ${title}`}
+        >
+          {closeLabel} [Esc]
+        </button>
+      </div>
+
+      <div className="modal-body">{children}</div>
+
+      {footer && <div className="modal-footer">{footer}</div>}
+    </div>
+  );
+
+  if (contextual) return <div className="context-dock">{dialog}</div>;
 
   return (
     <div
@@ -80,36 +123,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        ref={panelRef}
-        className="modal-panel analog-surface"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        data-testid={testId}
-      >
-        <div className="modal-header">
-          <div>
-            {subtitle && <div className="modal-subtitle">{subtitle}</div>}
-            <h2 id={titleId} className="modal-title">
-              {title}
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onClose}
-            aria-label={`${closeLabel} ${title}`}
-          >
-            {closeLabel} [Esc]
-          </button>
-        </div>
-
-        <div className="modal-body">{children}</div>
-
-        {footer && <div className="modal-footer">{footer}</div>}
-      </div>
+      {dialog}
     </div>
   );
 };

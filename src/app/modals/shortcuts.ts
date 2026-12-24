@@ -1,8 +1,9 @@
 import { mapFor } from '../../content/index.ts';
 import type { Location } from '../../domain/index.ts';
-import type { OpenModal } from './activeModal.ts';
+import type { ActiveModal, OpenModal } from './activeModal.ts';
+import { layerOf } from './presentation.ts';
 
-export type ShortcutAction = { kind: 'open'; modal: OpenModal } | { kind: 'toggle-camera' };
+export type ShortcutAction = { kind: 'open'; modal: OpenModal } | { kind: 'close' } | { kind: 'toggle-camera' };
 
 const OPENERS: Record<string, OpenModal> = {
   j: { type: 'journal' },
@@ -18,15 +19,20 @@ export function cameraToggleAvailable(location: Location): boolean {
 
 /**
  * Global in-game keys (Esc, J, M, I, L, V). Returns null when the key does nothing,
- * so the caller leaves the event alone. Esc only opens Pause: an open modal closes
- * itself on Esc (ModalFrame), and no shortcut fires while one is open.
+ * so the caller leaves the event alone.
+ *
+ * - Nothing open: Esc opens Pause; J, M, I and L open their panels; V toggles the camera.
+ * - A modal open: nothing fires. The modal closes itself on Esc (ModalFrame).
+ * - A contextual panel open (GUG-064): Esc is left to the panel, which closes itself. The
+ *   panel's own key closes it again; another panel key opens that panel in its place. V works.
  */
-export function shortcutFor(key: string, modalOpen: boolean, location: Location): ShortcutAction | null {
-  if (modalOpen) return null;
-  if (key === 'Escape') return { kind: 'open', modal: { type: 'pause' } };
+export function shortcutFor(key: string, open: ActiveModal, location: Location): ShortcutAction | null {
+  const layer = layerOf(open);
+  if (layer === 'modal') return null;
+  if (key === 'Escape') return layer === 'none' ? { kind: 'open', modal: { type: 'pause' } } : null;
   const lower = key.toLowerCase();
   const modal = OPENERS[lower];
-  if (modal) return { kind: 'open', modal };
+  if (modal) return open?.type === modal.type ? { kind: 'close' } : { kind: 'open', modal };
   if (lower === 'v' && cameraToggleAvailable(location)) return { kind: 'toggle-camera' };
   return null;
 }

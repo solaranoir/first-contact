@@ -22,6 +22,8 @@ import { SaveConflictPanel } from '../../ui/panels/SaveConflictPanel.tsx';
 import type { SavePersistence } from '../persistence/savePersistence.ts';
 import { dispatchForPanel, dispatchWithFeedback } from '../session/commands.ts';
 import type { ActiveModal, OpenModal } from './activeModal.ts';
+import { PanelPresentationContext } from '../../ui/panelPresentation.ts';
+import { presentationOf } from './presentation.ts';
 
 interface ModalLayerProps {
   modal: ActiveModal;
@@ -40,8 +42,20 @@ interface ModalLayerProps {
   onKeepThisTab: () => void;
 }
 
-/** Renders the one open in-game panel and wires its actions to commands. */
-export const ModalLayer: React.FC<ModalLayerProps> = ({
+/**
+ * Renders the one open in-game panel and wires its actions to commands. GUG-064: the panel
+ * learns from context whether it is modal or contextual (see presentation.ts).
+ */
+export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
+  if (props.modal === null) return null;
+  return (
+    <PanelPresentationContext.Provider value={presentationOf(props.modal)}>
+      <PanelContent {...props} />
+    </PanelPresentationContext.Provider>
+  );
+};
+
+const PanelContent: React.FC<ModalLayerProps> = ({
   modal,
   state,
   settings,

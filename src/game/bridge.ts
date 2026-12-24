@@ -8,6 +8,12 @@ export interface VirtualInputVector {
   y: number;
 }
 
+/**
+ * GUG-064: marks the root of a contextual panel, which sits beside the running world. World
+ * keyboard input ignores Interact pressed inside one (input/keyboardInput.ts).
+ */
+export const CONTEXT_PANEL_ATTR = 'data-context-panel';
+
 export type LandmarkTravelMode = 'direct' | 'guided';
 
 /** Navigation feedback for the HUD (GUG-001 §6). */

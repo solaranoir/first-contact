@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { gameStore, type Location } from '../../domain/index.ts';
 import type { GameBridge } from '../../game/bridge.ts';
 import type { ActiveModal, OpenModal } from './activeModal.ts';
+import { layerOf } from './presentation.ts';
 import { isTextEntryTarget, shortcutFor } from './shortcuts.ts';
 
 interface ModalControllerOptions {
@@ -10,37 +11,62 @@ interface ModalControllerOptions {
   bridgeRef: MutableRefObject<GameBridge | null>;
   onToggleCamera: () => void;
   getLocation?: () => Location;
+  /** GUG-064: the id of the interactable the player stands at, or null. */
+  nearbyId?: string | null;
 }
 
 /**
  * Modal controller: the single open panel, the world pause that goes with it, and
  * the global keyboard shortcuts. openModal and closeModal keep their identity across
- * renders, so ModalFrame's focus trap is set up once per open panel.
+ * renders, so ModalFrame's focus setup runs once per open panel.
+ *
+ * GUG-064: only modal panels pause the world. A contextual panel opened at a world object
+ * (its anchor) closes when the player walks away from that object.
  */
 export function useModalController({
   playing,
   bridgeRef,
   onToggleCamera,
   getLocation = () => gameStore.getSnapshot().location,
+  nearbyId = null,
 }: ModalControllerOptions) {
   const [modal, setModal] = useState<ActiveModal>(null);
+  const anchorRef = useRef<string | null>(null);
 
-  const openModal = useCallback((next: OpenModal) => setModal(next), []);
-  const closeModal = useCallback(() => setModal(null), []);
+  /** anchorId: the interactable that opened the panel, if any. */
+  const openModal = useCallback((next: OpenModal, anchorId: string | null = null) => {
+    anchorRef.current = anchorId;
+    setModal(next);
+  }, []);
+  const closeModal = useCallback(() => {
+    anchorRef.current = null;
+    setModal(null);
+  }, []);
 
-  // Freeze Phaser movement whenever any modal is open.
+  // Freeze Phaser movement while a modal is open; contextual panels leave the world running.
+  const paused = layerOf(modal) === 'modal';
   useEffect(() => {
-    bridgeRef.current?.setPaused(modal !== null);
-  }, [modal, bridgeRef]);
+    bridgeRef.current?.setPaused(paused);
+  }, [paused, bridgeRef]);
+
+  // Walking away: runs only when the nearby object changes, so an interaction that reports
+  // its object after opening the panel doesn't close it.
+  useEffect(() => {
+    const anchor = anchorRef.current;
+    if (anchor !== null && nearbyId !== anchor && layerOf(modal) === 'contextual') closeModal();
+    // modal is read for its current value; a change of panel must not count as walking away.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearbyId, closeModal]);
 
   useEffect(() => {
     if (!playing) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTextEntryTarget(event.target)) return;
-      const action = shortcutFor(event.key, modal !== null, getLocation());
+      const action = shortcutFor(event.key, modal, getLocation());
       if (!action) return;
       event.preventDefault();
-      if (action.kind === 'open') setModal(action.modal);
+      if (action.kind === 'open') openModal(action.modal);
+      else if (action.kind === 'close') closeModal();
       else onToggleCamera();
     };
     window.addEventListener('keydown', onKeyDown);

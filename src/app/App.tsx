@@ -65,6 +65,7 @@ export const App: React.FC = () => {
     playing: session.screen === 'playing',
     bridgeRef,
     onToggleCamera: toggleCameraView,
+    nearbyId: session.nearby?.id ?? null,
   });
 
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
@@ -79,7 +80,7 @@ export const App: React.FC = () => {
   const handleWorldInteract = (interactable: MapInteractable) => {
     soundAdapter.play('uiClick');
     const outcome = routeInteraction(interactable, gameStore.getSnapshot());
-    if (outcome.kind === 'modal') openModal(outcome.modal);
+    if (outcome.kind === 'modal') openModal(outcome.modal, interactable.id);
     else if (outcome.kind === 'dispatch') runCommand(outcome.command);
     else showNotice('info', outcome.text);
   };
