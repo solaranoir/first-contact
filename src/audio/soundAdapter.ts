@@ -1,4 +1,5 @@
 import type { GameSettings } from '../persistence/settingsRepository.ts';
+import { SCOUT_CUES, type ScoutCue } from './scout.ts';
 import type { ReceiverMix } from '../domain/index.ts';
 import { ReceiverVoice } from './receiver.ts';
 import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
@@ -17,6 +18,7 @@ export type SfxName =
   | 'error'
   | 'badge'
   | 'upgrade'
+  | ScoutCue
   | FoleyName;
 
 /** GUG-074: the adapter's lifecycle, as tests and `__GUG_DIAGNOSTICS__` see it. */
@@ -42,6 +44,9 @@ export interface AudioDiagnostics {
   ambience: { key: AmbienceKey | null; beds: number; timers: number };
 }
 
+/** The settings audio reads. Scout's volume is optional for callers that predate it (GUG-073). */
+type AudioSettings = Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> & { companionVolume?: number };
+
 /** The same sound requested again within this many milliseconds is dropped (two calls, one event). */
 export const SFX_REPEAT_GAP_MS = 45;
 /** No more than this many oscillators at once; extra effects are dropped rather than stacked. */
@@ -59,6 +64,7 @@ export class SoundAdapter {
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
+  private companionGain: GainNode | null = null;
   private receiver: ReceiverVoice | null = null;
   private receiverMix: ReceiverMix | null = null;
   /** GUG-070: the territory soundscape bus. Follows the music volume until #78 adds its own. */
@@ -77,7 +83,7 @@ export class SoundAdapter {
   private readonly footstepCount: Record<Walker, number> = { player: 0, scout: 0 };
   private readonly footstepPlayed: Record<Walker, number> = { player: 0, scout: 0 };
   private skipped = 0;
-  private settings: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'> = {
+  private settings: AudioSettings = {
     muted: false,
     musicVolume: 0.45,
     sfxVolume: 0.7,
@@ -99,6 +105,9 @@ export class SoundAdapter {
         this.ambienceGain = this.ctx.createGain();
         this.musicGain.connect(this.ctx.destination);
         this.sfxGain.connect(this.ctx.destination);
+        // GUG-073: Scout's sounds (cues and paws) under the effects volume, with their own level.
+        this.companionGain = this.ctx.createGain();
+        this.companionGain.connect(this.sfxGain);
         this.ambienceGain.connect(this.ctx.destination);
         this.ambience = new AmbienceEngine(this.ctx, this.ambienceGain, {
           audible: () => this.ambienceAudible(),
@@ -134,7 +143,7 @@ export class SoundAdapter {
     return this.ctx?.state === 'running' && !this.settings.muted && this.settings.musicVolume > 0.01;
   }
 
-  updateSettings(next: Pick<GameSettings, 'muted' | 'musicVolume' | 'sfxVolume'>): void {
+  updateSettings(next: AudioSettings): void {
     this.settings = { ...next };
     this.applyVolumes();
   }
@@ -219,6 +228,7 @@ export class SoundAdapter {
     const sfxTarget = this.settings.muted ? 0 : this.settings.sfxVolume * 0.35;
     this.musicGain.gain.setTargetAtTime(musicTarget, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.04);
+    this.companionGain?.gain.setTargetAtTime(this.settings.companionVolume ?? 1, now, 0.04);
     this.ambienceGain?.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.musicVolume * AMBIENCE_BUS, now, 0.08);
   }
 
@@ -300,6 +310,11 @@ export class SoundAdapter {
     this.lastPlayed.set(name, stamp);
 
     const now = this.ctx.currentTime;
+    // GUG-073: Scout's cues, on the Scout volume bus.
+    if (name in SCOUT_CUES && this.companionGain) {
+      for (const source of SCOUT_CUES[name as ScoutCue](this.ctx, this.companionGain, now)) this.track(source, []);
+      return;
+    }
     // GUG-071: equipment and handling cues.
     if (name in FOLEY) {
       for (const source of FOLEY[name as FoleyName](this.ctx, this.sfxGain, now)) this.track(source, []);
@@ -356,10 +371,6 @@ export class SoundAdapter {
         tone(659.25, 0.1, 'sine', 0.1, undefined, 0.4);
         tone(783.99, 0.18, 'sine', 0.2, undefined, 0.45);
         break;
-      case 'dogCue':
-        tone(460, 0.08, 'triangle', 0, 620, 0.4);
-        tone(520, 0.09, 'triangle', 0.11, 700, 0.4);
-        break;
       case 'powerSwitch':
         tone(160, 0.08, 'square', 0, 95, 0.3);
         tone(320, 0.22, 'triangle', 0.08, 480, 0.35);
@@ -399,7 +410,8 @@ export class SoundAdapter {
     const variant = nextVariant(this.lastStep[walker], FOOTSTEP_VARIANT_COUNT);
     this.lastStep[walker] = variant;
     this.footstepPlayed[walker] += 1;
-    for (const source of footstep(this.ctx, this.sfxGain, this.ctx.currentTime, surface, walker, variant)) this.track(source, []);
+    const out = walker === 'scout' && this.companionGain ? this.companionGain : this.sfxGain;
+    for (const source of footstep(this.ctx, out, this.ctx.currentTime, surface, walker, variant)) this.track(source, []);
   }
 
   /** Stops everything and releases the context and listeners. A later gesture starts afresh. */
@@ -426,6 +438,8 @@ export class SoundAdapter {
     this.ambience = null;
     this.ambienceGain?.disconnect();
     this.ambienceGain = null;
+    this.companionGain?.disconnect();
+    this.companionGain = null;
     this.musicGain?.disconnect();
     this.sfxGain?.disconnect();
     this.musicGain = null;

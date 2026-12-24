@@ -282,6 +282,25 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
                 }
               />
             </div>
+
+            {/* GUG-073: Scout's sounds, relative to the effects volume. */}
+            <div className="field-group">
+              <label htmlFor="companion-vol-slider" className="field-label">
+                Companion ({state.dogName}) Volume ({Math.round(settings.companionVolume * 100)}%)
+              </label>
+              <input
+                id="companion-vol-slider"
+                data-testid="setting-companion-volume"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={settings.companionVolume}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, companionVolume: Number(e.target.value) })
+                }
+              />
+            </div>
           </div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer' }}>
