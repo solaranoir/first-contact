@@ -22,6 +22,7 @@ import { useGameSession } from './session/useGameSession.ts';
 import { useNotices } from './session/useNotices.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
 import { useDisplayScale } from './settings/useDisplayScale.ts';
+import { useGamepad } from './input/useGamepad.ts';
 
 /**
  * Composition root. Each concern lives in its own controller (GUG-007):
@@ -79,6 +80,8 @@ export const App: React.FC = () => {
   }, [ambience]);
 
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
+  // GUG-066: controller input, and whether prompts show controller buttons.
+  const inputMode = useGamepad(bridgeRef, session.screen === 'playing');
 
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
   useDomainFeedback(persistence, showNotice, openEnding);
@@ -200,6 +203,7 @@ export const App: React.FC = () => {
           />
 
           <GameHud
+            inputMode={inputMode}
             state={state}
             settings={settings}
             nearby={session.nearby}

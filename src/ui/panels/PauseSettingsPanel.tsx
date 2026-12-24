@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { missionStep, type GameState } from '../../domain/index.ts';
 import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings } from '../../persistence/settingsRepository.ts';
+import { GAMEPAD_LABELS, type GamepadAction } from '../../app/input/gamepad.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
 interface PauseSettingsPanelProps {
@@ -18,6 +19,17 @@ interface PauseSettingsPanelProps {
   onReturnToTitle?: () => void;
   onClose: () => void;
 }
+
+const CONTROLLER_ROWS: readonly [GamepadAction, string][] = [
+  ['confirm', 'Interact / Select'],
+  ['back', 'Back / Close'],
+  ['pause', 'Pause'],
+  ['map', 'Map'],
+  ['satchel', 'Satchel'],
+  ['journal', 'Journal'],
+  ['landmarks', 'Landmarks'],
+  ['camera', 'Overview'],
+];
 
 const KEY_LABELS: Record<keyof KeyBindings, string> = {
   moveUp: 'Move Up',
@@ -378,6 +390,37 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* GUG-066: controller defaults (fixed; documented in ACCESSIBILITY.md). */}
+      <div className="instrument-box" data-testid="controller-defaults">
+        <h3 style={{ fontSize: '1rem', color: 'var(--color-solar-bright)', marginBottom: '0.55rem' }}>
+          Controller
+        </h3>
+        <table className="controller-table">
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Xbox-style</th>
+              <th scope="col">PlayStation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Move</th>
+              <td>Left stick or D-pad</td>
+              <td>Left stick or D-pad</td>
+            </tr>
+            {CONTROLLER_ROWS.map(([action, label]) => (
+              <tr key={action}>
+                <th scope="row">{label}</th>
+                <td>{GAMEPAD_LABELS.xbox[action]}</td>
+                <td>{GAMEPAD_LABELS.playstation[action]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="field-hint">In menus the D-pad moves between controls, and left and right change sliders and lists.</p>
       </div>
 
       {inGame && onUpdateNames && (
