@@ -5,6 +5,8 @@ import type { GameSettings } from '../persistence/settingsRepository.ts';
 import type { VirtualInputVector } from '../game/bridge.ts';
 import type { CompanionStatus } from '../game/companion/companionStatus.ts';
 import { companionStatusLabel } from './companionLabel.ts';
+import { InteractionIcon } from './InteractionIcon.tsx';
+import { INTERACTION_ACTION_LABEL, interactionAction } from '../world/index.ts';
 
 interface GameHudProps {
   state: GameState;
@@ -283,7 +285,15 @@ export const GameHud: React.FC<GameHudProps> = ({
               {interactKeyLabel}
             </span>
             <div>
-              <div className="hud-interact-kicker">{nearby.name}</div>
+              <div className="hud-interact-kicker">
+                {/* GUG-051: the action's icon, with its word written beside it. */}
+                <span className="interaction-chip" data-action={interactionAction(nearby.kind)} data-testid="hud-interact-action">
+                  <InteractionIcon action={interactionAction(nearby.kind)} size={14} decorative />
+                  {INTERACTION_ACTION_LABEL[interactionAction(nearby.kind)]}
+                </span>
+                <span aria-hidden="true"> · </span>
+                {nearby.name}
+              </div>
               <strong style={{ fontSize: '0.9rem' }}>{nearby.actionLabel}</strong>
             </div>
             <button

@@ -3,6 +3,8 @@ import { mapFor } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
 import type { LandmarkTravelMode } from '../../game/bridge.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { InteractionIcon } from '../InteractionIcon.tsx';
+import { INTERACTION_ACTION_LABEL, interactionAction } from '../../world/index.ts';
 
 interface AreaDirectoryPanelProps {
   state: GameState;
@@ -51,7 +53,11 @@ export const AreaDirectoryPanel: React.FC<AreaDirectoryPanelProps> = ({
         {map.interactables.map((obj) => (
           <div key={obj.id} className="item-card" role="listitem">
             <div>
-              <strong>{obj.name}</strong>
+              <span className="interaction-chip" data-action={interactionAction(obj.kind)} data-testid={`landmark-action-${obj.id}`}>
+                <InteractionIcon action={interactionAction(obj.kind)} size={16} decorative />
+                {INTERACTION_ACTION_LABEL[interactionAction(obj.kind)]}
+              </span>
+              <strong style={{ display: 'block' }}>{obj.name}</strong>
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: 'var(--color-stardust)' }}>
                 {obj.description}
               </p>

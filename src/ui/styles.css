@@ -1830,3 +1830,16 @@ input[type='checkbox'] {
     height: 48px;
   }
 }
+
+/* GUG-051: interaction action chips: icon plus word, never the icon alone. */
+.interaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: 700;
+  color: var(--color-solar-bright);
+}
+
+.interaction-chip .interaction-icon {
+  flex: none;
+}
