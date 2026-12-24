@@ -8,12 +8,17 @@ import type { AssetProvenance } from './assetRegistry.ts';
  */
 export const ITEM_ICON_DISPLAY_PX = 64;
 export const ITEM_ICON_SOURCE_PX = ITEM_ICON_DISPLAY_PX * 2;
+/** GUG-061: the satchel's detail card shows each icon larger, from its own 2× file (`<id>-large`). */
+export const ITEM_ICON_LARGE_DISPLAY_PX = 128;
+export const ITEM_ICON_LARGE_SOURCE_PX = ITEM_ICON_LARGE_DISPLAY_PX * 2;
 
 export interface ItemIconDefinition {
   id: string;
   itemId: string;
   sourceSize: { width: number; height: number };
   displaySize: { width: number; height: number };
+  /** The `<id>-large` file, for the detail card. */
+  largeSourceSize: { width: number; height: number };
   provenance: AssetProvenance;
   status: 'draft' | 'technical-review' | 'art-review' | 'in-engine-review' | 'approved' | 'superseded';
   /** The original file the icon was prepared from. */
@@ -32,6 +37,7 @@ const icon = (itemId: string): ItemIconDefinition => ({
   itemId,
   sourceSize: { width: ITEM_ICON_SOURCE_PX, height: ITEM_ICON_SOURCE_PX },
   displaySize: { width: ITEM_ICON_DISPLAY_PX, height: ITEM_ICON_DISPLAY_PX },
+  largeSourceSize: { width: ITEM_ICON_LARGE_SOURCE_PX, height: ITEM_ICON_LARGE_SOURCE_PX },
   provenance,
   status: 'in-engine-review',
   original: `docs/design-bible/reference/items/item-${itemId}.png`,

@@ -1441,3 +1441,206 @@ input[type='checkbox'] {
     flex-basis: 100%;
   }
 }
+
+/* ── GUG-061: the frontier satchel ────────────────────────────────────────────── */
+.satchel {
+  position: relative;
+  margin-top: 0.9rem;
+  padding: 2.1rem 1rem 1rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 22px 22px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, var(--color-sage-deep), #46543f);
+  border: 2px solid #33402f;
+  box-shadow:
+    inset 0 0 0 5px rgba(234, 220, 195, 0.06),
+    0 10px 22px rgba(7, 14, 18, 0.45);
+}
+/* Stitching just inside the edge. */
+.satchel::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed rgba(234, 220, 195, 0.35);
+  border-radius: calc(var(--radius-lg) - 4px) calc(var(--radius-lg) - 4px) 18px 18px;
+  pointer-events: none;
+}
+.satchel-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.5rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: linear-gradient(180deg, #5d6b55, var(--color-sage-deep));
+  border-bottom: 2px solid #33402f;
+  display: flex;
+  justify-content: space-around;
+}
+.satchel-strap {
+  width: 26px;
+  height: 2.3rem;
+  margin-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, var(--color-redshift), var(--color-redshift-strong));
+  border: 1.5px solid #5a2414;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 1;
+}
+.satchel-strap::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--color-solar);
+  border: 1px solid #5a2414;
+}
+.satchel-count {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-stardust-light);
+  position: relative;
+  z-index: 1;
+}
+.satchel-empty {
+  margin-bottom: 0.7rem;
+}
+.satchel-pockets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  position: relative;
+  z-index: 1;
+}
+.satchel-pocket {
+  position: relative;
+  min-height: 132px;
+  padding: 0.55rem 0.45rem 0.5rem;
+  border-radius: 8px 8px 16px 16px;
+  background: linear-gradient(180deg, rgba(17, 30, 36, 0.55), rgba(17, 30, 36, 0.8));
+  border: 1.5px solid #2c3829;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+  cursor: pointer;
+}
+.satchel-pocket::before {
+  /* The pocket's stitched seam. */
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(234, 220, 195, 0.22);
+  border-radius: 6px 6px 13px 13px;
+  pointer-events: none;
+}
+.satchel-pocket.is-empty {
+  cursor: default;
+  background: rgba(17, 30, 36, 0.28);
+}
+.satchel-pocket.is-selected {
+  border-color: var(--color-solar);
+  background: linear-gradient(180deg, rgba(36, 59, 69, 0.85), rgba(17, 30, 36, 0.92));
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.35),
+    0 0 0 2px var(--color-solar);
+}
+.satchel-pocket:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.satchel-pocket-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-on-dark);
+}
+.satchel-pocket-qty {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 1.9rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--color-stardust);
+  color: var(--text-on-light);
+  border: 1.5px solid var(--color-midnight);
+}
+.satchel-detail {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(86, 119, 126, 0.16) 27px 28px),
+    var(--bg-panel-cream);
+  color: var(--text-on-light);
+  border: 1.5px solid var(--color-stardust);
+  box-shadow: 0 6px 14px rgba(7, 14, 18, 0.35);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.satchel-detail .item-icon {
+  flex: none;
+  filter: drop-shadow(0 3px 3px rgba(25, 42, 50, 0.25));
+}
+.satchel-detail-body {
+  flex: 1;
+  min-width: 0;
+}
+.satchel-detail-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--text-on-light);
+}
+.satchel-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.satchel-tag {
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  border: 1.5px solid var(--color-orbit-dark);
+  color: var(--text-on-light);
+  background: rgba(255, 255, 255, 0.4);
+}
+.satchel-detail-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-muted-on-light);
+}
+@media (max-width: 760px) {
+  .satchel-pocket {
+    min-height: 118px;
+  }
+  .satchel-pocket .item-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .satchel-detail {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .satchel-detail-tags {
+    justify-content: center;
+  }
+}

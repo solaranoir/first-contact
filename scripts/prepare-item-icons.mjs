@@ -12,8 +12,11 @@ import path from 'node:path';
 
 const SRC = 'docs/design-bible/reference/items';
 const OUT = 'src/assets/art/items';
-/** 64 px in the satchel, so 128 px files. */
-const SIZE = 128;
+/** 64 px in the satchel pockets and 128 px in its detail card (GUG-061), so 128 and 256 px files. */
+const SIZES = [
+  { size: 128, suffix: '' },
+  { size: 256, suffix: '-large' },
+];
 /** Empty margin on each side, as a share of the square. */
 const MARGIN = 0.06;
 /** Alpha at or above this counts as part of the object when finding its bounds. */
@@ -26,7 +29,7 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   fs.mkdirSync(OUT, { recursive: true });
-  for (const name of ICONS) {
+  for (const name of ICONS) for (const { size, suffix } of SIZES) {
     const b64 = fs.readFileSync(path.join(SRC, `${name}.png`)).toString('base64');
     const result = await page.evaluate(
       async ({ b64, size, margin, solid, opaqueFrom }) => {
@@ -84,12 +87,12 @@ async function main() {
         g.putImageData(od, 0, 0);
         return { url: out.toDataURL('image/png'), bounds: [x0, y0, w, h], source: [img.width, img.height], corners };
       },
-      { b64, size: SIZE, margin: MARGIN, solid: SOLID, opaqueFrom: OPAQUE_FROM },
+      { b64, size, margin: MARGIN, solid: SOLID, opaqueFrom: OPAQUE_FROM },
     );
-    const file = path.join(OUT, `${name}.png`);
+    const file = path.join(OUT, `${name}${suffix}.png`);
     fs.writeFileSync(file, Buffer.from(result.url.split(',')[1], 'base64'));
     const matte = result.corners.some((a) => a > 0) ? `  WARNING corner alpha ${result.corners.join(',')}` : '';
-    console.log(`${file}  ${SIZE}x${SIZE}  from ${result.source.join('x')} bounds ${result.bounds.join(',')}${matte}`);
+    console.log(`${file}  ${size}x${size}  from ${result.source.join('x')} bounds ${result.bounds.join(',')}${matte}`);
   }
   await browser.close();
 }
