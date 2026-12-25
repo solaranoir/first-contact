@@ -1895,3 +1895,82 @@ input[type='checkbox'] {
   color: var(--text-muted-on-dark);
   font-weight: 600;
 }
+
+/* GUG-067: photo mode. Guides and the frame preview sit over the frozen world and never
+   catch the pointer; only the toolbar does. None of this is in the captured picture. */
+.photo-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.photo-guides {
+  position: absolute;
+  inset: 0;
+}
+.photo-guides-thirds {
+  background:
+    linear-gradient(to right, transparent calc(33.333% - 0.5px), rgba(255, 244, 214, 0.55) calc(33.333% - 0.5px), rgba(255, 244, 214, 0.55) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px), transparent calc(66.666% - 0.5px), rgba(255, 244, 214, 0.55) calc(66.666% - 0.5px), rgba(255, 244, 214, 0.55) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.333% - 0.5px), rgba(255, 244, 214, 0.55) calc(33.333% - 0.5px), rgba(255, 244, 214, 0.55) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px), transparent calc(66.666% - 0.5px), rgba(255, 244, 214, 0.55) calc(66.666% - 0.5px), rgba(255, 244, 214, 0.55) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+}
+.photo-guides-center {
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(255, 244, 214, 0.55) calc(50% - 0.5px), rgba(255, 244, 214, 0.55) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(255, 244, 214, 0.55) calc(50% - 0.5px), rgba(255, 244, 214, 0.55) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+/* A preview of the border the picture will get (the picture itself is never cropped). */
+.photo-frame-preview {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 2.5vmin;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.photo-frame-postcard {
+  border-color: rgba(243, 230, 200, 0.85);
+  border-bottom-width: 9vmin;
+}
+.photo-frame-film {
+  border-color: rgba(23, 18, 15, 0.85);
+}
+.photo-frame-caption {
+  transform: translateY(6vmin);
+  color: #5a3a22;
+  font-family: Arvo, Georgia, serif;
+  font-style: italic;
+  font-size: 1.1rem;
+}
+.photo-toolbar {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgba(23, 18, 15, 0.88);
+  color: var(--color-stardust, #e8d9b8);
+  font-size: 0.9rem;
+}
+.photo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.photo-control input[type='text'] {
+  width: 14rem;
+  max-width: 50vw;
+}
+.photo-status {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.82rem;
+}

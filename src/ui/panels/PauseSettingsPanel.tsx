@@ -18,6 +18,8 @@ interface PauseSettingsPanelProps {
   onImportSave?: (raw: string) => { ok: boolean; text: string };
   onUpdateNames?: (playerName: string, dogName: string) => void;
   onReturnToTitle?: () => void;
+  /** GUG-067: opens photo mode in place of this panel. */
+  onOpenPhotoMode?: () => void;
   onClose: () => void;
 }
 
@@ -52,6 +54,7 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
   onImportSave,
   onUpdateNames,
   onReturnToTitle,
+  onOpenPhotoMode,
   onClose,
 }) => {
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
@@ -125,6 +128,11 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
           {inGame && onReturnToTitle && (
             <button type="button" className="btn btn-secondary" onClick={onReturnToTitle}>
               Title Screen
+            </button>
+          )}
+          {inGame && onOpenPhotoMode && (
+            <button type="button" className="btn btn-secondary" onClick={onOpenPhotoMode} data-testid="open-photo-mode-btn">
+              Photo Mode
             </button>
           )}
           <button type="button" className="btn btn-primary" onClick={onClose}>

@@ -58,14 +58,20 @@ export function mountFrontierGame(
   };
 
   return {
-    setPaused(paused: boolean) {
+    setPaused(paused: boolean, options?: { checkpoint?: boolean }) {
       runtime.paused = paused;
       // GUG-013: drop held input on pause and again on resume, so nothing pressed before or
       // during the pause moves the player afterwards without a fresh press.
       runtime.virtualInput = NO_MOVEMENT;
       const scene = getScene();
       scene?.clearKeys();
-      if (paused) scene?.commitCheckpoint();
+      if (paused && options?.checkpoint !== false) scene?.commitCheckpoint();
+    },
+    getCanvas() {
+      return game.canvas ?? null;
+    },
+    setWorldMarkersHidden(hidden: boolean) {
+      getScene()?.setWorldMarkersHidden(hidden);
     },
     setVirtualInput(vec: VirtualInputVector) {
       // On-screen stick presses while paused are ignored, not stored for the resume.
