@@ -6,8 +6,8 @@ import type { LetterFlag } from './correspondence.ts';
 /**
  * GUG-077: fictional broadcasts on the ranch radio's stations (GUG-076).
  *
- * STATUS: PROPOSED. Every broadcast is a proposed story record (canon-register.json,
- * `broadcasts`) until the owner approves it. No voices (AUDIO-STYLE-GUIDE §4): a broadcast is
+ * STATUS: APPROVED 2026-12-24. Every broadcast is an approved story record (canon-register.json,
+ * `broadcasts`). No voices (AUDIO-STYLE-GUIDE §4): a broadcast is
  * carried as text on the station's teletype line, so its transcript is the text itself. Each keeps
  * to established or approved facts, names no new character or institution, confirms no mystery
  * (M-01–M-06), makes no branch claim before the decision, and gives both endings equal weight.

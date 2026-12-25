@@ -1,6 +1,6 @@
-# Fictional broadcasts (GUG-077): PROPOSED
+# Fictional broadcasts (GUG-077): APPROVED
 
-**Status: proposed, for owner review.** Each broadcast is a `proposed` record in [canon-register.json](./canon-register.json) (`broadcasts`). Nothing here is canon until the owner approves it.
+**Status: approved by the owner, 2026-12-24.** Each broadcast is an `approved` record in [canon-register.json](./canon-register.json) (`broadcasts`). Changing any wording needs a new review.
 
 ## Rules the broadcasts follow
 
@@ -81,7 +81,7 @@ Then the usual sign-off, and the music carries on.
 
 ## Review checklist (Content Authoring, GUG-091)
 
-- [x] **Status:** all proposed.
+- [x] **Status:** all approved 2026-12-24.
 - [x] **Branch safety:** no branch claim before the decision; equal-weight endings; gated on step plus a saved flag and the decision.
 - [x] **Knowledge holder:** stations broadcast what a local notice board, an automatic sonde or an archive could carry.
 - [x] **Dates and geography:** only the Connected Frontier era, no dates or distances.

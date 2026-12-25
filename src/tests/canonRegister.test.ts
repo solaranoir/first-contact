@@ -41,7 +41,7 @@ interface Register {
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
   characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
-  broadcasts: { id: string; status: string; station: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
+  broadcasts: { id: string; status: string; approvedDate?: string; station: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
   approvedDecisions: string[];
@@ -96,11 +96,11 @@ describe('canon register structure', () => {
     expect(register.pendingDecisions).toContain('npc-biographies-and-visuals');
   });
 
-  it('records every GUG-077 broadcast as a proposed story record matching the runtime', () => {
+  it('records every GUG-077 broadcast as an approved story record matching the runtime', () => {
     expect(register.broadcasts.map((b) => b.id)).toEqual(BROADCASTS.map((b) => b.id));
     for (const b of BROADCASTS) {
       const record = register.broadcasts.find((r) => r.id === b.id)!;
-      expect(record).toMatchObject({ status: 'proposed', station: b.station, branch: b.branch ?? 'both', spoilerTier: b.spoiler });
+      expect(record).toMatchObject({ status: 'approved', approvedDate: '2026-12-24', station: b.station, branch: b.branch ?? 'both', spoilerTier: b.spoiler });
       expect(record.prerequisites).toEqual({ missionStepAtLeast: b.after, flag: b.requires });
     }
   });

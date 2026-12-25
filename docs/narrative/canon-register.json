@@ -436,7 +436,7 @@
   "broadcasts": [
     {
       "id": "sonde-dust-advisory",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "sonde",
       "kind": "announcement",
@@ -451,11 +451,12 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "porch-repair-exchange",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "homestead",
       "kind": "announcement",
@@ -470,11 +471,12 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "porch-courier-route",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "homestead",
       "kind": "announcement",
@@ -490,11 +492,12 @@
         "gug-076-stations",
         "kit-rook"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "sonde-badlands-gusts",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "sonde",
       "kind": "announcement",
@@ -509,11 +512,12 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "nightsky-archive-test",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "nightsky",
       "kind": "transmission",
@@ -528,11 +532,12 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "nightsky-after-reconnect",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "nightsky",
       "kind": "transmission",
@@ -547,11 +552,12 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "nightsky-after-isolate",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/broadcasts.ts",
       "station": "nightsky",
       "kind": "transmission",
@@ -566,8 +572,9 @@
       "dependsOn": [
         "gug-076-stations"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     }
   ],
-  "broadcastsNote": "GUG-077 (2026-12-24): broadcasts implemented as PROPOSED story records for owner review."
+  "broadcastsNote": "GUG-077: broadcasts implemented as proposed story records, approved by the owner 2026-12-24."
 }
