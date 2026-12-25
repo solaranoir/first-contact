@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { Location, Position } from '../../domain/index.ts';
 import type { GameSettings } from '../../persistence/settingsRepository.ts';
 import type { WorldMapDefinition } from '../../world/index.ts';
-import { RANCH_BASE_FOLLOW_OFFSET_Y, overviewAvailable, overviewZoom, ranchFollowOffset } from './cameraModes.ts';
+import { RANCH_BASE_FOLLOW_OFFSET_Y, followZoom, overviewAvailable, overviewZoom, ranchFollowOffset } from './cameraModes.ts';
 
 export interface CameraDirectorHost {
   readonly location: Location;
@@ -23,7 +23,13 @@ export class CameraDirector {
   private followTarget: Phaser.GameObjects.GameObject | null = null;
   private listening = false;
   private readonly onResize = (): void => {
-    if (this.overviewActive) this.apply(true);
+    if (this.overviewActive) {
+      this.apply(true);
+      return;
+    }
+    // GUG-068: a larger window may need a closer zoom so the view still fits inside the map.
+    this.targetZoom = this.desiredZoom();
+    this.scene.cameras?.main?.setZoom(this.targetZoom);
   };
 
   constructor(
@@ -125,6 +131,13 @@ export class CameraDirector {
       const { width, height } = this.host.world.bounds;
       return overviewZoom(cam?.width ?? 1280, cam?.height ?? 720, width, height);
     }
-    return camera.explorationZoom;
+    const cam = this.scene.cameras?.main;
+    const { width, height } = this.host.world.bounds;
+    return followZoom(camera.explorationZoom, this.host.settings().cameraZoom, cam?.width ?? 1280, cam?.height ?? 720, width, height);
+  }
+
+  /** GUG-068: the zoom the camera is easing toward. */
+  get zoomTarget(): number {
+    return this.targetZoom;
   }
 }

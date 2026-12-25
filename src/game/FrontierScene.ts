@@ -313,6 +313,8 @@ export class FrontierScene extends Phaser.Scene {
         scrollX: cam?.scrollX ?? 0,
         scrollY: cam?.scrollY ?? 0,
         zoom: cam?.zoom ?? 1,
+        // GUG-068: the zoom the camera is easing toward.
+        zoomTarget: this.camera.zoomTarget,
         worldViewX: cam?.worldView.x ?? 0,
         worldViewY: cam?.worldView.y ?? 0,
         worldViewWidth: cam?.worldView.width ?? 0,

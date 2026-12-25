@@ -11,6 +11,8 @@ interface ModalControllerOptions {
   playing: boolean;
   bridgeRef: MutableRefObject<GameBridge | null>;
   onToggleCamera: () => void;
+  /** GUG-068: zoom the following camera in (1) or out (-1). */
+  onZoom?: (direction: 1 | -1) => void;
   getLocation?: () => Location;
   /** GUG-064: the id of the interactable the player stands at, or null. */
   nearbyId?: string | null;
@@ -28,6 +30,7 @@ export function useModalController({
   playing,
   bridgeRef,
   onToggleCamera,
+  onZoom,
   getLocation = () => gameStore.getSnapshot().location,
   nearbyId = null,
 }: ModalControllerOptions) {
@@ -73,13 +76,14 @@ export function useModalController({
       event.preventDefault();
       if (action.kind === 'open') openModal(action.modal);
       else if (action.kind === 'close') closeModal();
+      else if (action.kind === 'zoom') onZoom?.(action.direction);
       else onToggleCamera();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // getLocation is read at key time; a new default closure each render need not re-subscribe.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, modal, onToggleCamera]);
+  }, [playing, modal, onToggleCamera, onZoom]);
 
   return { modal, openModal, closeModal };
 }

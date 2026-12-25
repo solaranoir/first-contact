@@ -1,7 +1,8 @@
 import { STATIONS, STATION_IDS, type StationId } from '../../content/stations.ts';
 import React, { useEffect, useState } from 'react';
 import { missionStep, type GameState } from '../../domain/index.ts';
-import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings } from '../../persistence/settingsRepository.ts';
+import { zoomLabel } from '../cameraZoom.ts';
+import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings, CAMERA_ZOOMS } from '../../persistence/settingsRepository.ts';
 import { GAMEPAD_LABELS, type GamepadAction } from '../../app/input/gamepad.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
 
@@ -433,6 +434,30 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
                 <option value="closeup">Close-up (1.5× — Recommended)</option>
                 <option value="overview">Full Ranch Overview (1.0×)</option>
               </select>
+            </div>
+
+            {/* GUG-068: zoom while following, bounded so the view never leaves the map. */}
+            <div className="field-group">
+              <label htmlFor="camera-zoom-select" className="field-label">
+                Camera Zoom (− and + keys)
+              </label>
+              <select
+                id="camera-zoom-select"
+                className="field-select"
+                value={settings.cameraZoom}
+                onChange={(e) => onUpdateSettings({ ...settings, cameraZoom: Number(e.target.value) as GameSettings['cameraZoom'] })}
+                aria-describedby="camera-zoom-hint"
+                data-testid="setting-camera-zoom"
+              >
+                {CAMERA_ZOOMS.map((z) => (
+                  <option key={z} value={z}>
+                    {zoomLabel(z)}
+                  </option>
+                ))}
+              </select>
+              <span id="camera-zoom-hint" className="field-hint">
+                Applies while following. Zooming out stops at the map's edge or at its designed framing, whichever comes first.
+              </span>
             </div>
 
             <div className="field-group">

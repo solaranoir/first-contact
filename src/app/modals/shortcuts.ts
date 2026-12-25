@@ -3,7 +3,14 @@ import type { Location } from '../../domain/index.ts';
 import type { ActiveModal, OpenModal } from './activeModal.ts';
 import { layerOf } from './presentation.ts';
 
-export type ShortcutAction = { kind: 'open'; modal: OpenModal } | { kind: 'close' } | { kind: 'toggle-camera' };
+export type ShortcutAction =
+  | { kind: 'open'; modal: OpenModal }
+  | { kind: 'close' }
+  | { kind: 'toggle-camera' }
+  | { kind: 'zoom'; direction: 1 | -1 };
+
+/** GUG-068: zoom keys. Not letters, so they never clash with remappable movement keys. */
+const ZOOM_KEYS: Record<string, 1 | -1> = { '=': 1, '+': 1, '-': -1, _: -1 };
 
 const OPENERS: Record<string, OpenModal> = {
   j: { type: 'journal' },
@@ -18,7 +25,7 @@ export function cameraToggleAvailable(location: Location): boolean {
 }
 
 /**
- * Global in-game keys (Esc, J, M, I, L, V). Returns null when the key does nothing,
+ * Global in-game keys (Esc, J, M, I, L, V, and GUG-068's - and + for zoom). Returns null when the key does nothing,
  * so the caller leaves the event alone.
  *
  * - Nothing open: Esc opens Pause; J, M, I and L open their panels; V toggles the camera.
@@ -34,6 +41,8 @@ export function shortcutFor(key: string, open: ActiveModal, location: Location):
   const modal = OPENERS[lower];
   if (modal) return open?.type === modal.type ? { kind: 'close' } : { kind: 'open', modal };
   if (lower === 'v' && cameraToggleAvailable(location)) return { kind: 'toggle-camera' };
+  const zoom = ZOOM_KEYS[key];
+  if (zoom) return { kind: 'zoom', direction: zoom };
   return null;
 }
 

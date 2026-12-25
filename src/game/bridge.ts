@@ -60,6 +60,8 @@ export interface GameBridge {
       scrollX: number;
       scrollY: number;
       zoom: number;
+      /** GUG-068: the zoom the camera is easing toward. */
+      zoomTarget?: number;
       worldViewX: number;
       worldViewY: number;
       worldViewWidth?: number;
