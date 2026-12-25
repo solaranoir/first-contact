@@ -7,7 +7,11 @@ import {
   CORRESPONDENTS,
   letterText,
   receivedLetters,
+  BROADCAST_BY_ID,
+  broadcastText,
+  onAirBroadcasts,
 } from '../../content/index.ts';
+import { STATIONS } from '../../content/stations.ts';
 import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
 import { HintLadder } from '../HintLadder.tsx';
 import { ModalFrame } from '../ModalFrame.tsx';
@@ -19,14 +23,37 @@ interface JournalPanelProps {
   unreadLetters?: readonly string[];
   /** Called when the Letters tab is opened. */
   onReadLetters?: () => void;
+  /** GUG-077: broadcasts heard in this journey (oldest first), and this session's unread ones. */
+  heardBroadcasts?: readonly string[];
+  unreadBroadcasts?: readonly string[];
+  onReadBroadcasts?: () => void;
 }
 
-type JournalTab = 'mission' | 'discoveries' | 'letters' | 'badges';
+type JournalTab = 'mission' | 'discoveries' | 'letters' | 'broadcasts' | 'badges';
 
-export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose, unreadLetters = [], onReadLetters }) => {
+export const JournalPanel: React.FC<JournalPanelProps> = ({
+  state,
+  onClose,
+  unreadLetters = [],
+  onReadLetters,
+  heardBroadcasts = [],
+  unreadBroadcasts = [],
+  onReadBroadcasts,
+}) => {
   const [tab, setTab] = useState<JournalTab>('mission');
   const [seenUnread] = useState<readonly string[]>(unreadLetters);
   const letters = receivedLetters(state).reverse();
+  const [seenUnreadBroadcasts] = useState<readonly string[]>(unreadBroadcasts);
+  // Newest first; only broadcasts this build knows (a renamed id is skipped, not shown blank).
+  const broadcasts = [...heardBroadcasts].reverse().flatMap((id) => {
+    const b = BROADCAST_BY_ID.get(id);
+    return b ? [b] : [];
+  });
+  const stillOnAir = onAirBroadcasts(state).filter((b) => !heardBroadcasts.includes(b.id)).length;
+  const openBroadcasts = () => {
+    setTab('broadcasts');
+    onReadBroadcasts?.();
+  };
   const openLetters = () => {
     setTab('letters');
     onReadLetters?.();
@@ -77,6 +104,16 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose, unre
           onClick={openLetters}
         >
           Letters ({letters.length}){unreadLetters.length > 0 ? ` · ${unreadLetters.length} new` : ''}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'broadcasts'}
+          className="tab-btn"
+          data-testid="journal-tab-broadcasts"
+          onClick={openBroadcasts}
+        >
+          Broadcasts ({broadcasts.length}){unreadBroadcasts.length > 0 ? ` · ${unreadBroadcasts.length} new` : ''}
         </button>
         <button
           type="button"
@@ -193,6 +230,35 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({ state, onClose, unre
               );
             })
           )}
+        </div>
+      )}
+
+      {/* GUG-077: broadcasts heard on the ranch radio's stations, newest first, with transcripts. */}
+      {tab === 'broadcasts' && (
+        <div role="tabpanel" aria-label="Broadcasts" className="card-list" data-testid="journal-broadcasts">
+          <div className="feedback-note" data-testid="broadcasts-hint">
+            {stillOnAir > 0
+              ? `${stillOnAir} more ${stillOnAir === 1 ? 'broadcast is' : 'broadcasts are'} on air now. Choose a station in Pause and listen at the ranch.`
+              : 'Nothing new on air right now. Stations change what they carry as your journey goes on.'}
+          </div>
+          {broadcasts.map((b) => (
+            <article key={b.id} className="item-card" data-testid={`broadcast-${b.id}`} aria-labelledby={`broadcast-${b.id}-title`}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <strong id={`broadcast-${b.id}-title`}>{b.title}</strong>
+                  <span className="status-chip neutral">{STATIONS[b.station].name}</span>
+                  {seenUnreadBroadcasts.includes(b.id) && <span className="status-chip warn">NEW</span>}
+                </div>
+                <div className="broadcast-transcript" style={{ fontFamily: 'IBM Plex Mono, ui-monospace, monospace', fontSize: '0.86rem', marginTop: '0.35rem' }}>
+                  {broadcastText(b, state).map((line) => (
+                    <p key={line} style={{ margin: '0.2rem 0' }}>
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 

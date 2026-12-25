@@ -11,6 +11,7 @@ import {
   TERRITORIES,
   getStarChartDialogue,
   LETTERS,
+  BROADCASTS,
 } from '../content/index.ts';
 import {
   CANONICAL_RECORDING_FRAGMENTS,
@@ -40,6 +41,7 @@ interface Register {
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
   characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
+  broadcasts: { id: string; status: string; station: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
   approvedDecisions: string[];
@@ -92,6 +94,15 @@ describe('canon register structure', () => {
     expect(correspondents.every((c) => c.status === 'approved' && c.implementationApproved === true)).toBe(true);
     expect(register.characters.some((c) => c.status === 'approved-candidate')).toBe(false);
     expect(register.pendingDecisions).toContain('npc-biographies-and-visuals');
+  });
+
+  it('records every GUG-077 broadcast as a proposed story record matching the runtime', () => {
+    expect(register.broadcasts.map((b) => b.id)).toEqual(BROADCASTS.map((b) => b.id));
+    for (const b of BROADCASTS) {
+      const record = register.broadcasts.find((r) => r.id === b.id)!;
+      expect(record).toMatchObject({ status: 'proposed', station: b.station, branch: b.branch ?? 'both', spoilerTier: b.spoiler });
+      expect(record.prerequisites).toEqual({ missionStepAtLeast: b.after, flag: b.requires });
+    }
   });
 
   it('records every GUG-092 letter as an approved story record matching the runtime', () => {

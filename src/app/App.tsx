@@ -25,6 +25,9 @@ import { useDomainFeedback } from './session/useDomainFeedback.ts';
 import { useGameSession } from './session/useGameSession.ts';
 import { useNotices } from './session/useNotices.ts';
 import { useCorrespondence } from './session/useCorrespondence.ts';
+import { useBroadcasts } from './session/useBroadcasts.ts';
+import { broadcastLog } from '../persistence/broadcastLog.ts';
+import { layerOf } from './modals/presentation.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
 import { useDisplayScale } from './settings/useDisplayScale.ts';
 import { useGamepad } from './input/useGamepad.ts';
@@ -92,6 +95,14 @@ export const App: React.FC = () => {
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
   // GUG-092: letters from the radio correspondents arrive as the story reaches them.
   const correspondence = useCorrespondence(state, session.screen === 'playing', showNotice);
+  // GUG-077: broadcasts are heard by playing their station at the ranch while the world runs.
+  const broadcasts = useBroadcasts({
+    state,
+    station: settings.radioStation,
+    slot: persistence.activeSlot(),
+    listening: session.screen === 'playing' && layerOf(modal) !== 'modal',
+    showNotice,
+  });
   // GUG-066: controller input, and whether prompts show controller buttons.
   const inputMode = useGamepad(bridgeRef, session.screen === 'playing');
 
@@ -150,6 +161,9 @@ export const App: React.FC = () => {
   const handleStartNewGame = (options: NewGameOptions) => {
     const outcome = persistence.startNewGame(options);
     if (outcome.warning) showNotice('warning', outcome.warning);
+    // GUG-077: a new journey starts with no broadcasts heard.
+    broadcastLog.clear(persistence.activeSlot());
+    broadcasts.reload();
     setSaveStatus(outcome.status);
     setSlotList(persistence.listSlots());
     closeModal();
@@ -164,6 +178,10 @@ export const App: React.FC = () => {
 
   const handleDeleteSlot = (slot: SaveSlotId) => {
     const res = persistence.deleteSlot(slot);
+    if (res.ok) {
+      broadcastLog.clear(slot);
+      broadcasts.reload();
+    }
     refreshSaves();
     return res;
   };
@@ -265,6 +283,9 @@ export const App: React.FC = () => {
             dialogueHistory={dialogueHistory}
             unreadLetters={correspondence.unread}
             onReadLetters={correspondence.markRead}
+            heardBroadcasts={broadcasts.heard}
+            unreadBroadcasts={broadcasts.unread}
+            onReadBroadcasts={broadcasts.markRead}
           />
         </main>
       )}

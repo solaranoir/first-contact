@@ -432,5 +432,142 @@
       "approvedDate": "2026-12-24"
     }
   ],
-  "correspondenceNote": "GUG-092: correspondence letters approved by the owner on 2026-12-24 (PR #165). Mara Venn, Inez Vale and Kit Rook are approved for implementation in this scope; NPC biographies and visual identities stay pending (npc-biographies-and-visuals)."
+  "correspondenceNote": "GUG-092: correspondence letters approved by the owner on 2026-12-24 (PR #165). Mara Venn, Inez Vale and Kit Rook are approved for implementation in this scope; NPC biographies and visual identities stay pending (npc-biographies-and-visuals).",
+  "broadcasts": [
+    {
+      "id": "sonde-dust-advisory",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "sonde",
+      "kind": "announcement",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "arrival",
+        "flag": "none"
+      },
+      "branch": "both",
+      "knowledgeHolder": "station",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "porch-repair-exchange",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "homestead",
+      "kind": "announcement",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "arrival",
+        "flag": "none"
+      },
+      "branch": "both",
+      "knowledgeHolder": "station",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "porch-courier-route",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "homestead",
+      "kind": "announcement",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "prepare",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "station",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "gug-076-stations",
+        "kit-rook"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "sonde-badlands-gusts",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "sonde",
+      "kind": "announcement",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "power",
+        "flag": "cableFound"
+      },
+      "branch": "both",
+      "knowledgeHolder": "station",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "nightsky-archive-test",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "nightsky",
+      "kind": "transmission",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "decode",
+        "flag": "relaySolved"
+      },
+      "branch": "both",
+      "knowledgeHolder": "station",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "nightsky-after-reconnect",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "nightsky",
+      "kind": "transmission",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "reconnect",
+      "knowledgeHolder": "station",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "nightsky-after-isolate",
+      "status": "proposed",
+      "source": "src/content/broadcasts.ts",
+      "station": "nightsky",
+      "kind": "transmission",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "isolate",
+      "knowledgeHolder": "station",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "gug-076-stations"
+      ],
+      "contradictions": []
+    }
+  ],
+  "broadcastsNote": "GUG-077 (2026-12-24): broadcasts implemented as PROPOSED story records for owner review."
 }

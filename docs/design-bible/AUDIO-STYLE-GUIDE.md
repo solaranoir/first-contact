@@ -95,6 +95,7 @@ The chosen station is saved as a preference, not in the save game (#76), and sur
 - **Muting and pause:** stations are muted while the receiver panel is open and duck with pause like the music.
 - **Content:** Porch Light plays the theme and two companion tunes. Weather Sonde's chime groups never number three, so nothing echoes the beacon's three-pulse. Long Night plays the motif augmented three times over.
 - **Frequencies:** stations show no frequency, so none can be confused with 7.113 MHz or the GUG-019 carriers.
+- **Broadcasts (GUG-077, proposed):** stations carry text on a teletype line: Weather Sonde reports, Porch Light notices and Long Night transmissions. Playing a station at the ranch for 4 s of game time logs what it carries; see `docs/narrative/BROADCASTS.md`. Still no voices.
 
 ## 5. Sound effects vocabulary
 
