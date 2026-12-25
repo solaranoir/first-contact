@@ -324,6 +324,8 @@ export class FrontierScene extends Phaser.Scene {
       dogTexture: this.scoutView.textureKey,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
+      // GUG-052: atmosphere counts, and whether it is holding still (reduced motion).
+      atmosphere: this.worldRenderer?.atmosphereDiagnostics,
       markersHidden: this.worldRenderer?.markersAreHidden ?? false,
       // GUG-015: decoded texture memory held right now (images and generated canvases).
       textureMemory: measureTextureMemory(
