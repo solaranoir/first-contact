@@ -18,6 +18,8 @@ export type KeyBindings = z.infer<typeof KeyBindingsSchema>;
 export const TEXT_SCALES = [1, 1.15, 1.3, 1.5] as const;
 /** GUG-065: size of the HUD cards and buttons, on top of the text size. */
 export const HUD_SCALES = [0.85, 1, 1.15, 1.3] as const;
+/** GUG-068: camera zoom while following the player, on top of each map's own zoom (100% = as designed). */
+export const CAMERA_ZOOMS = [0.8, 0.9, 1, 1.15, 1.3, 1.5] as const;
 
 const oneOf = <T extends readonly number[]>(values: T) =>
   z
@@ -74,6 +76,8 @@ export const GameSettingsObject = z.object({
   textScale: oneOf(TEXT_SCALES),
   /** GUG-065: HUD size (HUD_SCALES). */
   hudScale: oneOf(HUD_SCALES),
+  /** GUG-068: CAMERA_ZOOMS; bounded at runtime so the view never leaves the map. */
+  cameraZoom: oneOf(CAMERA_ZOOMS),
   keyBindings: KeyBindingsSchema.default({
     moveUp: 'KeyW',
     moveDown: 'KeyS',

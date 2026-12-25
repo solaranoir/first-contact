@@ -24,6 +24,7 @@ import { dispatchWithFeedback } from './session/commands.ts';
 import { useDomainFeedback } from './session/useDomainFeedback.ts';
 import { useGameSession } from './session/useGameSession.ts';
 import { useNotices } from './session/useNotices.ts';
+import { zoomLabel } from '../ui/cameraZoom.ts';
 import { useCorrespondence } from './session/useCorrespondence.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
 import { useDisplayScale } from './settings/useDisplayScale.ts';
@@ -54,7 +55,7 @@ export const App: React.FC = () => {
   const saveConflict = useSyncExternalStore(persistence.subscribeConflict, persistence.getConflict);
 
   const { notice, showNotice, dismissNotice, showNavigationNotice } = useNotices();
-  const { settings, updateSettings, toggleCameraView } = useSettingsController(bridgeRef);
+  const { settings, updateSettings, toggleCameraView, zoomCamera } = useSettingsController(bridgeRef);
   useDisplayScale(settings);
 
   const runCommand = useCallback(
@@ -75,6 +76,14 @@ export const App: React.FC = () => {
     playing: session.screen === 'playing',
     bridgeRef,
     onToggleCamera: toggleCameraView,
+    // GUG-068: - and + step the zoom, with a notice so the change is announced, not only seen.
+    onZoom: (direction) => {
+      const before = settings;
+      const next = zoomCamera(direction);
+      if (before.cameraView === 'overview') showNotice('info', 'Close-up view. Press - or + again to zoom.');
+      else if (next.cameraZoom === before.cameraZoom) showNotice('info', `Zoom is already ${zoomLabel(next.cameraZoom).toLowerCase()}.`);
+      else showNotice('info', `Zoom: ${zoomLabel(next.cameraZoom)}.`);
+    },
     nearbyId: session.nearby?.id ?? null,
   });
 
