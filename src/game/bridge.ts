@@ -75,6 +75,18 @@ export interface GameBridge {
     scout?: { x: number; y: number; mode: string };
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
+    /** GUG-052: atmospheric animation counts and one dust mote's position. */
+    atmosphere?: {
+      glows: number;
+      glowsShown: number;
+      machinery: string[];
+      spins: number;
+      sway: number;
+      motes: number;
+      wisps: number;
+      still: boolean;
+      moteSample: { x: number; y: number } | null;
+    };
     /** GUG-067: photo mode has hidden the interaction markers. */
     markersHidden?: boolean;
     /** GUG-015: decoded texture memory held now, in bytes, and the number of textures. */

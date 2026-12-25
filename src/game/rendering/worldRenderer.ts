@@ -15,10 +15,12 @@ import {
   type OccluderRenderItem,
   type OrganicPathElement,
   type RenderItem,
+  type StateCondition,
   type StateRef,
   type WorldMapDefinition,
   type WorldRect,
 } from '../../world/index.ts';
+import { ATMOSPHERE_PROFILES, MACHINERY_GLOWS, STILL_ALPHA, glowLevel, type AtmosphereProfile, type GlowMode } from './atmosphere.ts';
 import { ACTION_BADGE_DISPLAY, ensureActionBadge, MARKER_COLORS } from './actionBadges.ts';
 import { contactShadowShapes } from './contactShadows.ts';
 import { PAINTERS, paintTerrain, type PaintContext } from './placeholders.ts';
@@ -50,7 +52,11 @@ interface AmbientGlowItem {
   baseAlpha: number;
   speed: number;
   phase: number;
-  mode?: 'smooth' | 'blink';
+  mode?: GlowMode;
+  /** GUG-052: shown only while every condition holds (machinery that follows the story). */
+  conditions?: readonly StateCondition[];
+  /** GUG-052: the machinery art this light belongs to (diagnostics). */
+  source?: string;
 }
 
 interface AmbientSpinItem {
@@ -175,6 +181,9 @@ export class WorldRenderer {
   private readonly ambientSpins: AmbientSpinItem[] = [];
   private readonly dustMotes: DustMote[] = [];
   private readonly windWisps: WindWisp[] = [];
+  /** GUG-052: the last state seen, for machinery lights that follow it; and the last motion mode. */
+  private lastState: GameState | null = null;
+  private stillAtmosphere = false;
   private terrain: Phaser.GameObjects.Graphics | null = null;
   private outerTerrain: Phaser.GameObjects.TileSprite | null = null;
   private contactShadows: Phaser.GameObjects.Graphics | null = null;
@@ -210,8 +219,33 @@ export class WorldRenderer {
       const signature = this.signature(item, state);
       this.live.push({ item, signature, objects: this.instantiate(item, state) });
     }
+    this.lastState = state;
     this.buildAmbientAtmosphere();
+    this.syncGlowConditions();
     this.syncObjectiveHighlights(state);
+  }
+
+  /** GUG-052: machinery lights show only while their visual's state (and their own) holds. */
+  private syncGlowConditions(): void {
+    for (const g of this.ambientGlows) {
+      if (g.conditions) g.glow.setVisible(g.conditions.every((c) => evaluateCondition(this.lastState, c)));
+    }
+  }
+
+  /** GUG-052: counts and one sample, so tests can see atmosphere move, or hold still. */
+  get atmosphereDiagnostics() {
+    const mote = this.dustMotes[0]?.dot;
+    return {
+      glows: this.ambientGlows.length,
+      glowsShown: this.ambientGlows.filter((g) => g.glow.visible).length,
+      machinery: [...new Set(this.ambientGlows.flatMap((g) => (g.source && g.glow.visible ? [g.source] : [])))].sort(),
+      spins: this.ambientSpins.length,
+      sway: this.ambientSway.length,
+      motes: this.dustMotes.filter((m) => m.dot.visible).length,
+      wisps: this.windWisps.filter((w) => w.wisp.visible).length,
+      still: this.stillAtmosphere,
+      moteSample: mote ? { x: mote.x, y: mote.y } : null,
+    };
   }
 
   /** Repaints only items whose bound state changed, and updates objective marker highlights. */
@@ -232,6 +266,8 @@ export class WorldRenderer {
       entry.objects = this.instantiate(entry.item, state);
       entry.signature = signature;
     }
+    this.lastState = state;
+    this.syncGlowConditions();
     this.syncObjectiveHighlights(state);
   }
 
@@ -302,19 +338,24 @@ export class WorldRenderer {
     return this.rings;
   }
 
-  /** Advances subtle ambient ranch animations (strictly frozen under reduced motion). */
+  /**
+   * Advances the ambient animation. GUG-052: under reduced motion everything holds still instead:
+   * plants and pennants rest, lights glow steadily, fans stop, and dust and wind wisps stay where
+   * they are as faint still specks and streaks (a still alternative, not an absence).
+   */
   updateAmbient(dtSeconds: number, reducedMotion: boolean): void {
+    this.stillAtmosphere = reducedMotion;
     if (reducedMotion) {
       for (const sway of this.ambientSway) {
         sway.obj.setScale(sway.baseScaleX, sway.baseScaleY);
         sway.obj.setRotation(0);
       }
-      for (const g of this.ambientGlows) g.glow.setAlpha(g.baseAlpha);
+      for (const g of this.ambientGlows) g.glow.setAlpha(g.baseAlpha * glowLevel(g.mode ?? 'smooth', 0, g.speed, g.phase, true));
       for (const m of this.markers.values()) {
         if (m.chevron.visible) m.chevron.setY(m.baseY - 22);
       }
-      for (const mote of this.dustMotes) mote.dot.setVisible(false);
-      for (const w of this.windWisps) w.wisp.setVisible(false);
+      for (const mote of this.dustMotes) mote.dot.setVisible(true).setAlpha(mote.baseAlpha * STILL_ALPHA);
+      for (const w of this.windWisps) w.wisp.setVisible(true).setAlpha(w.baseAlpha * STILL_ALPHA);
       return;
     }
 
@@ -341,15 +382,8 @@ export class WorldRenderer {
     }
 
     for (const g of this.ambientGlows) {
-      if (g.mode === 'blink') {
-        // Occasional soft amber status pulse on radio equipment
-        const cycle = (t * g.speed + g.phase) % 4.2;
-        const pulse = cycle < 0.75 ? 0.35 + 0.65 * Math.sin((cycle / 0.75) * Math.PI) : 0.25;
-        g.glow.setAlpha(g.baseAlpha * pulse);
-      } else {
-        const pulse = 0.5 + 0.5 * Math.sin(t * g.speed + g.phase);
-        g.glow.setAlpha(g.baseAlpha * (0.35 + 0.65 * pulse));
-      }
+      if (!g.glow.visible) continue;
+      g.glow.setAlpha(g.baseAlpha * glowLevel(g.mode ?? 'smooth', t, g.speed, g.phase, false));
     }
 
     for (const m of this.markers.values()) {
@@ -683,10 +717,8 @@ export class WorldRenderer {
     this.contactShadows = g;
   }
 
-  /** Subtle outdoor ambient life for Standing Wave Ranch and Redshift Badlands. */
+  /** Ambient life: outdoor lights, fans, dust and wind; GUG-052 adds observatory machinery and indoor dust. */
   private buildAmbientAtmosphere(): void {
-    if (this.map.id !== 'ranch' && this.map.id !== 'canyon') return;
-
     const addGlow = (
       x: number,
       y: number,
@@ -695,13 +727,35 @@ export class WorldRenderer {
       baseAlpha: number,
       speed: number,
       phase: number,
-      mode: 'smooth' | 'blink' = 'smooth',
+      mode: GlowMode = 'smooth',
+      conditions?: readonly StateCondition[],
+      source?: string,
     ) => {
       const glow = this.scene.add
         .circle(x, y, radius, color, baseAlpha)
         .setDepth(LAYER_BASE.atmosphere + 2);
-      this.ambientGlows.push({ glow, baseAlpha, speed, phase, mode });
+      this.ambientGlows.push({ glow, baseAlpha, speed, phase, mode, ...(conditions ? { conditions } : {}), ...(source ? { source } : {}) });
     };
+
+    // GUG-052: machinery lights from the table, following their visual's state and their own.
+    for (const item of this.plan) {
+      if (item.kind !== 'visual') continue;
+      const specs = MACHINERY_GLOWS[item.assetId];
+      if (!specs) continue;
+      const { x, y, width, height } = item.rect;
+      for (const s of specs) {
+        const fx = item.flipX ? 1 - s.fx : s.fx;
+        const conditions = [item.visibleWhen, s.when].filter((c): c is StateCondition => c !== undefined);
+        addGlow(x + width * fx, y + height * s.fy, s.radius, s.color, s.alpha, s.speed, s.phase + x * 0.004, s.mode, conditions, item.assetId);
+      }
+    }
+
+    const profile = (ATMOSPHERE_PROFILES as Readonly<Record<string, AtmosphereProfile | undefined>>)[this.map.id];
+    if (!profile) return;
+    if (this.map.id !== 'ranch' && this.map.id !== 'canyon') {
+      this.buildDustAndWind(profile);
+      return;
+    }
 
     if (this.map.id === 'ranch') {
       // Standing Wave antenna finial pulse & cabin porch radio console indicator
@@ -784,49 +838,47 @@ export class WorldRenderer {
       }
     }
 
-    // Occasional restrained drifting desert dust particles (warm cream on Ranch, dry ochre on Badlands)
+    this.buildDustAndWind(profile);
+  }
+
+  /** Drifting dust motes and wind wisps from the map's atmosphere profile (GUG-052). */
+  private buildDustAndWind(profile: AtmosphereProfile): void {
     const { width, height } = this.map.bounds;
-    const isCanyon = this.map.id === 'canyon';
-    const moteCount = isCanyon ? 15 : 12;
-    const moteColor = isCanyon ? 0xf2d4a8 : 0xf4ead6;
-    for (let i = 0; i < moteCount; i++) {
+    const { dust, wisps } = profile;
+    for (let i = 0; i < dust.count; i++) {
       const x = (i * 211 + 83) % width;
       const y = ((i * 137 + 110) % (height - 120)) + 60;
       const radius = i % 3 === 0 ? 1.9 : 1.3;
       const baseAlpha = i % 2 === 0 ? 0.21 : 0.14;
-      const dot = this.scene.add
-        .circle(x, y, radius, moteColor, baseAlpha)
-        .setDepth(LAYER_BASE.atmosphere + 1);
+      const dot = this.scene.add.circle(x, y, radius, dust.color, baseAlpha).setDepth(LAYER_BASE.atmosphere + 1);
       this.dustMotes.push({
         dot,
-        vx: (isCanyon ? 10 : 7) + (i % 4) * 3.2,
-        vy: -1.2 + (i % 3) * 1.2,
+        vx: dust.driftX + (i % 4) * 3.2,
+        vy: dust.driftY + (i % 3) * dust.riseStep,
         baseAlpha,
         phase: i * 0.79,
       });
     }
 
-    // Subtle horizontal desert wind-gust dust wisps drifting across open Badlands corridors
-    if (isCanyon) {
-      const wispCount = 7;
-      for (let i = 0; i < wispCount; i++) {
-        const x = (i * 233 + 120) % width;
-        const y = 140 + ((i * 127) % (height - 260));
-        const rw = 88 + (i % 3) * 38;
-        const rh = 7 + (i % 2) * 3;
-        const baseAlpha = 0.065 + (i % 2) * 0.025;
-        const wisp = this.scene.add
-          .ellipse(x, y, rw, rh, 0xf1d4ae, baseAlpha)
-          .setRotation(-0.04 + (i % 3) * 0.03)
-          .setDepth(LAYER_BASE.atmosphere + 1);
-        this.windWisps.push({
-          wisp,
-          vx: 22 + (i % 3) * 8,
-          vy: -1.5 + (i % 3) * 1.4,
-          baseAlpha,
-          phase: i * 1.13,
-        });
-      }
+    // Subtle horizontal wind-gust wisps drifting across open ground.
+    if (!wisps) return;
+    for (let i = 0; i < wisps.count; i++) {
+      const x = (i * 233 + 120) % width;
+      const y = 140 + ((i * 127) % (height - 260));
+      const rw = 88 + (i % 3) * 38;
+      const rh = 7 + (i % 2) * 3;
+      const baseAlpha = wisps.alpha + (i % 2) * 0.025;
+      const wisp = this.scene.add
+        .ellipse(x, y, rw, rh, wisps.color, baseAlpha)
+        .setRotation(-0.04 + (i % 3) * 0.03)
+        .setDepth(LAYER_BASE.atmosphere + 1);
+      this.windWisps.push({
+        wisp,
+        vx: wisps.speed + (i % 3) * 8,
+        vy: -1.5 + (i % 3) * 1.4,
+        baseAlpha,
+        phase: i * 1.13,
+      });
     }
   }
 
