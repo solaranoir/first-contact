@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { liftedDepth } from '../rendering/lighting.ts';
 import { LAYER_BASE, type NavigationPoint } from '../../world/index.ts';
 
 /**
@@ -25,6 +26,7 @@ export class NavigationMarker {
   private readonly destination: Phaser.GameObjects.Graphics;
   private readonly rejected: Phaser.GameObjects.Graphics;
   private pulseTime = 0;
+  private lifted = false;
   private rejectedMs = 0;
 
   constructor(scene: Phaser.Scene) {
@@ -47,6 +49,14 @@ export class NavigationMarker {
   }
 
   /** Dashed trail from the player through the remaining waypoints (guided travel only). */
+  /** GUG-053: route markers rise above the time-of-day wash while it shows. */
+  setLifted(lifted: boolean): void {
+    if (lifted === this.lifted) return;
+    this.lifted = lifted;
+    this.trail.setDepth(lifted ? liftedDepth(MARKER_DEPTH - 1) : MARKER_DEPTH - 1);
+    this.destination.setDepth(lifted ? liftedDepth(MARKER_DEPTH) : MARKER_DEPTH);
+  }
+
   drawTrail(from: NavigationPoint, waypoints: readonly NavigationPoint[]): void {
     const g = this.trail;
     g.clear();

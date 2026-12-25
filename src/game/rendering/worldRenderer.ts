@@ -19,6 +19,7 @@ import {
   type WorldMapDefinition,
   type WorldRect,
 } from '../../world/index.ts';
+import { WASH_DEPTH, boostFor, liftedDepth, skyLit, type Wash } from './lighting.ts';
 import { ACTION_BADGE_DISPLAY, ensureActionBadge, MARKER_COLORS } from './actionBadges.ts';
 import { contactShadowShapes } from './contactShadows.ts';
 import { PAINTERS, paintTerrain, type PaintContext } from './placeholders.ts';
@@ -75,6 +76,8 @@ interface WindWisp {
 }
 
 const warnedAssets = new Set<string>();
+/** GUG-053: how far the time-of-day wash reaches beyond the map edge. */
+const WASH_MARGIN = 2400;
 
 function drawSplineStroke(ctx: CanvasRenderingContext2D, points: readonly { x: number; y: number }[]): void {
   if (points.length < 2) return;
@@ -170,6 +173,11 @@ export class WorldRenderer {
   /** GUG-067: every marker object, so photo mode can hide the world's interface for a clean shot. */
   private readonly markerObjects = new Set<Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha>();
   private markersHidden = false;
+  /** GUG-053: time-of-day wash, lamp boost, and whether markers are lifted above the wash. */
+  private wash: Phaser.GameObjects.Rectangle | null = null;
+  private washState = { color: 0xffffff, alpha: 0 };
+  private glowBoost = 1;
+  private markersLifted = false;
   private readonly ambientSway: AmbientSwayItem[] = [];
   private readonly ambientGlows: AmbientGlowItem[] = [];
   private readonly ambientSpins: AmbientSpinItem[] = [];
@@ -251,6 +259,46 @@ export class WorldRenderer {
     return this.markersHidden;
   }
 
+  /**
+   * GUG-053: time-of-day lighting. Sky-lit maps get a multiplied colour wash above every world
+   * layer; interaction markers lift above it while it shows, and lamps glow brighter.
+   */
+  setLighting(wash: Wash): void {
+    const showing = wash.alpha > 0.005;
+    this.glowBoost = wash.glowBoost;
+    if (!this.wash && showing && skyLit(this.map.id)) {
+      const { width, height } = this.map.bounds;
+      // Larger than the map, so Overview and the backdrop beyond the edge share the light.
+      this.wash = this.scene.add
+        .rectangle(-WASH_MARGIN, -WASH_MARGIN, width + WASH_MARGIN * 2, height + WASH_MARGIN * 2, wash.color, 1)
+        .setOrigin(0, 0)
+        .setDepth(WASH_DEPTH)
+        .setBlendMode(Phaser.BlendModes.MULTIPLY);
+    }
+    if (this.wash) {
+      this.wash.setFillStyle(wash.color, 1).setAlpha(wash.alpha).setVisible(showing);
+    }
+    if (showing !== this.markersLifted) {
+      this.markersLifted = showing;
+      for (const o of this.markerObjects) {
+        if (!o.active) this.markerObjects.delete(o);
+        else this.applyMarkerDepth(o);
+      }
+    }
+    this.washState = { color: wash.color, alpha: showing ? wash.alpha : 0 };
+  }
+
+  private applyMarkerDepth(o: Phaser.GameObjects.GameObject): void {
+    const base = o.getData('baseDepth') as number | undefined;
+    if (base === undefined || !('setDepth' in o)) return;
+    (o as unknown as Phaser.GameObjects.Components.Depth).setDepth(this.markersLifted ? liftedDepth(base) : base);
+  }
+
+  /** GUG-053: the wash now, and whether markers sit above it. */
+  get lightingDiagnostics() {
+    return { washColor: this.washState.color, washAlpha: this.washState.alpha, markersLifted: this.markersLifted, glowBoost: this.glowBoost };
+  }
+
   /** Toggle persistent landmark labels (accessibility / navigation-assistance mode). */
   setPersistentLabels(enabled: boolean): void {
     this.persistentLabels = enabled;
@@ -309,7 +357,7 @@ export class WorldRenderer {
         sway.obj.setScale(sway.baseScaleX, sway.baseScaleY);
         sway.obj.setRotation(0);
       }
-      for (const g of this.ambientGlows) g.glow.setAlpha(g.baseAlpha);
+      for (const g of this.ambientGlows) g.glow.setAlpha(Math.min(1, g.baseAlpha * boostFor(g.glow.radius, this.glowBoost)));
       for (const m of this.markers.values()) {
         if (m.chevron.visible) m.chevron.setY(m.baseY - 22);
       }
@@ -345,10 +393,10 @@ export class WorldRenderer {
         // Occasional soft amber status pulse on radio equipment
         const cycle = (t * g.speed + g.phase) % 4.2;
         const pulse = cycle < 0.75 ? 0.35 + 0.65 * Math.sin((cycle / 0.75) * Math.PI) : 0.25;
-        g.glow.setAlpha(g.baseAlpha * pulse);
+        g.glow.setAlpha(Math.min(1, g.baseAlpha * pulse * boostFor(g.glow.radius, this.glowBoost)));
       } else {
         const pulse = 0.5 + 0.5 * Math.sin(t * g.speed + g.phase);
-        g.glow.setAlpha(g.baseAlpha * (0.35 + 0.65 * pulse));
+        g.glow.setAlpha(Math.min(1, g.baseAlpha * (0.35 + 0.65 * pulse) * boostFor(g.glow.radius, this.glowBoost)));
       }
     }
 
@@ -411,6 +459,8 @@ export class WorldRenderer {
   }
 
   destroy(): void {
+    this.wash?.destroy();
+    this.wash = null;
     for (const entry of this.live) for (const obj of entry.objects) obj.destroy();
     this.live.length = 0;
     this.rings.clear();
@@ -1042,6 +1092,8 @@ export class WorldRenderer {
       const alpha = o as Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha;
       this.markerObjects.add(alpha);
       if (this.markersHidden) alpha.setAlpha(0);
+      o.setData('baseDepth', (o as unknown as Phaser.GameObjects.Components.Depth).depth);
+      if (this.markersLifted) this.applyMarkerDepth(o);
     }
     return objects;
   }

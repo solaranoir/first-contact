@@ -21,6 +21,8 @@ export type Diagnostics = {
   /** Scout's position and follow mode (GUG-011). */
   scout?: { x: number; y: number; mode: string };
   frame: number;
+  /** GUG-053: time-of-day lighting. */
+  lighting?: { time: string; washColor?: number; washAlpha?: number; markersLifted?: boolean; glowBoost?: number };
   /** GUG-015: decoded texture memory held now. */
   textureMemory?: {
     bytes: number;

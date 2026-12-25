@@ -1,5 +1,6 @@
 import { STATION_IDS } from '../content/stations.ts';
 import { z } from 'zod';
+import { TIME_OF_DAY_SETTINGS } from '../content/timeOfDay.ts';
 import type { StorageLike } from './saveRepository.ts';
 
 export const SETTINGS_KEY = 'gug.settings.v1';
@@ -78,6 +79,8 @@ export const GameSettingsObject = z.object({
   hudScale: oneOf(HUD_SCALES),
   /** GUG-068: CAMERA_ZOOMS; bounded at runtime so the view never leaves the map. */
   cameraZoom: oneOf(CAMERA_ZOOMS),
+  /** GUG-053: outdoor lighting: a fixed time of day, or 'passing'. Day is the designed look. */
+  timeOfDay: z.enum(TIME_OF_DAY_SETTINGS).catch('day').default('day'),
   keyBindings: KeyBindingsSchema.default({
     moveUp: 'KeyW',
     moveDown: 'KeyS',
