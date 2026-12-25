@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { soundAdapter } from '../../audio/soundAdapter.ts';
 import type { GameBridge } from '../../game/bridge.ts';
-import { settingsRepository, type GameSettings } from '../../persistence/settingsRepository.ts';
+import { steppedZoom } from '../../game/camera/cameraModes.ts';
+import { CAMERA_ZOOMS, settingsRepository, type GameSettings } from '../../persistence/settingsRepository.ts';
 
 export function toggledCameraView(settings: GameSettings): GameSettings {
   return { ...settings, cameraView: settings.cameraView === 'overview' ? 'closeup' : 'overview' };
+}
+
+/**
+ * GUG-068: one zoom step in or out. Zooming from Overview returns to Close-up, where zoom applies,
+ * so a key press always shows its effect.
+ */
+export function zoomedSettings(settings: GameSettings, direction: 1 | -1): GameSettings {
+  if (settings.cameraView === 'overview') return { ...settings, cameraView: 'closeup' };
+  return { ...settings, cameraZoom: steppedZoom(CAMERA_ZOOMS, settings.cameraZoom, direction) };
 }
 
 /**
@@ -48,5 +58,14 @@ export function useSettingsController(bridgeRef: MutableRefObject<GameBridge | n
     };
   }, []);
 
-  return { settings, updateSettings, toggleCameraView };
+  const zoomCamera = useCallback(
+    (direction: 1 | -1) => {
+      const next = zoomedSettings(settingsRef.current, direction);
+      updateSettings(next);
+      return next;
+    },
+    [updateSettings],
+  );
+
+  return { settings, updateSettings, toggleCameraView, zoomCamera };
 }

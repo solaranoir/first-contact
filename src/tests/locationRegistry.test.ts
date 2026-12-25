@@ -181,7 +181,8 @@ describe('GUG-009 a new location is data, not code', () => {
 describe('GUG-009 camera metadata lives on the map', () => {
   it('keeps Overview on the ranch and canyon only, as before', () => {
     expect(LOCATION_IDS.filter(cameraToggleAvailable)).toEqual(['ranch', 'canyon']);
-    expect(worldMapFor('observatory').camera).toEqual({ overview: false, explorationZoom: 1, inspection: false });
+    // GUG-068 (owner decision): a wall-steel backdrop beyond the room's edge; zoom and Overview unchanged.
+    expect(worldMapFor('observatory').camera).toEqual({ overview: false, explorationZoom: 1, inspection: false, backdrop: '#3B4342' });
   });
 
   it('keeps the old zooms, ranch Inspection and backdrops', () => {
