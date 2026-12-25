@@ -89,6 +89,12 @@ export const App: React.FC = () => {
     soundAdapter.setMusic(station ? null : musicFor(ambience, state.decision));
   }, [ambience, state.decision, state.location, settings.radioStation, session.screen]);
 
+  const [photoHudHidden, setPhotoHudHidden] = useState(true);
+  // GUG-067: "Hide HUD" in photo mode also hides the world's interaction markers.
+  const photoClean = modal?.type === 'photo' && photoHudHidden;
+  useEffect(() => {
+    bridgeRef.current?.setWorldMarkersHidden(photoClean);
+  }, [photoClean, bridgeRef]);
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
   // GUG-092: letters from the radio correspondents arrive as the story reaches them.
   const correspondence = useCorrespondence(state, session.screen === 'playing', showNotice);
@@ -228,6 +234,8 @@ export const App: React.FC = () => {
             aria-label={`Top-down map of ${state.location}. Use WASD or Arrow keys to walk, or press L for a keyboard-accessible landmark directory.`}
           />
 
+          {/* GUG-067: photo mode can hide the HUD for a clean shot. */}
+          {!(modal?.type === 'photo' && photoHudHidden) && (
           <GameHud
             inputMode={inputMode}
             state={state}
@@ -247,6 +255,7 @@ export const App: React.FC = () => {
             companionStatus={session.companionStatus}
             onCancelTravel={() => bridgeRef.current?.cancelNavigation()}
           />
+          )}
 
           <ModalLayer
             modal={modal}
@@ -265,6 +274,9 @@ export const App: React.FC = () => {
             dialogueHistory={dialogueHistory}
             unreadLetters={correspondence.unread}
             onReadLetters={correspondence.markRead}
+            photoHudHidden={photoHudHidden}
+            onPhotoHudHiddenChange={setPhotoHudHidden}
+            getGameCanvas={() => bridgeRef.current?.getCanvas() ?? null}
           />
         </main>
       )}

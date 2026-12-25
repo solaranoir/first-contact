@@ -14,6 +14,8 @@ import { ObservatoryConsolePanel } from '../../ui/panels/ObservatoryConsolePanel
 import { WorkshopPanel } from '../../ui/panels/WorkshopPanel.tsx';
 import { DialoguePanel } from '../../ui/panels/DialoguePanel.tsx';
 import { JournalPanel } from '../../ui/panels/JournalPanel.tsx';
+import { mapFor } from '../../content/index.ts';
+import { PhotoMode } from '../../ui/photo/PhotoMode.tsx';
 import { InventoryPanel } from '../../ui/panels/InventoryPanel.tsx';
 import { PauseSettingsPanel } from '../../ui/panels/PauseSettingsPanel.tsx';
 import { EndingPanel } from '../../ui/panels/EndingPanel.tsx';
@@ -52,6 +54,10 @@ interface ModalLayerProps {
   /** GUG-092: letters that arrived this session, unread. */
   unreadLetters?: readonly string[];
   onReadLetters?: () => void;
+  /** GUG-067 photo mode: whether the HUD is hidden, and the game canvas to capture. */
+  photoHudHidden?: boolean;
+  onPhotoHudHiddenChange?: (hidden: boolean) => void;
+  getGameCanvas?: () => HTMLCanvasElement | null;
 }
 
 /**
@@ -84,6 +90,9 @@ const PanelContent: React.FC<ModalLayerProps> = ({
   dialogueHistory = [],
   unreadLetters,
   onReadLetters,
+  photoHudHidden = true,
+  onPhotoHudHiddenChange,
+  getGameCanvas,
 }) => {
   switch (modal?.type) {
     case undefined:
@@ -206,6 +215,7 @@ const PanelContent: React.FC<ModalLayerProps> = ({
             dispatchWithFeedback({ type: 'UPDATE_PROFILE', playerName, dogName });
           }}
           onReturnToTitle={onReturnToTitle}
+          onOpenPhotoMode={() => openModal({ type: 'photo' })}
           onClose={closeModal}
         />
       );
@@ -213,5 +223,15 @@ const PanelContent: React.FC<ModalLayerProps> = ({
       return <SaveConflictPanel onLoadLatest={onLoadLatestSave} onKeepThisTab={onKeepThisTab} onClose={closeModal} />;
     case 'ending':
       return <EndingPanel state={state} onContinueExploring={closeModal} onReturnToTitle={onReturnToTitle} />;
+    case 'photo':
+      return (
+        <PhotoMode
+          locationName={mapFor(state.location).name}
+          hudHidden={photoHudHidden}
+          onHudHiddenChange={onPhotoHudHiddenChange ?? (() => {})}
+          getCanvas={getGameCanvas ?? (() => null)}
+          onClose={closeModal}
+        />
+      );
   }
 };

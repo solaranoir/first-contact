@@ -167,6 +167,9 @@ export class WorldRenderer {
   private readonly live: LiveItem[] = [];
   private readonly rings = new Map<string, Phaser.GameObjects.Arc>();
   private readonly markers = new Map<string, MarkerVisuals>();
+  /** GUG-067: every marker object, so photo mode can hide the world's interface for a clean shot. */
+  private readonly markerObjects = new Set<Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha>();
+  private markersHidden = false;
   private readonly ambientSway: AmbientSwayItem[] = [];
   private readonly ambientGlows: AmbientGlowItem[] = [];
   private readonly ambientSpins: AmbientSpinItem[] = [];
@@ -230,6 +233,22 @@ export class WorldRenderer {
       entry.signature = signature;
     }
     this.syncObjectiveHighlights(state);
+  }
+
+  /**
+   * GUG-067: hides every interaction marker (badge, ring, objective highlight, label) by alpha, so
+   * the visibility rules for labels and objective highlights are untouched and return as they were.
+   */
+  setMarkersHidden(hidden: boolean): void {
+    this.markersHidden = hidden;
+    for (const o of this.markerObjects) {
+      if (!o.active) this.markerObjects.delete(o);
+      else o.setAlpha(hidden ? 0 : 1);
+    }
+  }
+
+  get markersAreHidden(): boolean {
+    return this.markersHidden;
   }
 
   /** Toggle persistent landmark labels (accessibility / navigation-assistance mode). */
@@ -1019,6 +1038,11 @@ export class WorldRenderer {
 
     objects.push(label);
     this.markers.set(obj.id, { ring, objectiveRing, chevron, label, baseY: obj.y });
+    for (const o of objects) {
+      const alpha = o as Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha;
+      this.markerObjects.add(alpha);
+      if (this.markersHidden) alpha.setAlpha(0);
+    }
     return objects;
   }
 }

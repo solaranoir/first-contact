@@ -34,7 +34,12 @@ export interface GameBridgeCallbacks {
 }
 
 export interface GameBridge {
-  setPaused: (paused: boolean) => void;
+  /** `checkpoint: false` pauses without saving the position (GUG-067 photo mode changes no save). */
+  setPaused: (paused: boolean, options?: { checkpoint?: boolean }) => void;
+  /** GUG-067: the game's canvas, for photo mode to read. */
+  getCanvas: () => HTMLCanvasElement | null;
+  /** GUG-067: hides the world's interaction markers (badges, rings, labels) for photo mode. */
+  setWorldMarkersHidden: (hidden: boolean) => void;
   setVirtualInput: (vec: VirtualInputVector) => void;
   updateSettings: (settings: GameSettings) => void;
   triggerInteract: () => void;
@@ -68,6 +73,8 @@ export interface GameBridge {
     scout?: { x: number; y: number; mode: string };
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
+    /** GUG-067: photo mode has hidden the interaction markers. */
+    markersHidden?: boolean;
     /** GUG-015: decoded texture memory held now, in bytes, and the number of textures. */
     textureMemory?: import('./rendering/assetLoading.ts').TextureMemoryReport;
   };
