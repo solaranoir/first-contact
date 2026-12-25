@@ -324,6 +324,7 @@ export class FrontierScene extends Phaser.Scene {
       dogTexture: this.scoutView.textureKey,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
+      markersHidden: this.worldRenderer?.markersAreHidden ?? false,
       // GUG-015: decoded texture memory held right now (images and generated canvases).
       textureMemory: measureTextureMemory(
         this.textures.getTextureKeys().map((key) => ({ key, source: this.textures.get(key).source })),
@@ -333,6 +334,11 @@ export class FrontierScene extends Phaser.Scene {
 
   public commitCheckpoint(): void {
     this.movement.commitCheckpoint();
+  }
+
+  /** GUG-067: photo mode hides the world's interaction markers for a clean shot. */
+  public setWorldMarkersHidden(hidden: boolean): void {
+    this.worldRenderer?.setMarkersHidden(hidden);
   }
 
   /**

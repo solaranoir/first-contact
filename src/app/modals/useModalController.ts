@@ -46,11 +46,14 @@ export function useModalController({
 
   // Freeze Phaser movement while a modal is open; contextual panels leave the world running.
   const paused = layerOf(modal) === 'modal';
+  const photo = modal?.type === 'photo';
   useEffect(() => {
-    bridgeRef.current?.setPaused(paused);
+    // GUG-067: photo mode freezes the world without the pause checkpoint, so no save changes.
+    if (photo) bridgeRef.current?.setPaused(true, { checkpoint: false });
+    else bridgeRef.current?.setPaused(paused);
     // GUG-074: the ambient pad pauses with the game; interface clicks still sound.
     soundAdapter.setPaused(paused);
-  }, [paused, bridgeRef]);
+  }, [paused, photo, bridgeRef]);
 
   // Walking away: runs only when the nearby object changes, so an interaction that reports
   // its object after opening the panel doesn't close it.

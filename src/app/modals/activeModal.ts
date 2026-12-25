@@ -18,6 +18,8 @@ export type ActiveModal =
   | { type: 'pause' }
   /** GUG-012: another tab or window saved over this session's save. */
   | { type: 'save-conflict' }
-  | { type: 'ending' };
+  | { type: 'ending' }
+  /** GUG-067: photo mode. Pauses the world without saving; changes nothing in the save. */
+  | { type: 'photo' };
 
 export type OpenModal = Exclude<ActiveModal, null>;
