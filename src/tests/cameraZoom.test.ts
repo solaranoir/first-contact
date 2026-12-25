@@ -65,6 +65,12 @@ describe('GUG-068 camera zoom', () => {
     expect(coverZoom(1280, 720, 960, 768)).toBeCloseTo(1.3333, 3);
   });
 
+  it('gives the observatory a wall-steel backdrop beyond its edge (owner decision), not the dark cliff colour', () => {
+    const observatory = WORLD_MAPS.observatory!;
+    expect(observatory.camera.backdrop).toBe('#3B4342');
+    expect(observatory.camera.backdrop).not.toBe(observatory.terrain.palette.cliff);
+  });
+
   it('steps in and out, staying at the ends', () => {
     expect(steppedZoom(CAMERA_ZOOMS, 1, 1)).toBe(1.15);
     expect(steppedZoom(CAMERA_ZOOMS, 1, -1)).toBe(0.9);

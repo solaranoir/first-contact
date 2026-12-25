@@ -25,6 +25,9 @@ export const OBSERVATORY_MAP = {
     "An octagonal steel-and-brass listening station beneath a giant desert moon window. Storage alcove with salvage crate to the west, main power junction to the southwest, relay rack to the east, central telemetry console ahead, and airlock exit south.",
   // Bounds and default spawn are owned by the domain (single source of truth).
   bounds: { width: GEO.widthPx, height: GEO.heightPx },
+  // GUG-068 (owner decision): in a window wider than the room, the area beyond the map edge is the
+  // outer wall panels’ steel (#616968) in shadow, so it reads as more wall, not a void.
+  camera: { backdrop: '#3B4342' },
   spawns: [{ id: 'default', purpose: 'default', position: GEO.spawn }],
   terrain: {
     palette: { ground: '#263C46', groundAlt: '#1F333C', path: '#35505C', cliff: '#122027', accent: '#D6A050' },
