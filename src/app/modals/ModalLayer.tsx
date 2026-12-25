@@ -54,6 +54,10 @@ interface ModalLayerProps {
   /** GUG-092: letters that arrived this session, unread. */
   unreadLetters?: readonly string[];
   onReadLetters?: () => void;
+  /** GUG-077: broadcasts heard in this journey, and those heard this session not yet read. */
+  heardBroadcasts?: readonly string[];
+  unreadBroadcasts?: readonly string[];
+  onReadBroadcasts?: () => void;
   /** GUG-067 photo mode: whether the HUD is hidden, and the game canvas to capture. */
   photoHudHidden?: boolean;
   onPhotoHudHiddenChange?: (hidden: boolean) => void;
@@ -90,6 +94,9 @@ const PanelContent: React.FC<ModalLayerProps> = ({
   dialogueHistory = [],
   unreadLetters,
   onReadLetters,
+  heardBroadcasts,
+  unreadBroadcasts,
+  onReadBroadcasts,
   photoHudHidden = true,
   onPhotoHudHiddenChange,
   getGameCanvas,
@@ -186,7 +193,15 @@ const PanelContent: React.FC<ModalLayerProps> = ({
       );
     case 'journal':
       return (
-        <JournalPanel state={state} onClose={closeModal} unreadLetters={unreadLetters} onReadLetters={onReadLetters} />
+        <JournalPanel
+          state={state}
+          onClose={closeModal}
+          unreadLetters={unreadLetters}
+          onReadLetters={onReadLetters}
+          heardBroadcasts={heardBroadcasts}
+          unreadBroadcasts={unreadBroadcasts}
+          onReadBroadcasts={onReadBroadcasts}
+        />
       );
     case 'inventory':
       return <InventoryPanel state={state} onClose={closeModal} />;

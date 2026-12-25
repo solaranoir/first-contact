@@ -6,6 +6,7 @@
 | [canon-register.json](./canon-register.json) | Machine-readable canon: territories, mission, facts, characters, mysteries, approved and pending decisions. Validated by `src/tests/canonRegister.test.ts`. |
 | [SOURCE-RECONCILIATION.md](./SOURCE-RECONCILIATION.md) | Source-to-canon mapping against the live repository, plus documented discrepancies. |
 | [CORRESPONDENCE.md](./CORRESPONDENCE.md) | GUG-092 radio letters from Mara Venn, Inez Vale and Kit Rook (**approved** 2026-12-24), with their full text and continuity checklist. |
+| [BROADCASTS.md](./BROADCASTS.md) | GUG-077 fictional broadcasts on the ranch radio's stations, **approved** 2026-12-24, with transcripts and checklist. |
 | [VERIFICATION.md](./VERIFICATION.md) | The integration and verification handoff that accompanied the bible, kept for the record. |
 
 ## Approval status
