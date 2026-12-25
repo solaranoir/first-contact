@@ -4,11 +4,10 @@ import { missionStep, stepIndex } from '../domain/index.ts';
 /**
  * GUG-092: recurring radio correspondents and their letters.
  *
- * STATUS: PROPOSED. Mara Venn, Inez Vale and Kit Rook are Lore Bible "approved candidates": their
- * names and broad roles are approved, but implementation and anything biographical are not. Every
- * letter here is a proposed story record (docs/narrative/canon-register.json, `correspondence`)
- * until the owner approves it. The letters keep to the approved roles, invent no biography or
- * appearance, confirm no mystery (M-01–M-06), make no branch claim before the decision, and give
+ * STATUS: APPROVED by the owner on 2026-12-24 (PR #165). Mara Venn, Inez Vale and Kit Rook are
+ * approved in this scope: their names, broad roles and these letters (canon-register.json,
+ * `correspondence`). Their biographies, appearances and pronouns remain pending, so letters invent
+ * none. They confirm no mystery (M-01–M-06), make no branch claim before the decision, and give
  * both endings letters of equal weight.
  *
  * Letters arrive as text packets on the ranch receiver, so their transcript is the letter itself.

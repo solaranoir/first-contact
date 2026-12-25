@@ -125,9 +125,9 @@ Every effect is short (under 0.6 s, stingers under 2 s), starts within 10 ms of 
 | `scoutSniff` | A dialogue shows Scout sniffing | Three quick sniffs |
 | `scoutHuff` | A dialogue shows Scout curious or alert; he gets back to her after falling behind (at most every 20 s) | A soft, contented huff |
 | `scoutWag` | A dialogue shows Scout happy | Three soft tail thumps on the ground |
-| `callMara` | A letter from Mara Venn arrives (GUG-092, proposed; Radio & Dialogue bus) | Two low brass-like notes, rising |
-| `callInez` | A letter from Inez Vale arrives (GUG-092, proposed; Radio & Dialogue bus) | A soft falling fifth |
-| `callKit` | A letter from Kit Rook arrives (GUG-092, proposed; Radio & Dialogue bus) | A quick upward skip, like a bell on a mail bag |
+| `callMara` | A letter from Mara Venn arrives (GUG-092; Radio & Dialogue bus) | Two low brass-like notes, rising |
+| `callInez` | A letter from Inez Vale arrives (GUG-092; Radio & Dialogue bus) | A soft falling fifth |
+| `callKit` | A letter from Kit Rook arrives (GUG-092; Radio & Dialogue bus) | A quick upward skip, like a bell on a mail bag |
 
 ### 5.2 Planned families
 

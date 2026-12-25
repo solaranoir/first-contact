@@ -218,21 +218,24 @@
     },
     {
       "id": "mara-venn",
-      "status": "approved-candidate",
-      "implementationApproved": false,
-      "proposedImplementation": "GUG-092"
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "inez-vale",
-      "status": "approved-candidate",
-      "implementationApproved": false,
-      "proposedImplementation": "GUG-092"
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "kit-rook",
-      "status": "approved-candidate",
-      "implementationApproved": false,
-      "proposedImplementation": "GUG-092"
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     }
   ],
   "mysteries": [
@@ -290,7 +293,7 @@
   "correspondence": [
     {
       "id": "kit-first-packet",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "kit-rook",
       "senderTerritory": "the-drift",
@@ -305,11 +308,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "inez-greenhouse-care",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "inez-vale",
       "senderTerritory": "verdant-reach",
@@ -324,11 +328,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "mara-relay-notes",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "mara-venn",
       "senderTerritory": "copper-meridian",
@@ -343,11 +348,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "mara-after-reconnect",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "mara-venn",
       "senderTerritory": "copper-meridian",
@@ -362,11 +368,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "mara-after-isolate",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "mara-venn",
       "senderTerritory": "copper-meridian",
@@ -381,11 +388,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "kit-pre-amp",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "kit-rook",
       "senderTerritory": "the-drift",
@@ -400,11 +408,12 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "inez-beans",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/correspondence.ts",
       "from": "inez-vale",
       "senderTerritory": "verdant-reach",
@@ -419,8 +428,9 @@
       "dependsOn": [
         "recurring-character-candidates"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
     }
   ],
-  "correspondenceNote": "GUG-092 (2026-12-24): letters implemented as PROPOSED story records for owner review; candidates' implementationApproved stays false until approved."
+  "correspondenceNote": "GUG-092: correspondence letters approved by the owner on 2026-12-24 (PR #165). Mara Venn, Inez Vale and Kit Rook are approved for implementation in this scope; NPC biographies and visual identities stay pending (npc-biographies-and-visuals)."
 }

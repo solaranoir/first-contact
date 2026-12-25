@@ -1,6 +1,6 @@
-# Radio correspondence (GUG-092): PROPOSED
+# Radio correspondence (GUG-092): APPROVED
 
-**Status: proposed, for owner review.** Mara Venn, Inez Vale and Kit Rook are approved *candidates* (Lore Bible, 2026-12-15). These letters implement them in the game, but nothing here is canon until the owner approves it. Each letter is a `proposed` record in [canon-register.json](./canon-register.json) (`correspondence`), and the candidates keep `implementationApproved: false`.
+**Status: approved by the owner on 2026-12-24 (PR #165).** Mara Venn, Inez Vale and Kit Rook were approved candidates (Lore Bible, 2026-12-15); the owner has now approved them for implementation in this scope: their names, broad roles and the letters below. Each letter is an `approved` record in [canon-register.json](./canon-register.json) (`correspondence`). Their biographies, appearances and pronouns remain pending (`npc-biographies-and-visuals`).
 
 ## Rules the letters follow
 
@@ -82,7 +82,7 @@
 
 ## Review checklist (Content Authoring, GUG-091)
 
-- [x] **Status:** every letter and both new call tones are proposed; the candidates' approval status is unchanged.
+- [x] **Status:** every letter and the three call tones were approved by the owner on 2026-12-24; biographies stay pending.
 - [x] **Branch safety:** see above; tested in `src/tests/correspondence.test.tsx`.
 - [x] **Knowledge holder:** Mara hears of the relay and the decision through Kit, or the Copper yard's indicator board (Reconnect). Inez hears of the greenhouse through Kit. Kit sees the mast from the landing lights.
 - [x] **Dates and geography:** only established intervals; no distances or travel times.

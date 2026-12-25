@@ -39,7 +39,7 @@ interface Register {
   territories: { id: string; cards: string[]; locations: string[]; status: string; cultureStatus: string }[];
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
-  characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean; proposedImplementation?: string }[];
+  characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
   correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
   approvedDecisions: string[];
@@ -83,21 +83,22 @@ describe('canon register structure', () => {
     }
   });
 
-  it('keeps all six mysteries open and candidate characters unimplemented', () => {
+  it('keeps all six mysteries open, and the GUG-092 correspondents approved only in their scope', () => {
     expect(register.mysteries.map((m) => m.id)).toEqual(['M-01', 'M-02', 'M-03', 'M-04', 'M-05', 'M-06']);
     expect(register.mysteries.every((m) => m.status === 'mystery')).toBe(true);
-    const candidates = register.characters.filter((c) => c.status === 'approved-candidate');
-    expect(candidates.map((c) => c.id).sort()).toEqual(['inez-vale', 'kit-rook', 'mara-venn']);
-    expect(candidates.every((c) => c.implementationApproved === false)).toBe(true);
-    // GUG-092 implements them as proposed only, pending the owner's approval.
-    expect(candidates.every((c) => c.proposedImplementation === 'GUG-092')).toBe(true);
+    // Approved by the owner on 2026-12-24 (GUG-092): names, roles and letters; biographies stay pending.
+    const correspondents = register.characters.filter((c) => ['inez-vale', 'kit-rook', 'mara-venn'].includes(c.id));
+    expect(correspondents).toHaveLength(3);
+    expect(correspondents.every((c) => c.status === 'approved' && c.implementationApproved === true)).toBe(true);
+    expect(register.characters.some((c) => c.status === 'approved-candidate')).toBe(false);
+    expect(register.pendingDecisions).toContain('npc-biographies-and-visuals');
   });
 
-  it('records every GUG-092 letter as a proposed story record matching the runtime', () => {
+  it('records every GUG-092 letter as an approved story record matching the runtime', () => {
     expect(register.correspondence.map((c) => c.id)).toEqual(LETTERS.map((l) => l.id));
     for (const letter of LETTERS) {
       const record = register.correspondence.find((c) => c.id === letter.id)!;
-      expect(record.status).toBe('proposed');
+      expect(record.status).toBe('approved');
       expect(record.from).toBe(letter.from);
       expect(record.branch).toBe(letter.branch ?? 'both');
       expect(record.spoilerTier).toBe(letter.spoiler);
