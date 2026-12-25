@@ -186,3 +186,4 @@ export function validateContentRegistry(): ContentValidationReport {
     errors,
   };
 }
+export * from './correspondence.ts';

@@ -218,18 +218,24 @@
     },
     {
       "id": "mara-venn",
-      "status": "approved-candidate",
-      "implementationApproved": false
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "inez-vale",
-      "status": "approved-candidate",
-      "implementationApproved": false
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     },
     {
       "id": "kit-rook",
-      "status": "approved-candidate",
-      "implementationApproved": false
+      "status": "approved",
+      "implementationApproved": true,
+      "approvedScope": "GUG-092: name, broad role and the correspondence letters; biography, appearance and pronouns remain pending",
+      "approvedDate": "2026-12-24"
     }
   ],
   "mysteries": [
@@ -283,5 +289,148 @@
     "additional-technology-rules",
     "settlement-locations",
     "mystery-resolutions"
-  ]
+  ],
+  "correspondence": [
+    {
+      "id": "kit-first-packet",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "kit-rook",
+      "senderTerritory": "the-drift",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "prepare",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "kit-rook",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "inez-greenhouse-care",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "inez-vale",
+      "senderTerritory": "verdant-reach",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "depart",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "inez-vale",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "mara-relay-notes",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "decode",
+        "flag": "relaySolved"
+      },
+      "branch": "both",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "mara-after-reconnect",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "reconnect",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "mara-after-isolate",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "mara-venn",
+      "senderTerritory": "copper-meridian",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "return",
+        "flag": "relaySolved"
+      },
+      "branch": "isolate",
+      "knowledgeHolder": "mara-venn",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "kit-pre-amp",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "kit-rook",
+      "senderTerritory": "the-drift",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "both",
+      "knowledgeHolder": "kit-rook",
+      "spoilerTier": "post-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    },
+    {
+      "id": "inez-beans",
+      "status": "approved",
+      "source": "src/content/correspondence.ts",
+      "from": "inez-vale",
+      "senderTerritory": "verdant-reach",
+      "receivedAt": "ranch",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "both",
+      "knowledgeHolder": "inez-vale",
+      "spoilerTier": "post-mission",
+      "dependsOn": [
+        "recurring-character-candidates"
+      ],
+      "contradictions": [],
+      "approvedDate": "2026-12-24"
+    }
+  ],
+  "correspondenceNote": "GUG-092: correspondence letters approved by the owner on 2026-12-24 (PR #165). Mara Venn, Inez Vale and Kit Rook are approved for implementation in this scope; NPC biographies and visual identities stay pending (npc-biographies-and-visuals)."
 }

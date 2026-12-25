@@ -24,6 +24,7 @@ import { dispatchWithFeedback } from './session/commands.ts';
 import { useDomainFeedback } from './session/useDomainFeedback.ts';
 import { useGameSession } from './session/useGameSession.ts';
 import { useNotices } from './session/useNotices.ts';
+import { useCorrespondence } from './session/useCorrespondence.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
 import { useDisplayScale } from './settings/useDisplayScale.ts';
 import { useGamepad } from './input/useGamepad.ts';
@@ -89,6 +90,8 @@ export const App: React.FC = () => {
   }, [ambience, state.decision, state.location, settings.radioStation, session.screen]);
 
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
+  // GUG-092: letters from the radio correspondents arrive as the story reaches them.
+  const correspondence = useCorrespondence(state, session.screen === 'playing', showNotice);
   // GUG-066: controller input, and whether prompts show controller buttons.
   const inputMode = useGamepad(bridgeRef, session.screen === 'playing');
 
@@ -260,6 +263,8 @@ export const App: React.FC = () => {
             onLoadLatestSave={handleLoadLatestSave}
             onKeepThisTab={handleKeepThisTab}
             dialogueHistory={dialogueHistory}
+            unreadLetters={correspondence.unread}
+            onReadLetters={correspondence.markRead}
           />
         </main>
       )}

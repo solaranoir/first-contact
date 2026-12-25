@@ -49,6 +49,9 @@ interface ModalLayerProps {
   onKeepThisTab: () => void;
   /** GUG-063: conversations seen this session, oldest first. */
   dialogueHistory?: readonly DialoguePayload[];
+  /** GUG-092: letters that arrived this session, unread. */
+  unreadLetters?: readonly string[];
+  onReadLetters?: () => void;
 }
 
 /**
@@ -79,6 +82,8 @@ const PanelContent: React.FC<ModalLayerProps> = ({
   onLoadLatestSave,
   onKeepThisTab,
   dialogueHistory = [],
+  unreadLetters,
+  onReadLetters,
 }) => {
   switch (modal?.type) {
     case undefined:
@@ -171,7 +176,9 @@ const PanelContent: React.FC<ModalLayerProps> = ({
         />
       );
     case 'journal':
-      return <JournalPanel state={state} onClose={closeModal} />;
+      return (
+        <JournalPanel state={state} onClose={closeModal} unreadLetters={unreadLetters} onReadLetters={onReadLetters} />
+      );
     case 'inventory':
       return <InventoryPanel state={state} onClose={closeModal} />;
     case 'directory':

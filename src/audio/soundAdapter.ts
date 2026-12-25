@@ -1,5 +1,6 @@
 import type { GameSettings } from '../persistence/settingsRepository.ts';
 import { SCOUT_CUES, type ScoutCue } from './scout.ts';
+import { CALL_NOTES, playCall, type CallCue } from './calls.ts';
 import type { ReceiverMix } from '../domain/index.ts';
 import { ReceiverVoice } from './receiver.ts';
 import { FOLEY, FOOTSTEP_VARIANT_COUNT, footstep, nextVariant, type FoleyName, type Surface, type Walker } from './foley.ts';
@@ -22,6 +23,7 @@ export type SfxName =
   | 'badge'
   | 'upgrade'
   | ScoutCue
+  | CallCue
   | FoleyName;
 
 /** GUG-074: the adapter's lifecycle, as tests and `__GUG_DIAGNOSTICS__` see it. */
@@ -354,7 +356,9 @@ export class SoundAdapter {
 
   play(name: SfxName): void {
     if (!this.unlocked || !this.ctx || !this.sfxGain) return;
-    if (this.silent() || this.settings.sfxVolume <= 0.01) return;
+    // Call tones (GUG-092) follow the Radio & Dialogue volume; everything else, the effects volume.
+    const volume = name in CALL_NOTES ? this.settings.radioVolume : this.settings.sfxVolume;
+    if (this.silent() || volume <= 0.01) return;
     if (this.ctx.state !== 'running') return;
     // One event, one sound: a second call for the same sound straight away is dropped, and
     // effects never stack past the voice cap (GUG-074).
@@ -368,6 +372,11 @@ export class SoundAdapter {
 
     const now = this.ctx.currentTime;
     // GUG-073: Scout's cues, on the Scout volume bus.
+    // GUG-092: a correspondent's call tone, on the Radio & Dialogue bus.
+    if (name in CALL_NOTES) {
+      for (const source of playCall(this.ctx, this.radioGain ?? this.sfxGain, now, name as CallCue)) this.track(source, []);
+      return;
+    }
     if (name in SCOUT_CUES && this.companionGain) {
       for (const source of SCOUT_CUES[name as ScoutCue](this.ctx, this.companionGain, now)) this.track(source, []);
       return;
