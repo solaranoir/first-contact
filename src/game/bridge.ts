@@ -77,6 +77,18 @@ export interface GameBridge {
     frame: number;
     /** GUG-053: time-of-day lighting. */
     lighting?: { time: string; washColor?: number; washAlpha?: number; markersLifted?: boolean; glowBoost?: number };
+    /** GUG-052: atmospheric animation counts and one dust mote's position. */
+    atmosphere?: {
+      glows: number;
+      glowsShown: number;
+      machinery: string[];
+      spins: number;
+      sway: number;
+      motes: number;
+      wisps: number;
+      still: boolean;
+      moteSample: { x: number; y: number } | null;
+    };
     /** GUG-067: photo mode has hidden the interaction markers. */
     markersHidden?: boolean;
     /** GUG-015: decoded texture memory held now, in bytes, and the number of textures. */
