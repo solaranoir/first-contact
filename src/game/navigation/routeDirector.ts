@@ -55,6 +55,11 @@ export class RouteDirector {
     this.marker = null;
   }
 
+  /** GUG-053: route markers above the time-of-day wash while it shows. */
+  setMarkerLifted(lifted: boolean): void {
+    this.marker?.setLifted(lifted);
+  }
+
   /** Creates the marker and builds the grid during scene start (hidden by the transition), not on the first click. */
   attach(scene: Phaser.Scene): void {
     this.marker = new NavigationMarker(scene);

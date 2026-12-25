@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { WASHES, lightingAt, type Lighting } from './rendering/lighting.ts';
 import { COWGIRL_BOX } from '../content/assets/characterArt.ts';
 import {
   GEOMETRY_KIT_ASSETS,
@@ -90,6 +91,9 @@ export class FrontierScene extends Phaser.Scene {
   private readonly scoutNavigation = createNavigationService();
   private scoutView!: ScoutView;
   private interactions!: InteractionController;
+  /** GUG-053: play time on this map, for a passing day, and the lighting now. */
+  private playSeconds = 0;
+  private lighting: Lighting = { time: 'day', wash: WASHES.day };
   private camera!: CameraDirector;
   private keyboard!: KeyboardInput;
   /** One per scene instance: the navigation service's grid cache outlives restarts. */
@@ -326,6 +330,8 @@ export class FrontierScene extends Phaser.Scene {
       dogTexture: this.scoutView.textureKey,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
+      // GUG-053: the time of day now, the wash, and whether markers sit above it.
+      lighting: { time: this.lighting.time, ...(this.worldRenderer?.lightingDiagnostics ?? {}) },
       // GUG-052: atmosphere counts, and whether it is holding still (reduced motion).
       atmosphere: this.worldRenderer?.atmosphereDiagnostics,
       markersHidden: this.worldRenderer?.markersAreHidden ?? false,
@@ -512,6 +518,12 @@ export class FrontierScene extends Phaser.Scene {
     const overview = this.camera.overviewActive;
     this.playerView.updateLocator(this.movement.position, overview, this.pulseTime, reducedMotion);
     this.scoutView.updateLocator(this.companion.state.position, overview, this.pulseTime, reducedMotion);
+
+    // GUG-053: time-of-day lighting. A passing day advances with play time (not while paused).
+    this.playSeconds += dt;
+    this.lighting = lightingAt(this.runtime.settings.timeOfDay, this.playSeconds, this.location);
+    this.worldRenderer?.setLighting(this.lighting.wash);
+    this.routes.setMarkerLifted(this.lighting.wash.alpha > 0.005);
 
     this.worldRenderer?.updateAmbient(dt, reducedMotion);
     this.routes.update(deltaMs, reducedMotion);

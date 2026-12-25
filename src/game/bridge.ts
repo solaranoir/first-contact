@@ -75,6 +75,8 @@ export interface GameBridge {
     scout?: { x: number; y: number; mode: string };
     /** Game-loop frame count: lets tests tell a settled camera from a frame that hasn't drawn yet. */
     frame: number;
+    /** GUG-053: time-of-day lighting. */
+    lighting?: { time: string; washColor?: number; washAlpha?: number; markersLifted?: boolean; glowBoost?: number };
     /** GUG-052: atmospheric animation counts and one dust mote's position. */
     atmosphere?: {
       glows: number;

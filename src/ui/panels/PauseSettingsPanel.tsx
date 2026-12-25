@@ -2,6 +2,7 @@ import { STATIONS, STATION_IDS, type StationId } from '../../content/stations.ts
 import React, { useEffect, useState } from 'react';
 import { missionStep, type GameState } from '../../domain/index.ts';
 import { zoomLabel } from '../cameraZoom.ts';
+import { TIME_OF_DAY_LABELS, TIME_OF_DAY_SETTINGS } from '../../content/timeOfDay.ts';
 import { HUD_SCALES, TEXT_SCALES, type GameSettings, type KeyBindings, CAMERA_ZOOMS } from '../../persistence/settingsRepository.ts';
 import { GAMEPAD_LABELS, type GamepadAction } from '../../app/input/gamepad.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
@@ -434,6 +435,30 @@ export const PauseSettingsPanel: React.FC<PauseSettingsPanelProps> = ({
                 <option value="closeup">Close-up (1.5× — Recommended)</option>
                 <option value="overview">Full Ranch Overview (1.0×)</option>
               </select>
+            </div>
+
+            {/* GUG-053: time-of-day lighting on the ranch and in the Badlands. */}
+            <div className="field-group">
+              <label htmlFor="time-of-day-select" className="field-label">
+                Time of Day
+              </label>
+              <select
+                id="time-of-day-select"
+                className="field-select"
+                value={settings.timeOfDay}
+                onChange={(e) => onUpdateSettings({ ...settings, timeOfDay: e.target.value as GameSettings['timeOfDay'] })}
+                aria-describedby="time-of-day-hint"
+                data-testid="setting-time-of-day"
+              >
+                {TIME_OF_DAY_SETTINGS.map((t) => (
+                  <option key={t} value={t}>
+                    {TIME_OF_DAY_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+              <span id="time-of-day-hint" className="field-hint">
+                Lights the ranch and the Badlands. Markers, prompts and lamps stay just as clear at night. The observatory is lamp-lit indoors.
+              </span>
             </div>
 
             {/* GUG-068: zoom while following, bounded so the view never leaves the map. */}
