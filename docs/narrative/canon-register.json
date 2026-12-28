@@ -576,5 +576,116 @@
       "approvedDate": "2026-12-24"
     }
   ],
-  "broadcastsNote": "GUG-077: broadcasts implemented as proposed story records, approved by the owner 2026-12-24."
+  "broadcastsNote": "GUG-077: broadcasts implemented as proposed story records, approved by the owner 2026-12-24.",
+  "storyPanels": [
+    {
+      "id": "ghost-carrier",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/ghost-carrier.webp",
+      "shownIn": "own",
+      "prerequisites": {
+        "missionStepAtLeast": "prepare",
+        "flag": "radioIdentified"
+      },
+      "branch": "both",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "into-the-badlands",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/into-the-badlands.webp",
+      "shownIn": "own",
+      "prerequisites": {
+        "missionStepAtLeast": "survey",
+        "flag": "none"
+      },
+      "branch": "both",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "none",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "observatory-wakes",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/observatory-wakes.webp",
+      "shownIn": "own",
+      "prerequisites": {
+        "missionStepAtLeast": "relay",
+        "flag": "none"
+      },
+      "branch": "both",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "the-recording",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/the-recording.webp",
+      "shownIn": "console",
+      "prerequisites": {
+        "missionStepAtLeast": "decide",
+        "flag": "recordingDecoded"
+      },
+      "branch": "both",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "mid-mission",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "ending-reconnect",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/ending-reconnect.webp",
+      "shownIn": "ending",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "reconnect",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    },
+    {
+      "id": "ending-isolate",
+      "status": "proposed",
+      "source": "src/content/storyPanels.ts",
+      "art": "src/assets/art/story/ending-isolate.webp",
+      "shownIn": "ending",
+      "prerequisites": {
+        "missionStepAtLeast": "complete",
+        "flag": "upgradeInstalled"
+      },
+      "branch": "isolate",
+      "knowledgeHolder": "narrator",
+      "spoilerTier": "post-decision",
+      "dependsOn": [
+        "gug-054-art"
+      ],
+      "contradictions": []
+    }
+  ],
+  "storyPanelsNote": "GUG-054 (2026-12-28): story panels implemented as PROPOSED story records for owner review: the choice of moments and every caption."
 }

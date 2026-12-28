@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickAndArrive, clickWorld, diag, startNewGame, waitForSceneReady } from './helpers.ts';
+import { autoDismissStoryPanels, clickAndArrive, clickWorld, diag, startNewGame, waitForSceneReady } from './helpers.ts';
 
 /**
  * GUG-004: both endings played through all three maps with normal movement only.
@@ -263,6 +263,7 @@ for (const decision of ['reconnect', 'isolate'] as const) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await installRecorder(page);
+    await autoDismissStoryPanels(page);
     await startNewGame(page);
     await waitForSceneReady(page);
 

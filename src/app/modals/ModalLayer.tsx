@@ -18,6 +18,8 @@ import { mapFor } from '../../content/index.ts';
 import { PhotoMode } from '../../ui/photo/PhotoMode.tsx';
 import { InventoryPanel } from '../../ui/panels/InventoryPanel.tsx';
 import { PauseSettingsPanel } from '../../ui/panels/PauseSettingsPanel.tsx';
+import { STORY_PANEL_BY_ID } from '../../content/storyPanels.ts';
+import { StoryPanelDialog } from '../../ui/StoryPanelView.tsx';
 import { EndingPanel } from '../../ui/panels/EndingPanel.tsx';
 import { AreaDirectoryPanel } from '../../ui/panels/AreaDirectoryPanel.tsx';
 import { SaveConflictPanel } from '../../ui/panels/SaveConflictPanel.tsx';
@@ -164,6 +166,7 @@ const PanelContent: React.FC<ModalLayerProps> = ({
           state={state}
           onDecodeRecording={(order) => dispatchForPanel({ type: 'DECODE_RECORDING', order })}
           onChooseDecision={(decision) => dispatchForPanel({ type: 'CHOOSE_DECISION', decision })}
+          reducedMotion={settings.reducedMotion}
           onClose={closeModal}
         />
       );
@@ -201,6 +204,7 @@ const PanelContent: React.FC<ModalLayerProps> = ({
           heardBroadcasts={heardBroadcasts}
           unreadBroadcasts={unreadBroadcasts}
           onReadBroadcasts={onReadBroadcasts}
+          reducedMotion={settings.reducedMotion}
         />
       );
     case 'inventory':
@@ -237,7 +241,12 @@ const PanelContent: React.FC<ModalLayerProps> = ({
     case 'save-conflict':
       return <SaveConflictPanel onLoadLatest={onLoadLatestSave} onKeepThisTab={onKeepThisTab} onClose={closeModal} />;
     case 'ending':
-      return <EndingPanel state={state} onContinueExploring={closeModal} onReturnToTitle={onReturnToTitle} />;
+      return <EndingPanel state={state} reducedMotion={settings.reducedMotion} onContinueExploring={closeModal} onReturnToTitle={onReturnToTitle} />;
+    case 'story': {
+      const panel = STORY_PANEL_BY_ID.get(modal.panelId);
+      if (!panel) return null;
+      return <StoryPanelDialog panel={panel} names={state} reducedMotion={settings.reducedMotion} onClose={closeModal} />;
+    }
     case 'photo':
       return (
         <PhotoMode

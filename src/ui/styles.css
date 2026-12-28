@@ -699,6 +699,8 @@ input[type='checkbox'] {
 /* Tabs */
 .tab-bar {
   display: flex;
+  /* GUG-054: seven Journal tabs no longer fit one row; wrap rather than clip the last ones. */
+  flex-wrap: wrap;
   gap: 0.45rem;
   border-bottom: 1.5px solid var(--color-orbit);
   padding-bottom: 0.55rem;
@@ -1973,4 +1975,57 @@ input[type='checkbox'] {
   margin: 0;
   min-height: 1.2em;
   font-size: 0.82rem;
+}
+
+/* GUG-054: story panels. */
+.story-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+.story-art-frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 2px solid var(--color-solar, #d6a050);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  aspect-ratio: 1672 / 941;
+  background: var(--color-midnight-deep, #111e24);
+}
+.story-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.story-art-drift {
+  animation: story-drift 24s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+@keyframes story-drift {
+  from {
+    transform: scale(1.04) translate(-1%, 0.5%);
+  }
+  to {
+    transform: scale(1.04) translate(1%, -0.5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-art-drift {
+    animation: none;
+  }
+}
+.story-caption {
+  max-width: 62ch;
+  line-height: 1.6;
+  font-size: 1rem;
+  text-align: center;
+}
+.story-figure-compact {
+  align-items: flex-start;
+}
+.story-figure-compact .story-caption {
+  text-align: left;
+  font-size: 0.92rem;
 }

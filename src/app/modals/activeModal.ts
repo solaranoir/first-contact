@@ -19,6 +19,8 @@ export type ActiveModal =
   /** GUG-012: another tab or window saved over this session's save. */
   | { type: 'save-conflict' }
   | { type: 'ending' }
+  /** GUG-054: an illustrated story moment. Pauses the world; Continue returns. */
+  | { type: 'story'; panelId: string }
   /** GUG-067: photo mode. Pauses the world without saving; changes nothing in the save. */
   | { type: 'photo' };
 

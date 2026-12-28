@@ -27,6 +27,7 @@ import { useNotices } from './session/useNotices.ts';
 import { zoomLabel } from '../ui/cameraZoom.ts';
 import { useCorrespondence } from './session/useCorrespondence.ts';
 import { useBroadcasts } from './session/useBroadcasts.ts';
+import { useStoryPanels } from './session/useStoryPanels.ts';
 import { broadcastLog } from '../persistence/broadcastLog.ts';
 import { layerOf } from './modals/presentation.ts';
 import { useSettingsController } from './settings/useSettingsController.ts';
@@ -110,6 +111,7 @@ export const App: React.FC = () => {
   const dialogueHistory = useDialogueHistory(modal, session.screen === 'playing');
   // GUG-092: letters from the radio correspondents arrive as the story reaches them.
   const correspondence = useCorrespondence(state, session.screen === 'playing', showNotice);
+  const story = useStoryPanels(state, session.screen === 'playing');
   // GUG-077: broadcasts are heard by playing their station at the ranch while the world runs.
   const broadcasts = useBroadcasts({
     state,
@@ -120,6 +122,14 @@ export const App: React.FC = () => {
   });
   // GUG-066: controller input, and whether prompts show controller buttons.
   const inputMode = useGamepad(bridgeRef, session.screen === 'playing');
+
+  // GUG-054: a story moment waits until nothing else is open, then shows once.
+  useEffect(() => {
+    if (story.next && modal === null && session.screen === 'playing') {
+      openModal({ type: 'story', panelId: story.next });
+      story.consume();
+    }
+  }, [story, modal, openModal, session.screen]);
 
   const openEnding = useCallback(() => openModal({ type: 'ending' }), [openModal]);
   useDomainFeedback(persistence, showNotice, openEnding);

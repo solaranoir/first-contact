@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
-import { waitForSceneReady } from './helpers';
+import { autoDismissStoryPanels, waitForSceneReady } from './helpers';
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots');
 
@@ -14,6 +14,7 @@ async function openLandmark(page: Page, interactableId: string) {
 }
 
 async function playUpToDecision(page: Page, captureScreenshots = false) {
+  await autoDismissStoryPanels(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Giddy Up Galaxy' })).toBeVisible();
   if (captureScreenshots) {

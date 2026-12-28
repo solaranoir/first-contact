@@ -7,12 +7,19 @@ import {
 } from '../../domain/index.ts';
 import { DECODE_HINTS } from '../../content/hints.ts';
 import { HintLadder } from '../HintLadder.tsx';
+import { StoryPanelFigure } from '../StoryPanelView.tsx';
+import { STORY_PANEL_BY_ID } from '../../content/storyPanels.ts';
+
 import { ModalFrame } from '../ModalFrame.tsx';
+
+const recordingPanel = STORY_PANEL_BY_ID.get('the-recording');
 
 interface ObservatoryConsolePanelProps {
   state: GameState;
   onDecodeRecording: (order: number[]) => { ok: boolean; reason?: string };
   onChooseDecision: (decision: Decision) => { ok: boolean; reason?: string };
+  /** GUG-054: still story art under reduced motion. */
+  reducedMotion?: boolean;
   onClose: () => void;
 }
 
@@ -22,6 +29,7 @@ export const ObservatoryConsolePanel: React.FC<ObservatoryConsolePanelProps> = (
   state,
   onDecodeRecording,
   onChooseDecision,
+  reducedMotion = false,
   onClose,
 }) => {
   const [order, setOrder] = useState<number[]>(
@@ -197,6 +205,8 @@ export const ObservatoryConsolePanel: React.FC<ObservatoryConsolePanelProps> = (
 
           {state.decision === null ? (
             <>
+              {/* GUG-054: the moment before the choice, illustrated. */}
+              {recordingPanel && <StoryPanelFigure panel={recordingPanel} names={state} reducedMotion={reducedMotion} />}
               <p style={{ margin: 0, fontSize: '0.92rem' }}>
                 Redshift’s transmitter is still capable of joining the Meridian Line—or staying dark
                 while you archive the discovery privately. Both paths award full expedition honors;

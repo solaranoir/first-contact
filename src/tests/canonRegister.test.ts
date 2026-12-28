@@ -12,6 +12,7 @@ import {
   getStarChartDialogue,
   LETTERS,
   BROADCASTS,
+  STORY_PANELS,
 } from '../content/index.ts';
 import {
   CANONICAL_RECORDING_FRAGMENTS,
@@ -41,6 +42,7 @@ interface Register {
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
   characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
+  storyPanels: { id: string; status: string; shownIn: string; branch: string; spoilerTier: string; art: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   broadcasts: { id: string; status: string; approvedDate?: string; station: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
@@ -94,6 +96,15 @@ describe('canon register structure', () => {
     expect(correspondents.every((c) => c.status === 'approved' && c.implementationApproved === true)).toBe(true);
     expect(register.characters.some((c) => c.status === 'approved-candidate')).toBe(false);
     expect(register.pendingDecisions).toContain('npc-biographies-and-visuals');
+  });
+
+  it('records every GUG-054 story panel as a proposed story record matching the runtime', () => {
+    expect(register.storyPanels.map((r) => r.id)).toEqual(STORY_PANELS.map((p) => p.id));
+    for (const p of STORY_PANELS) {
+      const record = register.storyPanels.find((r) => r.id === p.id)!;
+      expect(record).toMatchObject({ status: 'proposed', shownIn: p.shownIn, branch: p.branch ?? 'both', spoilerTier: p.spoiler, art: `src/assets/art/story/${p.id}.webp` });
+      expect(record.prerequisites).toEqual({ missionStepAtLeast: p.after, flag: p.requires });
+    }
   });
 
   it('records every GUG-077 broadcast as an approved story record matching the runtime', () => {

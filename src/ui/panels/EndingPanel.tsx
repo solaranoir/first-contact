@@ -1,20 +1,26 @@
 import React from 'react';
 import { BADGES } from '../../content/index.ts';
 import type { GameState } from '../../domain/index.ts';
+import { reachedStoryPanels } from '../../content/storyPanels.ts';
 import { ModalFrame } from '../ModalFrame.tsx';
+import { StoryPanelFigure } from '../StoryPanelView.tsx';
 
 interface EndingPanelProps {
   state: GameState;
+  /** GUG-054: still story art under reduced motion. */
+  reducedMotion?: boolean;
   onContinueExploring: () => void;
   onReturnToTitle: () => void;
 }
 
 export const EndingPanel: React.FC<EndingPanelProps> = ({
   state,
+  reducedMotion = false,
   onContinueExploring,
   onReturnToTitle,
 }) => {
   const isReconnect = state.decision === 'reconnect';
+  const endingPanel = reachedStoryPanels(state).find((p) => p.shownIn === 'ending');
 
   return (
     <ModalFrame
@@ -43,6 +49,9 @@ export const EndingPanel: React.FC<EndingPanelProps> = ({
         </>
       }
     >
+      {/* GUG-054: the ending's illustrated moment, with its caption. */}
+      {endingPanel && <StoryPanelFigure panel={endingPanel} names={state} reducedMotion={reducedMotion} />}
+
       <div className="instrument-box">
         <h3 style={{ fontSize: '1.15rem', color: 'var(--color-solar-bright)' }}>
           {isReconnect
