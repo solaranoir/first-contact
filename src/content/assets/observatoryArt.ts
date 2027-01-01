@@ -21,7 +21,7 @@ const art = (id: string, fallbackAssetId: string, width: number, height: number,
   fallbackAssetId,
   sourceSize: { width, height },
   provenance,
-  status: 'in-engine-review',
+  status: 'approved',
   description,
 });
 

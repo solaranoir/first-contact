@@ -1,6 +1,6 @@
 # Redshift Observatory art integration (GUG-046)
 
-First batch in engine for the owner's review, 2026-12-22. All assets are registered at status `in-engine-review` in `src/content/assets/observatoryArt.ts`. Each has a procedural fallback.
+In engine since 2026-12-22, **approved by the owner 2026-12-31** (A-6 in `docs/design-bible/ASSET-APPROVAL.md`). All assets are registered at status `approved` in `src/content/assets/observatoryArt.ts`. Each has a procedural fallback. Where each decal sits and how strong it is: `docs/world/TERRAIN_USAGE.md`.
 
 - **Originals:** `docs/design-bible/reference/observatory/`.
 - **Runtime textures:** `src/assets/art/observatory/`, made by `npm run art:observatory` at exactly 2× display size.
@@ -12,7 +12,7 @@ First batch in engine for the owner's review, 2026-12-22. All assets are registe
 | T1 | Floor | In engine | `obs-floor` | Slate deck plates, 256 repeat. |
 | T2 | Walkway | In engine | `obs-walkway` | Plain plate from between the crosswalk's hazard stripes. It's a 48 × 256 repeat, with the horizontal wrap cross-faded. The hazard edging is drawn by `terrain.pathEdge`, with square corners from `pathCornerRadius`. |
 | T3 | Drifted sand decal | In engine | `obs-sand-a`, `-b`, `-c` | Three drifts inside the airlock. The sheet's cream matte is keyed out by the prep script (colour-to-alpha). |
-| T4 | Cable trench | Not yet | — | The O3 floor cable channel, together with I4. |
+| T4 | Cable trench | Deferred, not required | — | Decoration only. The story needs just the severed feeder cable (I4, in engine) and the replacement cable in the salvage crate. Can be requested later. |
 | T5 | Scuff decal | In engine | `obs-scuff-patch`, `obs-scuff-grid` | At the console, junction and relay approaches (keyed). |
 | T6 | Wall-base transition | In engine | `obs-grime-north`, `-south`, `-side`, `obs-grime-rust` | Grey grime along every wall base; rust-red sand along the airlock wall. |
 | S1 | North wall with moon window | In engine | `obs-wall-north` | West of the window: inside corner, utility wall, wall station. East of it: the structure atlas lamp module and star panel, so nothing is mirrored any more. The window is now visible; v1.0 drew it beneath the wall. |
@@ -40,7 +40,7 @@ First batch in engine for the owner's review, 2026-12-22. All assets are registe
 Recorded in `APPROVED_MIGRATIONS` in `src/tests/worldMigration.test.ts`:
 
 - **Telescope:** approved 2026-12-22. A 40 × 16 footprint at (330, 190).
-- **Proposed for approval:** footprints for the star chart table (80 × 22), relay rack (48 × 22), power junction (36 × 14), battery bank (64 × 16), salvage crate (40 × 12), utility shelf (64 × 14), workbench (72 × 14) and trolley (36 × 12). Without them the player would walk through the art. Interaction anchors are unchanged and still reachable, and both full-ending traversals still pass.
+- **Approved 2026-12-31:** footprints for the star chart table (80 × 22), relay rack (48 × 22), power junction (36 × 14), battery bank (64 × 16), salvage crate (40 × 12), utility shelf (64 × 14), workbench (72 × 14) and trolley (36 × 12). Without them the player would walk through the art. Interaction anchors are unchanged and still reachable, and both full-ending traversals still pass.
 
 ## Not placed yet
 - **Cable coil:** the Shielded Feeder Cable item, for an inventory icon or pickup.
