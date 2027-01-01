@@ -10,7 +10,9 @@ import {
   BROADCAST_BY_ID,
   broadcastText,
   onAirBroadcasts,
+  reachedStoryPanels,
 } from '../../content/index.ts';
+import { StoryPanelFigure } from '../StoryPanelView.tsx';
 import { STATIONS } from '../../content/stations.ts';
 import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
 import { HintLadder } from '../HintLadder.tsx';
@@ -27,9 +29,11 @@ interface JournalPanelProps {
   heardBroadcasts?: readonly string[];
   unreadBroadcasts?: readonly string[];
   onReadBroadcasts?: () => void;
+  /** GUG-054: still story art under reduced motion. */
+  reducedMotion?: boolean;
 }
 
-type JournalTab = 'mission' | 'discoveries' | 'letters' | 'broadcasts' | 'badges';
+type JournalTab = 'mission' | 'discoveries' | 'letters' | 'broadcasts' | 'story' | 'badges';
 
 export const JournalPanel: React.FC<JournalPanelProps> = ({
   state,
@@ -39,10 +43,13 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
   heardBroadcasts = [],
   unreadBroadcasts = [],
   onReadBroadcasts,
+  reducedMotion = false,
 }) => {
   const [tab, setTab] = useState<JournalTab>('mission');
   const [seenUnread] = useState<readonly string[]>(unreadLetters);
   const letters = receivedLetters(state).reverse();
+  // Newest first.
+  const storyPanels = [...reachedStoryPanels(state)].reverse();
   const [seenUnreadBroadcasts] = useState<readonly string[]>(unreadBroadcasts);
   // Newest first; only broadcasts this build knows (a renamed id is skipped, not shown blank).
   const broadcasts = [...heardBroadcasts].reverse().flatMap((id) => {
@@ -104,6 +111,16 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
           onClick={openLetters}
         >
           Letters ({letters.length}){unreadLetters.length > 0 ? ` · ${unreadLetters.length} new` : ''}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'story'}
+          className="tab-btn"
+          data-testid="journal-tab-story"
+          onClick={() => setTab('story')}
+        >
+          Story ({storyPanels.length})
         </button>
         <button
           type="button"
@@ -256,6 +273,20 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
                     </p>
                   ))}
                 </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* GUG-054: every story moment reached, newest first, to revisit with its caption. */}
+      {tab === 'story' && (
+        <div role="tabpanel" aria-label="Story" className="card-list" data-testid="journal-story">
+          {storyPanels.map((p) => (
+            <article key={p.id} className="item-card" data-testid={`story-${p.id}`} aria-labelledby={`story-${p.id}-title`}>
+              <div>
+                <strong id={`story-${p.id}-title`}>{p.title}</strong>
+                <StoryPanelFigure panel={p} names={state} reducedMotion={reducedMotion} compact />
               </div>
             </article>
           ))}

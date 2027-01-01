@@ -100,6 +100,16 @@ export async function startNewGame(page: Page, settings?: Record<string, unknown
   await expect(page.getByTestId('hud-location')).toHaveText('Standing Wave Ranch');
 }
 
+/**
+ * GUG-054: story moments pop up on their own as a playthrough reaches them. Long journeys that
+ * aren't about the story dismiss each one as it appears (the story specs assert on them instead).
+ */
+export async function autoDismissStoryPanels(page: Page) {
+  await page.addLocatorHandler(page.getByTestId('story-panel'), async () => {
+    await page.getByTestId('story-continue-btn').click();
+  });
+}
+
 /** Waits until the scene has placed the player and built its sprite (diagnostics report (0, 0) and no texture until then), and the camera settles. */
 export async function waitForSceneReady(page: Page) {
   // The scene sets the player position in init(), before create() builds the sprites. Wait for the

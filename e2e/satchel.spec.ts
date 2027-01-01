@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { startNewGame } from './helpers';
+import { autoDismissStoryPanels, startNewGame } from './helpers';
 
 /** GUG-061: the satchel shows what's carried and is fully keyboard-navigable. */
 test('pockets, quantities and descriptions, by keyboard', async ({ page }) => {
+  await autoDismissStoryPanels(page);
   await startNewGame(page);
   await page.getByTestId('hud-landmarks-btn').click();
   await page.getByTestId('landmark-go-ranch-radio').click();
