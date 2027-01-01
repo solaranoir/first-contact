@@ -5,7 +5,7 @@ import type { AssetProvenance } from './assets/assetRegistry.ts';
 /**
  * GUG-054: illustrated story panels for the journey's major moments and both endings.
  *
- * STATUS: PROPOSED. The choice of moments and every caption are proposed story records
+ * STATUS: APPROVED 2026-12-31. The choice of moments and every caption are approved story records
  * (canon-register.json, `storyPanels`) until the owner approves them. Captions keep to established
  * facts, confirm no mystery (M-01–M-06) and give both endings equal weight. Every panel carries
  * its text, so it reads in full without the picture: the caption is shown with it, and `alt`

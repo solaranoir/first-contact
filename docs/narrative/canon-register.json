@@ -580,7 +580,7 @@
   "storyPanels": [
     {
       "id": "ghost-carrier",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/ghost-carrier.webp",
       "shownIn": "own",
@@ -594,11 +594,12 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     },
     {
       "id": "into-the-badlands",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/into-the-badlands.webp",
       "shownIn": "own",
@@ -612,11 +613,12 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     },
     {
       "id": "observatory-wakes",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/observatory-wakes.webp",
       "shownIn": "own",
@@ -630,11 +632,12 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     },
     {
       "id": "the-recording",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/the-recording.webp",
       "shownIn": "console",
@@ -648,11 +651,12 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     },
     {
       "id": "ending-reconnect",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/ending-reconnect.webp",
       "shownIn": "ending",
@@ -666,11 +670,12 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     },
     {
       "id": "ending-isolate",
-      "status": "proposed",
+      "status": "approved",
       "source": "src/content/storyPanels.ts",
       "art": "src/assets/art/story/ending-isolate.webp",
       "shownIn": "ending",
@@ -684,8 +689,9 @@
       "dependsOn": [
         "gug-054-art"
       ],
-      "contradictions": []
+      "contradictions": [],
+      "approvedDate": "2026-12-31"
     }
   ],
-  "storyPanelsNote": "GUG-054 (2026-12-28): story panels implemented as PROPOSED story records for owner review: the choice of moments and every caption."
+  "storyPanelsNote": "GUG-054: story panels implemented as proposed story records, approved by the owner 2026-12-31: the choice of moments and every caption."
 }
