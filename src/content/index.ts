@@ -189,3 +189,4 @@ export function validateContentRegistry(): ContentValidationReport {
 export * from './correspondence.ts';
 export * from './broadcasts.ts';
 export * from './storyPanels.ts';
+export * from './collectibles.ts';

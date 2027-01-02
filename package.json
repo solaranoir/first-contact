@@ -21,7 +21,8 @@
     "art:items": "node scripts/prepare-item-icons.mjs",
     "art:portraits": "node scripts/prepare-portraits.mjs",
     "art:anim": "node scripts/prepare-cowgirl-anim.mjs",
-    "art:scout-anim": "node scripts/prepare-scout-anim.mjs"
+    "art:scout-anim": "node scripts/prepare-scout-anim.mjs",
+    "art:collectibles": "node scripts/prepare-collectibles.mjs"
   },
   "dependencies": {
     "@fontsource/arvo": "^5.2.5",

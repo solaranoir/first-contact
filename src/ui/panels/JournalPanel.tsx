@@ -11,7 +11,15 @@ import {
   broadcastText,
   onAirBroadcasts,
   reachedStoryPanels,
+  COLLECTIBLE_DISPLAY,
+  PATCHES,
+  POSTCARDS,
+  POSTCARD_BACK_ID,
+  STAMPS,
+  isEarned,
+  type Collectible,
 } from '../../content/index.ts';
+import { COLLECTIBLE_URLS } from '../collectibleUrls.ts';
 import { StoryPanelFigure } from '../StoryPanelView.tsx';
 import { STATIONS } from '../../content/stations.ts';
 import { missionStep, selectMissionProgressPercent, stepIndex, type GameState } from '../../domain/index.ts';
@@ -33,7 +41,7 @@ interface JournalPanelProps {
   reducedMotion?: boolean;
 }
 
-type JournalTab = 'mission' | 'discoveries' | 'letters' | 'broadcasts' | 'story' | 'badges';
+type JournalTab = 'mission' | 'discoveries' | 'letters' | 'broadcasts' | 'story' | 'badges' | 'collection';
 
 export const JournalPanel: React.FC<JournalPanelProps> = ({
   state,
@@ -68,6 +76,8 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
 
   const step = missionStep(state);
   const currentIdx = stepIndex(step);
+  const collectionTotal = PATCHES.length + STAMPS.length + POSTCARDS.length;
+  const collectionCount = [...PATCHES, ...STAMPS, ...POSTCARDS].filter((c) => isEarned(c, state)).length;
   const currentGuide = MISSION_STEPS[currentIdx] ?? MISSION_STEPS[0]!;
   const pct = selectMissionProgressPercent(state);
 
@@ -140,6 +150,16 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
           onClick={() => setTab('badges')}
         >
           Badges ({state.badges.length}/{BADGES.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'collection'}
+          className="tab-btn"
+          data-testid="journal-tab-collection"
+          onClick={() => setTab('collection')}
+        >
+          Collection ({collectionCount}/{collectionTotal})
         </button>
       </div>
 
@@ -299,7 +319,8 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
             const earned = state.badges.includes(badge.id);
             return (
               <div key={badge.id} className={`badge-card ${earned ? '' : 'locked'}`}>
-                <img src={badge.iconPath} alt={badge.name} className="badge-icon" width={76} height={76} />
+                {/* GUG-055: the embroidered patch replaces the placeholder icon where there is one. */}
+                <img src={COLLECTIBLE_URLS[`patch-${badge.id}`] ?? badge.iconPath} alt={badge.name} className="badge-icon" width={76} height={76} />
                 <span className={`status-chip ${earned ? 'ok' : 'neutral'}`}>
                   {earned ? '★ EARNED' : 'LOCKED'}
                 </span>
@@ -312,6 +333,65 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
           })}
         </div>
       )}
+
+      {/* GUG-055: patches, discovery stamps and postcards earned so far. */}
+      {tab === 'collection' && (
+        <div role="tabpanel" aria-label="Collection" data-testid="journal-collection">
+          <CollectionGroup title="Patches" items={PATCHES} state={state} />
+          <CollectionGroup title="Stamps" items={STAMPS} state={state} />
+          <CollectionGroup title="Postcards" items={POSTCARDS} state={state} />
+        </div>
+      )}
     </ModalFrame>
+  );
+};
+
+/** One set: each earned piece shows its art and name; a locked one only says how it is earned. */
+const CollectionGroup: React.FC<{ title: string; items: readonly Collectible[]; state: GameState }> = ({ title, items, state }) => {
+  const earned = items.filter((c) => isEarned(c, state)).length;
+  return (
+    <section className="collection-group" aria-labelledby={`collection-${title}`}>
+      <h3 id={`collection-${title}`} className="collection-heading">
+        {title} ({earned}/{items.length})
+      </h3>
+      <ul className={`collection-grid collection-${items[0]?.kind}`}>
+        {items.map((c) => (
+          <li key={c.id}>
+            <CollectibleCard item={c} earned={isEarned(c, state)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+const CollectibleCard: React.FC<{ item: Collectible; earned: boolean }> = ({ item, earned }) => {
+  const [flipped, setFlipped] = useState(false);
+  const size = COLLECTIBLE_DISPLAY[item.kind];
+  const box = { width: size.width, height: size.height };
+  if (!earned) {
+    return (
+      <div className="collectible locked" data-testid={`collectible-${item.id}`} data-earned="false">
+        <div className="collectible-slot" style={box} aria-hidden="true" />
+        <span className="collectible-name">Not yet earned</span>
+        <span className="collectible-hint">{item.hint}</span>
+      </div>
+    );
+  }
+  const showBack = item.kind === 'postcard' && flipped;
+  const src = COLLECTIBLE_URLS[showBack ? POSTCARD_BACK_ID : item.id];
+  return (
+    <div className="collectible earned" data-testid={`collectible-${item.id}`} data-earned="true">
+      <div className="collectible-art" style={box}>
+        {src && <img src={src} alt={showBack ? `The back of the postcard: ${item.name}` : item.alt} width={size.width} height={size.height} />}
+        {showBack && <span className="postcard-caption">{item.name}</span>}
+      </div>
+      <span className="collectible-name">{item.name}</span>
+      {item.kind === 'postcard' && (
+        <button type="button" className="btn btn-sm" aria-pressed={flipped} onClick={() => setFlipped((f) => !f)}>
+          {flipped ? 'Show the picture' : 'Turn over'}
+        </button>
+      )}
+    </div>
   );
 };
