@@ -1,7 +1,16 @@
 import Phaser from 'phaser';
 import type { Position } from '../../domain/index.ts';
 import { PROMPT_DEPTH, actorDepth } from '../../world/index.ts';
+import {
+  SCOUT_CELL,
+  SCOUT_ANIM_ORIGIN_Y,
+  clipDirection,
+  scoutAnimAssetId,
+  scoutClipFrames,
+  type ScoutClip,
+} from '../../content/assets/scoutAnimation.ts';
 import { stepScoutMotion } from './characterMotion.ts';
+import { SCOUT_STANDING, stepScoutAnimation, type ScoutAnimation } from './scoutAnimation.ts';
 import type { Facing } from './facing.ts';
 
 /** Approved R3 Scout Brittany spaniel (72x56 @2x -> 36x28 world units). */
@@ -30,6 +39,11 @@ export class ScoutView {
   private facing: Facing;
   private usingArt = false;
   private clock = 0;
+  /** GUG-043: frame animation, drawn from the strips when they are loaded. */
+  private anim: ScoutAnimation = SCOUT_STANDING;
+  private animated = false;
+  private lastPos: Position | null = null;
+  private pendingExcite = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -38,8 +52,20 @@ export class ScoutView {
     this.facing = facing;
   }
 
+  /** The static sprite's key (art.scout-<view>), also while the animation strips draw him. */
   get textureKey(): string {
+    if (this.animated) return `art.scout-${SCOUT_VIEW[this.facing]}`;
     return this.sprite?.texture?.key ?? '';
+  }
+
+  /** What the animation is showing now (diagnostics and tests). */
+  get animation(): { clip: ScoutClip; frame: number; animated: boolean } {
+    return { clip: this.anim.clip, frame: this.anim.frame, animated: this.animated };
+  }
+
+  /** GUG-043: the player used something nearby; he gets excited the next time he is standing. */
+  excite(): void {
+    this.pendingExcite = true;
   }
 
   createShadow(pos: Position): void {
@@ -47,6 +73,7 @@ export class ScoutView {
   }
 
   createSprite(pos: Position): void {
+    this.lastPos = pos;
     const tex = this.resolveTexture();
     this.usingArt = tex.isArt;
     this.sprite = this.scene.add
@@ -69,6 +96,7 @@ export class ScoutView {
     if (facing === this.facing) return;
     this.facing = facing;
     if (!this.sprite) return;
+    if (this.animated) return; // the strips choose the view each frame
     const tex = this.resolveTexture();
     this.usingArt = tex.isArt;
     if (this.sprite.texture.key !== tex.key) {
@@ -81,6 +109,7 @@ export class ScoutView {
 
   /** Puts him at a position at rest (direct landmark travel), without advancing motion. */
   place(pos: Position): void {
+    this.lastPos = pos; // a jump is not a trot
     this.sprite?.setPosition(pos.x, pos.y).setDepth(actorDepth(pos.y));
     this.shadow?.setPosition(pos.x + 2, pos.y + 1).setDepth(actorDepth(pos.y) - 1);
   }
@@ -88,6 +117,9 @@ export class ScoutView {
   /** Per-frame draw. The procedural fallback has one side view, mirrored toward the player. */
   render(pos: Position, moved: boolean, player: Position, dt: number, reducedMotion: boolean): void {
     if (!this.sprite || !this.shadow) return;
+    const distance = this.lastPos ? Math.hypot(pos.x - this.lastPos.x, pos.y - this.lastPos.y) : 0;
+    this.lastPos = pos;
+    if (this.renderAnimated(pos, moved, distance, dt, reducedMotion)) return;
     const baseScale = this.usingArt ? 0.5 : 1;
     const { clock, pose } = stepScoutMotion(this.clock, dt, moved, reducedMotion);
     this.clock = clock;
@@ -107,13 +139,53 @@ export class ScoutView {
   }
 
   /**
+   * GUG-043: draws the current animation frame if the strips are loaded. Returns false when they
+   * aren't (or he is on the procedural fallback), and the static sprite with its bob draws instead.
+   */
+  private renderAnimated(pos: Position, moved: boolean, distance: number, dt: number, reducedMotion: boolean): boolean {
+    const sprite = this.sprite;
+    if (!sprite || !this.shadow || !(this.usingArt || this.animated)) return false;
+    const excite = this.pendingExcite && !moved;
+    if (!moved || excite) this.pendingExcite = false;
+    const next = stepScoutAnimation(this.anim, { dt, moved, distance, reducedMotion, excite });
+    const direction = clipDirection(next.clip, this.facing);
+    const key = scoutAnimAssetId(next.clip, direction);
+    if (!this.scene.textures.exists(key)) {
+      if (this.animated) this.restoreStatic();
+      return false;
+    }
+    this.anim = next;
+    const texture = this.scene.textures.get(key);
+    const frames = scoutClipFrames(next.clip, direction);
+    for (let i = 0; i < frames; i++) if (!texture.has(`f${i}`)) texture.add(`f${i}`, 0, i * SCOUT_CELL.width, 0, SCOUT_CELL.width, SCOUT_CELL.height);
+    const frameName = `f${Math.min(next.frame, frames - 1)}`;
+    if (sprite.texture.key !== key) sprite.setTexture(key, frameName);
+    else if (sprite.frame.name !== frameName) sprite.setFrame(frameName);
+    this.animated = true;
+    // The cell is exactly 2x and the paws sit on the static sprite's ground line.
+    sprite.setOrigin(0.5, SCOUT_ANIM_ORIGIN_Y).setScale(0.5, 0.5).setRotation(0).setFlipX(false).setPosition(pos.x, pos.y).setDepth(actorDepth(pos.y));
+    this.shadow.setPosition(pos.x + 2, pos.y + 1).setDepth(actorDepth(pos.y) - 1);
+    return true;
+  }
+
+  /** The strips went away: back to the static sprite for the current facing. */
+  private restoreStatic(): void {
+    this.animated = false;
+    this.anim = SCOUT_STANDING;
+    const tex = this.resolveTexture();
+    this.usingArt = tex.isArt;
+    this.sprite?.setTexture(tex.key).setOrigin(0.5, tex.isArt ? ART_ORIGIN_Y : FALLBACK_ORIGIN_Y);
+    if (tex.isArt) this.sprite?.setDisplaySize(SCOUT_DISPLAY.width, SCOUT_DISPLAY.height);
+  }
+
+  /**
    * GUG-011 recovery: he was moved to a safe spot near the player. A copy fades out where he was
    * while he fades in at the new spot (call before render). With reduced motion the move is instant.
    */
   relocate(reducedMotion: boolean): void {
     if (reducedMotion || !this.sprite || !this.shadow) return;
     const ghost = this.scene.add
-      .image(this.sprite.x, this.sprite.y, this.sprite.texture.key)
+      .image(this.sprite.x, this.sprite.y, this.sprite.texture.key, this.sprite.frame.name)
       .setOrigin(this.sprite.originX, this.sprite.originY)
       .setDisplaySize(this.sprite.displayWidth, this.sprite.displayHeight)
       .setFlipX(this.sprite.flipX)

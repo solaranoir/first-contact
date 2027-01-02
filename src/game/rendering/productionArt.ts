@@ -444,6 +444,7 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v4-cliff-junction-b': canyonV4CliffJunctionB,
   ...cowgirlUrls(),
   ...cowgirlAnimationUrls(),
+  ...scoutAnimationUrls(),
   ...observatoryUrls(),
 };
 
@@ -471,5 +472,16 @@ function cowgirlAnimationUrls(): Record<string, string> {
   const files = import.meta.glob<string>('../../assets/art/characters/anim/cowgirl-*.png', { query: '?url', import: 'default', eager: true });
   return Object.fromEntries(
     Object.entries(files).map(([file, url]) => [`art.cowgirl-anim-${file.split('/').pop()!.replace(/^cowgirl-/, '').replace(/\.png$/, '')}`, url]),
+  );
+}
+
+/**
+ * GUG-043: Scout animation strips, art.scout-anim-<clip>-<direction>, from
+ * characters/anim/scout-<clip>-<direction>.png. scoutAnimation.test.ts checks every registered id has a file.
+ */
+function scoutAnimationUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/characters/anim/scout-*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(
+    Object.entries(files).map(([file, url]) => [`art.scout-anim-${file.split('/').pop()!.replace(/^scout-/, '').replace(/\.png$/, '')}`, url]),
   );
 }

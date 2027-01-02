@@ -3,6 +3,7 @@ import { OBSERVATORY_ART_ASSETS } from './observatoryArt.ts';
 import { CHARACTER_ART_ASSETS } from './characterArt.ts';
 import { CHARACTER_ANIMATION_ASSETS } from './characterAnimation.ts';
 import { RANCH_ART_ASSETS } from './ranchArt.ts';
+import { SCOUT_ANIMATION_ASSETS } from './scoutAnimation.ts';
 
 /**
  * World asset registry (GUG-010 §7, §19). Content refers to assets only by stable ID.
@@ -91,7 +92,7 @@ export const PLACEHOLDER_ASSETS: readonly AssetDefinition[] = [
 ];
 
 export const ASSET_REGISTRY: ReadonlyMap<string, AssetDefinition> = new Map(
-  [...PLACEHOLDER_ASSETS, ...RANCH_ART_ASSETS, ...CANYON_ART_ASSETS, ...OBSERVATORY_ART_ASSETS, ...CHARACTER_ART_ASSETS, ...CHARACTER_ANIMATION_ASSETS].map((a) => [a.id, a]),
+  [...PLACEHOLDER_ASSETS, ...RANCH_ART_ASSETS, ...CANYON_ART_ASSETS, ...OBSERVATORY_ART_ASSETS, ...CHARACTER_ART_ASSETS, ...CHARACTER_ANIMATION_ASSETS, ...SCOUT_ANIMATION_ASSETS].map((a) => [a.id, a]),
 );
 
 /** Builds the validator's asset view: an asset has a fallback if it is procedural or its fallback is. */
