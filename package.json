@@ -20,6 +20,7 @@
     "art:observatory": "node scripts/prepare-observatory-art.mjs",
     "art:items": "node scripts/prepare-item-icons.mjs",
     "art:portraits": "node scripts/prepare-portraits.mjs",
+    "art:anim": "node scripts/prepare-cowgirl-anim.mjs",
     "art:scout-anim": "node scripts/prepare-scout-anim.mjs"
   },
   "dependencies": {

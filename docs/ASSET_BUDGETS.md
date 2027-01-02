@@ -19,6 +19,7 @@ Memory is **decoded** RGBA (width × height × 4): what a texture occupies once 
 | Budget | Limit | Largest today |
 |---|---|---|
 | Essential set, decoded | 1 MB | 0.25 MB |
+| One outfit's cowgirl animation (GUG-042), decoded | 2 MB | 1.7 MB (80 frames, 60 × 92 px) |
 | Scout's animation strips (GUG-043), decoded | 2 MB | 1.9 MB (114 frames, 76 × 56 px) |
 | One territory's images, decoded | 32 MB | 24.9 MB (Badlands) |
 | One territory's images, download | 12 MB | 8.8 MB (Badlands) |

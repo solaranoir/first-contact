@@ -1,4 +1,5 @@
-import { COWGIRL_ASSET_IDS } from '../../content/assets/characterArt.ts';
+import { COWGIRL_ASSET_IDS, type Outfit } from '../../content/assets/characterArt.ts';
+import { cowgirlAnimationIds } from '../../content/assets/characterAnimation.ts';
 import type { WorldMapDefinition } from '../../world/index.ts';
 import { SCOUT_ASSET_IDS } from '../actors/scoutView.ts';
 import { SCOUT_ANIMATION_ASSET_IDS } from '../../content/assets/scoutAnimation.ts';
@@ -26,6 +27,8 @@ export const ASSET_BUDGETS = {
   territoryImageBytes: 32 * 2 ** 20,
   /** PNG bytes fetched on first entry to one territory. */
   territoryDownloadBytes: 12 * 2 ** 20,
+  /** GUG-042: decoded size of one outfit's cowgirl animation strips (only the chosen outfit is loaded). */
+  animationBytes: 2 * 2 ** 20,
   /** GUG-043: decoded size of Scout's animation strips (always loaded; he is in every scene). */
   scoutAnimationBytes: 2 * 2 ** 20,
   /** Longest edge of any image: 2048 is safe on every WebGL device the game supports. */
@@ -46,9 +49,13 @@ export function territoryImageIds(world: WorldMapDefinition): Set<string> {
   return ids;
 }
 
-/** Everything a scene start needs for `world`: the essential set, then the territory's images. */
-export function sceneImageIds(world: WorldMapDefinition): Set<string> {
-  return new Set([...ESSENTIAL_IMAGE_IDS, ...SCOUT_ANIMATION_ASSET_IDS, ...territoryImageIds(world)]);
+/**
+ * Everything a scene start needs for `world`: the essential set, the territory's images and, when
+ * an outfit is given, that outfit's cowgirl animation strips (GUG-042). The strips of the other two
+ * outfits are not loaded, and are released if they were.
+ */
+export function sceneImageIds(world: WorldMapDefinition, outfit?: Outfit): Set<string> {
+  return new Set([...ESSENTIAL_IMAGE_IDS, ...(outfit ? cowgirlAnimationIds(outfit) : []), ...SCOUT_ANIMATION_ASSET_IDS, ...territoryImageIds(world)]);
 }
 
 /** The cache key prefix of a map's painted terrain canvas (see WorldRenderer). */
