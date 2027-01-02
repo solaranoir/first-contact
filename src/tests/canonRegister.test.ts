@@ -42,7 +42,7 @@ interface Register {
   mission: { id: string; steps: string[]; branches: string[]; badges: string[] };
   facts: Fact[];
   characters: { id: string; status: string; defaultName?: string; implementationApproved?: boolean }[];
-  storyPanels: { id: string; status: string; shownIn: string; branch: string; spoilerTier: string; art: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
+  storyPanels: { id: string; status: string; approvedDate?: string; shownIn: string; branch: string; spoilerTier: string; art: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   broadcasts: { id: string; status: string; approvedDate?: string; station: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   correspondence: { id: string; status: string; from: string; branch: string; spoilerTier: string; prerequisites: { missionStepAtLeast: string; flag: string } }[];
   mysteries: { id: string; status: string }[];
@@ -98,11 +98,11 @@ describe('canon register structure', () => {
     expect(register.pendingDecisions).toContain('npc-biographies-and-visuals');
   });
 
-  it('records every GUG-054 story panel as a proposed story record matching the runtime', () => {
+  it('records every GUG-054 story panel as an approved story record matching the runtime', () => {
     expect(register.storyPanels.map((r) => r.id)).toEqual(STORY_PANELS.map((p) => p.id));
     for (const p of STORY_PANELS) {
       const record = register.storyPanels.find((r) => r.id === p.id)!;
-      expect(record).toMatchObject({ status: 'proposed', shownIn: p.shownIn, branch: p.branch ?? 'both', spoilerTier: p.spoiler, art: `src/assets/art/story/${p.id}.webp` });
+      expect(record).toMatchObject({ status: 'approved', approvedDate: '2026-12-31', shownIn: p.shownIn, branch: p.branch ?? 'both', spoilerTier: p.spoiler, art: `src/assets/art/story/${p.id}.webp` });
       expect(record.prerequisites).toEqual({ missionStepAtLeast: p.after, flag: p.requires });
     }
   });

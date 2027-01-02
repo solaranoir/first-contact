@@ -1,6 +1,6 @@
-# Story panels (GUG-054): PROPOSED
+# Story panels (GUG-054): APPROVED 2026-12-31
 
-**Status: proposed, for owner review.** The six moments and every caption are `proposed` records in [canon-register.json](./canon-register.json) (`storyPanels`). The art is the owner's, supplied 2026-12-25 from [STORY-PANELS-ART-BRIEF.md](../design-bible/STORY-PANELS-ART-BRIEF.md). Nothing here is canon until the owner approves it.
+**Status: approved by the owner 2026-12-31.** The six moments and every caption are `approved` records in [canon-register.json](./canon-register.json) (`storyPanels`). The art is the owner's, supplied 2026-12-25 from [STORY-PANELS-ART-BRIEF.md](../design-bible/STORY-PANELS-ART-BRIEF.md). The owner approved the set as delivered, so it is canon.
 
 ## Rules the panels follow
 
@@ -69,7 +69,7 @@ Moments already reached when a journey loads never replay. Journal → Story kee
 
 ## Review checklist (Content Authoring, GUG-091)
 
-- [ ] **Status:** all proposed, awaiting owner approval.
+- [x] **Status:** all approved 2026-12-31.
 - [x] **Branch safety:** no branch claim before the decision; equal-weight endings.
 - [x] **Knowledge holder:** each caption says only what the player has seen or heard by then.
 - [x] **Dynamic names:** {player} and {dog}, no pronouns.
