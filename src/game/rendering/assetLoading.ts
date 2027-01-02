@@ -1,6 +1,7 @@
 import { COWGIRL_ASSET_IDS } from '../../content/assets/characterArt.ts';
 import type { WorldMapDefinition } from '../../world/index.ts';
 import { SCOUT_ASSET_IDS } from '../actors/scoutView.ts';
+import { SCOUT_ANIMATION_ASSET_IDS } from '../../content/assets/scoutAnimation.ts';
 
 /**
  * GUG-015: which images load when. Pure, so budgets can be checked without Phaser.
@@ -25,6 +26,8 @@ export const ASSET_BUDGETS = {
   territoryImageBytes: 32 * 2 ** 20,
   /** PNG bytes fetched on first entry to one territory. */
   territoryDownloadBytes: 12 * 2 ** 20,
+  /** GUG-043: decoded size of Scout's animation strips (always loaded; he is in every scene). */
+  scoutAnimationBytes: 2 * 2 ** 20,
   /** Longest edge of any image: 2048 is safe on every WebGL device the game supports. */
   maxTextureEdge: 2048,
   /** All textures held at once, at any point in a session (images and generated canvases). */
@@ -45,7 +48,7 @@ export function territoryImageIds(world: WorldMapDefinition): Set<string> {
 
 /** Everything a scene start needs for `world`: the essential set, then the territory's images. */
 export function sceneImageIds(world: WorldMapDefinition): Set<string> {
-  return new Set([...ESSENTIAL_IMAGE_IDS, ...territoryImageIds(world)]);
+  return new Set([...ESSENTIAL_IMAGE_IDS, ...SCOUT_ANIMATION_ASSET_IDS, ...territoryImageIds(world)]);
 }
 
 /** The cache key prefix of a map's painted terrain canvas (see WorldRenderer). */

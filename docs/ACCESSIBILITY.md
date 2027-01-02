@@ -60,6 +60,7 @@
 4. **Reduced Motion (A15):**
    - Respects `prefers-reduced-motion: reduce` by default and includes an explicit toggle in Settings.
    - Disables character walk bob, pulsing beacon rings, radio waterfall animation, and CSS transitions.
+   - Scout's frame animation (GUG-043) holds idle frame 0: no trot cycle, sniff, sit, sleep or excited hop. He still turns to face his direction.
    - Scout's relocation when he is stuck or separated (GUG-011) is instant instead of a cross-fade.
 5. **Responsive & Touch Friendly (A14):**
    - Verified at `1280×720` (desktop) and `360×800` (mobile) with zero horizontal overflow.

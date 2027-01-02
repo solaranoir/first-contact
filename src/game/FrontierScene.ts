@@ -23,6 +23,8 @@ import {
 } from '../world/index.ts';
 import { PlayerView } from './actors/playerView.ts';
 import { ScoutView } from './actors/scoutView.ts';
+import { INTERACTION_ACTION } from '../world/interactionActions.ts';
+import type { InteractableKind } from '../world/schemas.ts';
 import type { GameBridgeCallbacks, LandmarkTravelMode, VirtualInputVector } from './bridge.ts';
 import { CameraDirector } from './camera/cameraDirector.ts';
 import { CompanionStatusTracker } from './companion/companionStatus.ts';
@@ -72,6 +74,9 @@ function previewEnabled(): boolean {
  * - keyboard: input/keyboardInput.ts
  * The scene keeps the world model (map, geometry), the store subscription and the bridge API.
  */
+/** How close Scout must be to react to something the player uses (world units). */
+const SCOUT_EXCITE_RANGE = 140;
+
 export class FrontierScene extends Phaser.Scene {
   private runtime!: FrontierSceneRuntime;
   private location: Location = 'ranch';
@@ -281,6 +286,7 @@ export class FrontierScene extends Phaser.Scene {
     const nearby = this.interactions.nearby;
     if (this.runtime.paused || !nearby) return;
     this.movement.commitCheckpoint();
+    this.exciteScout(nearby.kind);
     this.runtime.callbacks.onInteract(nearby);
   }
 
@@ -328,6 +334,8 @@ export class FrontierScene extends Phaser.Scene {
       cameraMode: cameraModeFor(this.world.camera, this.runtime.settings, !!this.interactions.nearby),
       playerTexture: this.playerView.textureKey,
       dogTexture: this.scoutView.textureKey,
+      // GUG-043: Scout's clip and frame, and whether the animation strips draw him.
+      scoutAnimation: this.scoutView.animation,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
       // GUG-053: the time of day now, the wash, and whether markers sit above it.
@@ -382,6 +390,7 @@ export class FrontierScene extends Phaser.Scene {
     this.scoutView.place(scout.position);
     this.movement.commitCheckpoint();
     this.updateNearby();
+    this.exciteScout(obj.kind);
     this.runtime.callbacks.onInteract(obj);
   }
 
@@ -395,7 +404,16 @@ export class FrontierScene extends Phaser.Scene {
       return;
     }
     this.movement.commitCheckpoint();
+    this.exciteScout(obj.kind);
     this.runtime.callbacks.onInteract(obj);
+  }
+
+  /** GUG-043: Scout perks up when the player uses something near him (not when she leaves). */
+  private exciteScout(kind: InteractableKind): void {
+    if (INTERACTION_ACTION[kind] === 'travel') return;
+    const s = this.companion.state.position;
+    const p = this.movement.position;
+    if (Math.hypot(s.x - p.x, s.y - p.y) <= SCOUT_EXCITE_RANGE) this.scoutView.excite();
   }
 
   private updateNearby(): void {

@@ -19,7 +19,8 @@
     "art:ranch": "node scripts/prepare-ranch-art.mjs",
     "art:observatory": "node scripts/prepare-observatory-art.mjs",
     "art:items": "node scripts/prepare-item-icons.mjs",
-    "art:portraits": "node scripts/prepare-portraits.mjs"
+    "art:portraits": "node scripts/prepare-portraits.mjs",
+    "art:scout-anim": "node scripts/prepare-scout-anim.mjs"
   },
   "dependencies": {
     "@fontsource/arvo": "^5.2.5",
