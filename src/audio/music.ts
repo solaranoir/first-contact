@@ -14,6 +14,7 @@ export const MUSIC_KEYS: readonly MusicKey[] = [
   'canyon',
   'observatory-dark',
   'observatory-powered',
+  'wayfarer',
   'ending-reconnect',
   'ending-isolate',
 ];
@@ -123,6 +124,8 @@ export const ARRANGEMENTS: Readonly<Record<MusicKey, Arrangement>> = {
   'observatory-dark': { length: 24, timbre: 'breath', melody: [], chords: [[NOTE.D2, NOTE.A2, NOTE.D3]], padLevel: 0.2, melodyLevel: 0 },
   // The motif returns an octave up in cold glass over the B minor colour; the answer is withheld.
   'observatory-powered': { length: LOOP, timbre: 'glass', melody: shift(MOTIF, 0, 1, 2), chords: OBSERVATORY, padLevel: 0.15, melodyLevel: 0.07 },
+  // GUG-044: the cabin is the ranch's tune, slower to arrive: the motif's first half, very soft.
+  wayfarer: { length: LOOP, timbre: 'pluck', melody: shift(MOTIF.slice(0, 5), 0, 1), chords: HOME, padLevel: 0.12, melodyLevel: 0.08 },
   // Reconnect: motif, then the answer resolving home to D, major and open; then the answer again, higher.
   'ending-reconnect': {
     length: LOOP,

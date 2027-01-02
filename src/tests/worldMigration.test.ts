@@ -35,6 +35,9 @@ const APPROVED_MIGRATIONS: Record<'ranch' | 'canyon' | 'observatory', { why: str
     { why: 'locker hotspot', x: 632, y: 248, width: 128, height: 144 },
     // GUG-037: the greenhouse hotspot moves from its east wall to in front of the painted door.
     { why: 'greenhouse hotspot', x: 200, y: 440, width: 160, height: 192 },
+    // GUG-044 (decision recorded in its PR): a boarding ramp hotspot beside the pad takes the nearest
+    // interactable for the ground south of the ship's east end, where the pad's own hotspot was before.
+    { why: 'Wayfarer boarding ramp', x: 1040, y: 650, width: 100, height: 70 },
   ],
   canyon: [],
   observatory: [
@@ -125,7 +128,8 @@ describe('GUG-037 ranch migration', () => {
     expect(nearest(1002, 628)).toBe('ranch-wayfarer');
     expect(isPositionWalkable(1002, 628, map.geometry)).toBe(true);
     const def = worldMapFor('ranch');
-    for (const t of def.transitions) expect(t.region).toEqual({ x: 978, y: 604, width: 48, height: 48 });
+    // Both flight destinations follow the pad; the boarding ramp (GUG-044) has its own region.
+    for (const t of def.transitions.filter((t) => t.interactionId === 'ranch-wayfarer')) expect(t.region).toEqual({ x: 978, y: 604, width: 48, height: 48 });
   });
 
   it('puts the radio and locker hotspots in front of the painted console and locker', () => {
@@ -152,6 +156,9 @@ describe('migrated content', () => {
         'canyon-wayfarer', 'survey-post-north', 'survey-post-ridge', 'survey-post-basin', 'canyon-buried-cable',
         'canyon-observatory-gate', 'observatory-salvage-crate', 'observatory-power', 'observatory-relay',
         'observatory-console', 'observatory-chart', 'observatory-exit',
+        // GUG-044: the boarding ramp and the Wayfarer's cabin.
+        'ranch-wayfarer-hatch', 'wayfarer-exit', 'wayfarer-helm', 'wf-seat', 'wf-chart-table', 'wf-rack', 'wf-bunk', 'wf-galley',
+        'wf-locker', 'wf-bench', 'wf-dog-bed',
       ].sort(),
     );
   });
@@ -160,7 +167,13 @@ describe('migrated content', () => {
     const targets = Object.fromEntries(
       Object.values(MAPS).flatMap((m) => m.interactables.filter((i) => i.targetLocation).map((i) => [i.id, i.targetLocation])),
     );
-    expect(targets).toEqual({ 'canyon-observatory-gate': 'observatory', 'observatory-exit': 'canyon' });
+    expect(targets).toEqual({
+      'canyon-observatory-gate': 'observatory',
+      'observatory-exit': 'canyon',
+      // GUG-044
+      'ranch-wayfarer-hatch': 'wayfarer',
+      'wayfarer-exit': 'ranch',
+    });
   });
 
   it('takes bounds and default spawn from the domain (no duplicate definitions)', () => {

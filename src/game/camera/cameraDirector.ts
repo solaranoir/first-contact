@@ -84,6 +84,13 @@ export class CameraDirector {
         cam.setZoom(this.targetZoom);
         cam.setScroll(this.overviewTargetScroll.x, this.overviewTargetScroll.y);
       }
+    } else if (worldW * this.targetZoom <= cam.width && worldH * this.targetZoom <= cam.height) {
+      // A map that fits the window whole (the Wayfarer's cabin): centred, not followed, and the
+      // backdrop fills the rest. Phaser would pin it to the top-left corner.
+      cam.stopFollow();
+      cam.removeBounds();
+      cam.centerOn(worldW / 2, worldH / 2);
+      if (instant || reducedMotion) cam.setZoom(this.targetZoom);
     } else {
       cam.setBounds(0, 0, worldW, worldH);
       if (this.followTarget) cam.startFollow(this.followTarget, true, 0.11, 0.11);

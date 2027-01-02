@@ -20,6 +20,9 @@ export function feedbackForEvent(evt: DomainEvent, state: GameState): EventFeedb
     case 'ITEM_COLLECTED':
       return { sound: 'collect', notice: `Collected ${titleCase(evt.itemId)} into your utility pack.` };
     case 'TRAVELED':
+      // GUG-044: boarding and leaving the Wayfarer's cabin are steps, not flights.
+      if (evt.to === 'wayfarer') return { sound: 'travel', notice: 'You step aboard the Wayfarer.' };
+      if (evt.from === 'wayfarer') return { sound: 'travel', notice: 'You step off the Wayfarer onto the pad.' };
       return { sound: 'travel', notice: `Wayfarer landed safely at ${evt.to}.` };
     case 'POST_SAMPLED':
       return { sound: 'samplePost' };

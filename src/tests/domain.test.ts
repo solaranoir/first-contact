@@ -147,7 +147,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
     expect(sDepart.inventory['spare-fuse']).toBe(1);
     expect(missionStep(sDepart)).toBe('depart');
     expect(selectHasSupplies(sDepart)).toBe(true);
-    expect(selectUnlockedLocations(sDepart)).toEqual(['ranch', 'canyon']);
+    expect(selectUnlockedLocations(sDepart)).toEqual(['ranch', 'canyon', 'wayfarer']); // GUG-044: the cabin is always open
   });
 
   it('completes both reconnect and isolate endings independently without soft-lock (A05-A10, A17)', () => {
@@ -191,7 +191,7 @@ describe('Domain reducer invariants & full mission paths (A03-A10, A17)', () => 
         { type: 'TRAVEL', destination: 'observatory' },
       ]);
       expect(missionStep(s)).toBe('power');
-      expect(selectUnlockedLocations(s)).toEqual(['ranch', 'canyon', 'observatory']);
+      expect(selectUnlockedLocations(s)).toEqual(['ranch', 'canyon', 'observatory', 'wayfarer']);
 
       // Failed power switch attempts preserve items (A07)
       expect(reduceGameState(s, { type: 'SET_SWITCH', closed: true }).ok).toBe(false);

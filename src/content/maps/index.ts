@@ -13,12 +13,13 @@ import { ASSET_REGISTRY, assetValidationView } from '../assets/assetRegistry.ts'
 import { CANYON_MAP } from './canyon.ts';
 import { OBSERVATORY_MAP } from './observatory.ts';
 import { RANCH_MAP } from './ranch.ts';
+import { WAYFARER_MAP } from './wayfarer.ts';
 
 /**
  * Authored world content (input form; defaults applied on parse), one map per registered
  * location. A new location adds its map here; validateContentRegistry checks the two agree.
  */
-export const WORLD_MAP_LIST: readonly WorldMapInput[] = [RANCH_MAP, CANYON_MAP, OBSERVATORY_MAP];
+export const WORLD_MAP_LIST: readonly WorldMapInput[] = [RANCH_MAP, CANYON_MAP, OBSERVATORY_MAP, WAYFARER_MAP];
 
 /** The same maps keyed by location ID. */
 export const WORLD_MAP_INPUTS: Readonly<Record<Location, WorldMapInput>> = Object.freeze(

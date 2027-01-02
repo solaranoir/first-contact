@@ -376,6 +376,22 @@ export const RANCH_MAP = {
       },
     },
     {
+      // GUG-044: the boarding ramp, a few steps east of the navigation approach. Steps inside the Wayfarer.
+      id: 'ranch-wayfarer-hatch',
+      label: 'Boarding Ramp',
+      position: { x: 1086, y: 628 },
+      interaction: {
+        interactionId: 'ranch-wayfarer-hatch',
+        kind: 'wayfarer-hatch',
+        name: 'Wayfarer Boarding Ramp',
+        actionLabel: 'Board the Wayfarer',
+        description: 'The boarding ramp up into the Wayfarer.',
+        focus: { x: 0, y: -24 },
+        anchors: [{ id: 'approach', position: { x: 0, y: 20 } }],
+        activationRange: DEFAULT_ACTIVATION_RANGE,
+      },
+    },
+    {
       id: 'ranch-rock-ne',
       position: { x: 1008, y: 208 },
       visuals: [
@@ -501,5 +517,6 @@ export const RANCH_MAP = {
   transitions: [
     { id: 'ranch-wayfarer-to-canyon', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'canyon', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
     { id: 'ranch-wayfarer-to-observatory', region: { x: 978, y: 604, width: 48, height: 48 }, destinationMapId: 'observatory', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer' },
+    { id: 'ranch-wayfarer-hatch-to-wayfarer', region: { x: 1062, y: 604, width: 48, height: 48 }, destinationMapId: 'wayfarer', destinationSpawnId: 'default', activationMode: 'interaction', interactionId: 'ranch-wayfarer-hatch' },
   ],
 } satisfies WorldMapInput;

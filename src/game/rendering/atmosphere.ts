@@ -101,6 +101,11 @@ export const ATMOSPHERE_PROFILES: Readonly<Record<Location, AtmosphereProfile>> 
     dust: { count: 9, color: 0xf3e2c0, driftX: 1.5, driftY: -3.2, riseStep: 0.9 },
     wisps: null,
   },
+  // GUG-044: the Wayfarer's cabin, indoors too: fewer motes in a smaller room.
+  wayfarer: {
+    dust: { count: 5, color: 0xf3e2c0, driftX: 1.2, driftY: -3, riseStep: 0.9 },
+    wisps: null,
+  },
 };
 
 /** Still dust and wisps under reduced motion are shown at this share of their usual opacity. */

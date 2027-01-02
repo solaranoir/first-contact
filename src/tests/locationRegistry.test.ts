@@ -32,8 +32,8 @@ const at = (step: Parameters<typeof withMissionStep>[1], patch: Partial<GameStat
   withMissionStep({ ...createInitialState(), ...patch }, step);
 
 describe('GUG-009 location registry', () => {
-  it('registers the three First Contact locations, with the ranch as home', () => {
-    expect(LOCATION_IDS).toEqual(['ranch', 'canyon', 'observatory']);
+  it('registers the First Contact locations, with the ranch as home', () => {
+    expect(LOCATION_IDS).toEqual(['ranch', 'canyon', 'observatory', 'wayfarer']);
     expect(HOME_LOCATION_ID).toBe('ranch');
     expect(validateLocationRegistry(LOCATION_REGISTRY)).toEqual([]);
     expect(validateLocationAccess(LOCATION_REGISTRY, QUEST_REGISTRY)).toEqual([]);
@@ -92,9 +92,10 @@ describe('GUG-009 access rules match the previous hard-coded travel rules', () =
   });
 
   it('lists unlocked locations in registry order', () => {
-    expect(selectUnlockedLocations(at('arrival'))).toEqual(['ranch']);
-    expect(selectUnlockedLocations(at('depart'))).toEqual(['ranch', 'canyon']);
-    expect(selectUnlockedLocations(at('power', { cableFound: true }))).toEqual(['ranch', 'canyon', 'observatory']);
+    // GUG-044: the Wayfarer's interior is always open (its hatch is on the ranch pad).
+    expect(selectUnlockedLocations(at('arrival'))).toEqual(['ranch', 'wayfarer']);
+    expect(selectUnlockedLocations(at('depart'))).toEqual(['ranch', 'canyon', 'wayfarer']);
+    expect(selectUnlockedLocations(at('power', { cableFound: true }))).toEqual(['ranch', 'canyon', 'observatory', 'wayfarer']);
   });
 
   it('an unregistered destination is refused without throwing', () => {
@@ -137,8 +138,8 @@ describe('GUG-009 registry validation', () => {
 
   it('requires exactly one map per location', () => {
     expect(mapRegistryMismatches()).toEqual([]);
-    expect(mapRegistryMismatches([{ id: 'ranch' }, { id: 'canyon' }])).toEqual(['location "observatory" has no map']);
-    expect(mapRegistryMismatches([{ id: 'ranch' }, { id: 'ranch' }, { id: 'canyon' }, { id: 'observatory' }, { id: 'cellar' }])).toEqual([
+    expect(mapRegistryMismatches([{ id: 'ranch' }, { id: 'canyon' }, { id: 'wayfarer' }])).toEqual(['location "observatory" has no map']);
+    expect(mapRegistryMismatches([{ id: 'ranch' }, { id: 'ranch' }, { id: 'canyon' }, { id: 'observatory' }, { id: 'wayfarer' }, { id: 'cellar' }])).toEqual([
       'map "ranch" is listed more than once',
       'map "cellar" has no registered location',
     ]);
@@ -174,7 +175,7 @@ describe('GUG-009 a new location is data, not code', () => {
     expect(canTravelToLocation(fresh, 'cabin-interior', LOCATIONS, QUESTS)).toEqual({ allowed: false, reason: 'The cabin door is locked.' });
     const open: GameState = { ...fresh, quests: { ...fresh.quests, 'cabin-key': { stage: 'unlocked' } } };
     expect(canTravelToLocation(open, 'cabin-interior', LOCATIONS, QUESTS)).toEqual({ allowed: true });
-    expect(selectUnlockedLocations(open, LOCATIONS, QUESTS)).toEqual(['ranch', 'cabin-interior']);
+    expect(selectUnlockedLocations(open, LOCATIONS, QUESTS)).toEqual(['ranch', 'wayfarer', 'cabin-interior']);
   });
 });
 

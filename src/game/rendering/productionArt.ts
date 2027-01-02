@@ -445,6 +445,7 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   ...cowgirlUrls(),
   ...cowgirlAnimationUrls(),
   ...observatoryUrls(),
+  ...wayfarerUrls(),
 };
 
 /** GUG-046: Redshift Observatory art, art.<file name>, e.g. art.obs-wall-north. */
@@ -472,4 +473,10 @@ function cowgirlAnimationUrls(): Record<string, string> {
   return Object.fromEntries(
     Object.entries(files).map(([file, url]) => [`art.cowgirl-anim-${file.split('/').pop()!.replace(/^cowgirl-/, '').replace(/\.png$/, '')}`, url]),
   );
+}
+
+/** GUG-044: Wayfarer interior art, art.<file name>, e.g. art.wayfarer-helm. */
+function wayfarerUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/wayfarer/*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(Object.entries(files).map(([file, url]) => [`art.${file.split('/').pop()!.replace(/\.png$/, '')}`, url]));
 }

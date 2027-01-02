@@ -143,7 +143,7 @@ describe('canon register structure', () => {
 });
 
 describe('canon register matches the runtime registry', () => {
-  it('has six territories, seven chart cards and three playable locations', () => {
+  it('has six territories, seven chart cards and four playable locations (the Wayfarer is inside the ranch)', () => {
     expect(register.territories).toHaveLength(6);
     const cards = register.territories.flatMap((t) => t.cards);
     expect(cards.sort()).toEqual(TERRITORIES.map((t) => t.id).sort());

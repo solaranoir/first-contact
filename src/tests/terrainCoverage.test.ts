@@ -10,7 +10,8 @@ describe('GUG-048 terrain coverage', () => {
     expect(groundTexture, 'ground texture').toBeDefined();
     expect(ASSET_REGISTRY.has(groundTexture!.assetId), `${groundTexture!.assetId} is registered`).toBe(true);
     // Ranch and Badlands shape paths organically; the observatory's steel deck is a textured walkway.
-    expect(Boolean(organicPaths?.length) || Boolean(pathTexture), 'organic paths or a path texture').toBe(true);
+    // The Wayfarer's cabin (GUG-044) has no paths: its deck is one plated floor with a rug decal.
+    expect(Boolean(organicPaths?.length) || Boolean(pathTexture) || map.terrain.paths.length === 0, 'organic paths or a path texture').toBe(true);
     if (pathTexture) expect(ASSET_REGISTRY.has(pathTexture.assetId), `${pathTexture.assetId} is registered`).toBe(true);
   });
 

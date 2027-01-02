@@ -28,6 +28,9 @@ export const INTERACTION_ACTION: Readonly<Record<InteractableKind, InteractionAc
   wayfarer: 'travel',
   'observatory-gate': 'travel',
   'observatory-exit': 'travel',
+  'wayfarer-hatch': 'travel',
+  'wayfarer-exit': 'travel',
+  'ship-fitting': 'inspect',
   locker: 'collect',
   'salvage-crate': 'collect',
 };

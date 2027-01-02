@@ -59,7 +59,7 @@ function mapInput(objects: WorldObjectInput[], extra: Partial<WorldMapInput> = {
   };
 }
 const parse = (input: WorldMapInput): WorldMapDefinition => WorldMapDefinitionSchema.parse(input);
-const ctxMaps = (m: WorldMapInput) => ({ ranch: m, canyon: { spawns: [{ id: 'default' }] }, observatory: { spawns: [{ id: 'default' }] } }) as never;
+const ctxMaps = (m: WorldMapInput) => ({ ranch: m, canyon: { spawns: [{ id: 'default' }] }, observatory: { spawns: [{ id: 'default' }] }, wayfarer: { spawns: [{ id: 'default' }] } }) as never;
 const validate = (input: WorldMapInput) => validateWorldMap(input, { assets: ASSETS, maps: ctxMaps(input) });
 const reasons = (input: WorldMapInput) => validate(input).diagnostics.map(formatDiagnostic);
 

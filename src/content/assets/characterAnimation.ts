@@ -66,6 +66,9 @@ export const INTERACTION_CLIP: Readonly<Record<InteractableKind, CowgirlClip | n
   wayfarer: null,
   'observatory-gate': null,
   'observatory-exit': null,
+  'wayfarer-hatch': null,
+  'wayfarer-exit': null,
+  'ship-fitting': 'use',
 };
 
 /** `art.cowgirl-anim-sage-walk-east`: the strip for one outfit, clip and direction. */

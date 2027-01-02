@@ -20,7 +20,8 @@
     "art:observatory": "node scripts/prepare-observatory-art.mjs",
     "art:items": "node scripts/prepare-item-icons.mjs",
     "art:portraits": "node scripts/prepare-portraits.mjs",
-    "art:anim": "node scripts/prepare-cowgirl-anim.mjs"
+    "art:anim": "node scripts/prepare-cowgirl-anim.mjs",
+    "art:wayfarer": "node scripts/prepare-wayfarer-art.mjs"
   },
   "dependencies": {
     "@fontsource/arvo": "^5.2.5",

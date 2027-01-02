@@ -48,6 +48,12 @@ export function routeInteraction(interactable: MapInteractable, state: GameState
             kind: 'notice',
             text: `The rockfall hides the trail. Finish the canyon survey and investigate the buried cable with ${state.dogName} first.`,
           };
+    case 'wayfarer-hatch':
+      return { kind: 'dispatch', command: { type: 'TRAVEL', destination: interactable.targetLocation ?? 'wayfarer' } };
+    case 'wayfarer-exit':
+      return { kind: 'dispatch', command: { type: 'TRAVEL', destination: interactable.targetLocation ?? 'ranch' } };
+    case 'ship-fitting':
+      return { kind: 'notice', text: interactable.description };
     case 'salvage-crate': {
       const sourceId = interactable.sourceId ?? 'observatory-salvage-crate';
       return state.collectedSources.includes(sourceId)

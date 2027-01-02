@@ -16,7 +16,8 @@
         "standing-wave"
       ],
       "locations": [
-        "ranch"
+        "ranch",
+        "wayfarer"
       ],
       "status": "established",
       "source": "src/content/mission.ts",

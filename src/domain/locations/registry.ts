@@ -50,6 +50,8 @@ export const LOCATION_REGISTRY: readonly LocationDefinition[] = [
         'Observatory approach is obscured by canyon scree. Complete the survey and ask your companion to investigate the buried cable first.',
     },
   ),
+  // GUG-044: the inside of the Wayfarer, reached from the ranch pad. A lived-in cabin, always open.
+  location('wayfarer', 'The Wayfarer', { cols: 12, rows: 9, spawn: { x: 192, y: 222 } }, { kind: 'always' }),
 ];
 
 const BY_ID: ReadonlyMap<LocationId, LocationDefinition> = new Map(LOCATION_REGISTRY.map((l) => [l.id, l]));

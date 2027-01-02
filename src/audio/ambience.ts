@@ -7,12 +7,13 @@ import type { Location } from '../domain/index.ts';
  * changing territory crossfades between them.
  */
 
-export type AmbienceKey = 'ranch' | 'canyon' | 'observatory-dark' | 'observatory-powered';
-export const AMBIENCE_KEYS: readonly AmbienceKey[] = ['ranch', 'canyon', 'observatory-dark', 'observatory-powered'];
+export type AmbienceKey = 'ranch' | 'canyon' | 'observatory-dark' | 'observatory-powered' | 'wayfarer';
+export const AMBIENCE_KEYS: readonly AmbienceKey[] = ['ranch', 'canyon', 'observatory-dark', 'observatory-powered', 'wayfarer'];
 
 /** The soundscape for where the player is. The observatory changes when its power is restored. */
 export function ambienceFor(location: Location, powerRestored: boolean): AmbienceKey {
   if (location === 'observatory') return powerRestored ? 'observatory-powered' : 'observatory-dark';
+  if (location === 'wayfarer') return 'wayfarer';
   return location === 'canyon' ? 'canyon' : 'ranch';
 }
 
@@ -177,6 +178,18 @@ export const AMBIENCE: Readonly<Record<AmbienceKey, AmbienceSpec>> = {
       { name: 'relay-click', minGapS: 6, maxGapS: 14, synth: relayClick },
       { name: 'rack-beep', minGapS: 10, maxGapS: 24, synth: rackBeep },
     ],
+  },
+  // GUG-044: the Wayfarer's cabin: a warm low engine hum, quiet room tone and the odd settling tick.
+  wayfarer: {
+    noise: [
+      { colour: 'brown', filter: 'lowpass', frequency: 260, q: 0.7, level: 0.18 },
+      { colour: 'pink', filter: 'bandpass', frequency: 900, q: 0.8, level: 0.015 },
+    ],
+    hum: [
+      { frequency: 55, level: 0.045 },
+      { frequency: 110, level: 0.015 },
+    ],
+    spots: [{ name: 'metal-tick', minGapS: 9, maxGapS: 22, synth: metalTick }],
   },
 };
 

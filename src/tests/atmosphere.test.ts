@@ -16,6 +16,7 @@ describe('GUG-052 atmosphere', () => {
     expect(P('ranch').wisps?.count).toBeGreaterThan(0);
     expect(P('canyon').wisps?.count).toBeGreaterThan(0);
     expect(P('observatory').wisps).toBeNull();
+    expect(P('wayfarer').wisps).toBeNull(); // GUG-044: the cabin is indoors too
     // Indoor dust rises slowly rather than blowing across.
     const obs = P('observatory').dust;
     expect(obs.driftX).toBeLessThan(P('ranch').dust.driftX);

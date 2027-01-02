@@ -125,6 +125,9 @@ export const InteractableKindSchema = z.enum([
   'observatory-console',
   'star-chart',
   'observatory-exit',
+  'wayfarer-hatch',
+  'wayfarer-exit',
+  'ship-fitting',
 ]);
 export type InteractableKind = z.infer<typeof InteractableKindSchema>;
 

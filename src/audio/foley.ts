@@ -12,7 +12,7 @@ export type FoleyName = 'latch' | 'fabric' | 'toolbox' | 'fuseSeat' | 'cableUnco
 
 /** The ground underfoot. The cabin porch isn't walkable, so each territory has one surface. */
 export function surfaceFor(location: Location): Surface {
-  if (location === 'observatory') return 'grating';
+  if (location === 'observatory' || location === 'wayfarer') return 'grating'; // deck plating
   return location === 'canyon' ? 'gravel' : 'dirt';
 }
 
