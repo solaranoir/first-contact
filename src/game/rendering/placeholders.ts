@@ -1,3 +1,4 @@
+import { groundVariationBlobs } from './groundVariation.ts';
 import Phaser from 'phaser';
 import type { PainterId } from '../../content/index.ts';
 import type { PennantColor } from '../../domain/index.ts';
@@ -160,7 +161,22 @@ export const PAINTERS: Record<PainterId, Painter> = {
     }),
 };
 
-/** Ground fill, tile grain and walkable paths (v1.0 drawEnvironment base). */
+function paintGroundVariation(g: Phaser.GameObjects.Graphics, color: string, width: number, height: number, tileSize: number): void {
+  g.fillStyle(hex(color), 1);
+  for (const b of groundVariationBlobs(width, height, tileSize)) {
+    g.fillStyle(hex(color), b.alpha);
+    // Two offset ellipses per blob, so the edge reads as soft rather than as one hard shape.
+    for (const k of [1, 0.66]) {
+      g.save();
+      g.translateCanvas(b.x, b.y);
+      g.rotateCanvas(b.rotation);
+      g.fillEllipse(0, 0, b.rx * 2 * k, b.ry * 2 * k);
+      g.restore();
+    }
+  }
+}
+
+/** Ground fill, ground variation and walkable paths (v1.0 drawEnvironment base). */
 export function paintTerrain(
   scene: Phaser.Scene,
   terrain: TerrainDefinition,
@@ -173,18 +189,7 @@ export function paintTerrain(
   return graphics(scene, (g) => {
     g.fillStyle(hex(terrain.palette.ground), 1);
     g.fillRect(0, 0, width, height);
-    if (!textured) {
-      g.fillStyle(hex(terrain.palette.groundAlt), 0.45);
-      const cols = Math.ceil(width / tileSize);
-      const rows = Math.ceil(height / tileSize);
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          if ((row * 7 + col * 13) % 5 === 0) {
-            g.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
-          }
-        }
-      }
-    }
+    if (!textured) paintGroundVariation(g, terrain.palette.groundAlt, width, height, tileSize);
     if (!terrain.organicPaths || terrain.organicPaths.length === 0) {
       g.fillStyle(hex(terrain.palette.path), 0.94);
       for (const p of terrain.paths) g.fillRoundedRect(p.x, p.y, p.width, p.height, 18);
