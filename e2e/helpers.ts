@@ -17,6 +17,8 @@ export type Diagnostics = {
   navigationPhase: string;
   cameraMode?: string;
   playerTexture?: string;
+  /** GUG-042: the cowgirl's clip and frame, and whether the animation strips are drawing her. */
+  playerAnimation?: { clip: string; frame: number; animated: boolean };
   dogTexture?: string;
   /** Scout's position and follow mode (GUG-011). */
   scout?: { x: number; y: number; mode: string };

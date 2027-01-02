@@ -1,6 +1,8 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { worldMapFor } from '../content/index.ts';
+import { COWGIRL_ANIMATION_ASSET_IDS, cowgirlAnimationIds } from '../content/assets/characterAnimation.ts';
+import { OUTFITS } from '../content/assets/characterArt.ts';
 import { LOCATION_IDS } from '../domain/locations/registry.ts';
 import {
   ASSET_BUDGETS,
@@ -66,6 +68,26 @@ describe('GUG-015 asset budgets', () => {
       .map((id) => ({ id, ...png(id) }))
       .filter((p) => Math.max(p.width, p.height) > ASSET_BUDGETS.maxTextureEdge);
     expect(over).toEqual([]);
+  });
+});
+
+describe('GUG-042 cowgirl animation budget', () => {
+  it("one outfit's animation strips fit the animation budget, decoded and per file", () => {
+    for (const outfit of OUTFITS) {
+      const { decoded } = sum(cowgirlAnimationIds(outfit));
+      expect(decoded, `${outfit} strips decode to ${mb(decoded)}`).toBeLessThanOrEqual(ASSET_BUDGETS.animationBytes);
+    }
+  });
+
+  it('a scene start loads only the chosen outfit\'s strips, on top of the essential set', () => {
+    const ids = sceneImageIds(worldMapFor(LOCATION_IDS[0]!), 'sage');
+    for (const id of cowgirlAnimationIds('sage')) expect(ids.has(id)).toBe(true);
+    for (const id of [...cowgirlAnimationIds('rust'), ...cowgirlAnimationIds('orbit')]) expect(ids.has(id)).toBe(false);
+    expect(sceneImageIds(worldMapFor(LOCATION_IDS[0]!)).has('art.cowgirl-anim-sage-idle-south')).toBe(false);
+  });
+
+  it('keeps the animation out of the essential 1 MB set', () => {
+    for (const id of COWGIRL_ANIMATION_ASSET_IDS) expect(ESSENTIAL_IMAGE_IDS).not.toContain(id);
   });
 });
 

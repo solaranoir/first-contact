@@ -39,7 +39,7 @@ describe('cowgirl art (GUG-040)', () => {
 
   it('registers no cowgirl art outside the outfit × direction set', () => {
     const stray = [...ASSET_REGISTRY.keys(), ...Object.keys(PRODUCTION_IMAGE_URLS)].filter(
-      (id) => id.startsWith('art.cowgirl-') && !COWGIRL_ASSET_IDS.includes(id),
+      (id) => id.startsWith('art.cowgirl-') && !id.startsWith('art.cowgirl-anim-') && !COWGIRL_ASSET_IDS.includes(id),
     );
     expect(stray).toEqual([]);
   });
