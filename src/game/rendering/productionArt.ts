@@ -443,6 +443,7 @@ export const PRODUCTION_IMAGE_URLS: Readonly<Record<string, string>> = {
   'art.canyon-v4-fg-right': canyonV4FgRight,
   'art.canyon-v4-cliff-junction-b': canyonV4CliffJunctionB,
   ...cowgirlUrls(),
+  ...cowgirlAnimationUrls(),
   ...observatoryUrls(),
 };
 
@@ -459,4 +460,16 @@ function observatoryUrls(): Record<string, string> {
 function cowgirlUrls(): Record<string, string> {
   const files = import.meta.glob<string>('../../assets/art/characters/cowgirl-*.png', { query: '?url', import: 'default', eager: true });
   return Object.fromEntries(Object.entries(files).map(([file, url]) => [`art.${file.split('/').pop()!.replace(/\.png$/, '')}`, url]));
+}
+
+/**
+ * GUG-042: cowgirl animation strips, art.cowgirl-anim-<outfit>-<clip>-<direction>, from
+ * characters/anim/cowgirl-<outfit>-<clip>-<direction>.png. characterAnimation.test.ts checks every
+ * registered id has a file.
+ */
+function cowgirlAnimationUrls(): Record<string, string> {
+  const files = import.meta.glob<string>('../../assets/art/characters/anim/cowgirl-*.png', { query: '?url', import: 'default', eager: true });
+  return Object.fromEntries(
+    Object.entries(files).map(([file, url]) => [`art.cowgirl-anim-${file.split('/').pop()!.replace(/^cowgirl-/, '').replace(/\.png$/, '')}`, url]),
+  );
 }

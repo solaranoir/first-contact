@@ -161,7 +161,7 @@ export class FrontierScene extends Phaser.Scene {
    * so each territory's art loads lazily, once, when it is first entered. See assetLoading.ts.
    */
   preload(): void {
-    const needed = sceneImageIds(this.world);
+    const needed = sceneImageIds(this.world, gameStore.getSnapshot().appearance?.outfit ?? 'rust');
     // GUG-015: release the previous territory's art first, so only one territory is resident.
     for (const key of texturesToRelease(this.textures.getTextureKeys(), needed, this.world.id, PRODUCTION_KEYS)) {
       this.textures.remove(key);
@@ -281,6 +281,7 @@ export class FrontierScene extends Phaser.Scene {
     const nearby = this.interactions.nearby;
     if (this.runtime.paused || !nearby) return;
     this.movement.commitCheckpoint();
+    this.playerView.playInteraction(nearby.kind);
     this.runtime.callbacks.onInteract(nearby);
   }
 
@@ -327,6 +328,8 @@ export class FrontierScene extends Phaser.Scene {
       navigationPhase: this.routes.phase,
       cameraMode: cameraModeFor(this.world.camera, this.runtime.settings, !!this.interactions.nearby),
       playerTexture: this.playerView.textureKey,
+      // GUG-042: the clip and frame the cowgirl is showing, and whether the animation strips draw her.
+      playerAnimation: this.playerView.animation,
       dogTexture: this.scoutView.textureKey,
       scout: { ...this.companion.state.position, mode: this.companion.mode },
       frame: this.game.loop.frame,
@@ -382,6 +385,7 @@ export class FrontierScene extends Phaser.Scene {
     this.scoutView.place(scout.position);
     this.movement.commitCheckpoint();
     this.updateNearby();
+    this.playerView.playInteraction(obj.kind);
     this.runtime.callbacks.onInteract(obj);
   }
 
@@ -395,6 +399,7 @@ export class FrontierScene extends Phaser.Scene {
       return;
     }
     this.movement.commitCheckpoint();
+    this.playerView.playInteraction(obj.kind);
     this.runtime.callbacks.onInteract(obj);
   }
 
@@ -435,6 +440,8 @@ export class FrontierScene extends Phaser.Scene {
     this.updateAmbient(dt, deltaMs, reducedMotion);
 
     if (this.runtime.paused) {
+      // GUG-042: a gesture started by opening a panel plays out behind it (time only, no movement).
+      this.playerView.tickAnimation(this.movement.position, dt, reducedMotion);
       return;
     }
 
